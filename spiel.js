@@ -1,0 +1,366 @@
+'use strict';
+/* Krümelvolk – Spiellogik. Aufbau: Rahmen (Speichern, Fenster, Kamera), Menü, Mission 1, Mission 2, Eingabe, Schleife. */
+const $ = s => document.querySelector(s);
+const cv = $('#bild'), g = cv.getContext('2d');
+let vw = 0, vh = 0, dpr = 1, schaerfe = Math.min(2, window.devicePixelRatio || 1);
+const cam = { x: 0, y: 0, z: 1, min: .3, max: 2 };
+let szene = null, uhr = 0, pause = false, tempo = 1, wahlOffen = null;
+
+/* ---------- Speichern ---------- */
+const SCHLUESSEL = 'kruemelvolk3d.v1';
+let stand = { sterne: {}, stufe: 'normal', ton: true, gelesen: {} };
+try { stand = Object.assign(stand, JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}')); } catch (e) { /* ohne Speicher spielbar */ }
+if (!STUFEN[stand.stufe]) stand.stufe = 'normal';
+const sichern = () => { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch (e) { /* egal */ } };
+const S = () => STUFEN[stand.stufe];
+Ton.an = stand.ton;
+
+/* ---------- Symbole ---------- */
+const svg = (p, f = 'none') => `<svg class="i" viewBox="0 0 24 24" fill="${f}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  buch: svg('<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>'), pause: svg('<path d="M8 5v14M16 5v14"/>'), los: svg('<path d="M7 4l13 8-13 8z"/>', 'currentColor'),
+  heim: svg('<path d="M3 11l9-8 9 8M6 10v10h12V10"/>'), an: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9c1 2 1 4 0 6M20 6c2 4 2 8 0 12"/>'), aus: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>'),
+  kraft: svg('<path d="M13 2L5 14h6l-1 8 9-13h-6z" fill="#ffcf3f" stroke="#ffcf3f"/>'), zucker: svg('<path d="M12 3l8 4.5v9L12 21l-8-4.500v-9z" fill="#ff9db8" stroke="#ffd3df"/>'), eiweiss: svg('<path d="M12 3c5 5 7 8 7 11a7 7 0 0 1-14 0c0-3 2-6 7-11z" fill="#4cc4ba" stroke="#b9efe9"/>'),
+  ameise: svg('<circle cx="5" cy="12" r="3.600" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.500" cy="12" r="2.600" fill="currentColor"/><path d="M11 10L8 5M13 10l2-5M11 14l-3 5M13 14l2 5" stroke-width="1.700"/>'), brut: svg('<ellipse cx="12" cy="12" rx="6" ry="8.500" fill="#fff6dd" stroke="#e8cf9a"/>'),
+  hoch: svg('<path d="M4 20h16M6 20l2-7h8l2 7M12 10V3M8.500 6L12 2.500 15.500 6"/>'), fahne: svg('<path d="M6 21V4M6 4c4-2 7 2 12 0v8c-5 2-8-2-12 0" fill="#ffb35c"/>'), huegel: svg('<path d="M2 19c4 0 5-9 10-9s6 9 10 9z" fill="#d9b77c"/><path d="M10 10.500c0-1.500 4-1.500 4 0"/>'),
+  schaufel: svg('<path d="M14 4l6 6M17 7l-8 8M4 20c0-4 2-7 5-8l3 3c-1 3-4 5-8 5z" fill="#ffb35c"/>'),
+  auge: svg('<path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'),
+  zeit: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+};
+const stern = an => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.800 7.400.700-5.600 4.900 1.700 7.300L12 17.800 5.500 21.700l1.700-7.300L1.600 9.500 9 8.800z" fill="${an ? '#ffcf3f' : '#d9cfc0'}" stroke="${an ? '#b9820a' : '#a89a88'}" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
+const torte = f => f === 1 ? '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#d81e6a" stroke="#2b1a17" stroke-width="2.500"/></svg>'
+  : `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#fff" stroke="#2b1a17" stroke-width="2.500"/><path d="M22 22V3A19 19 0 ${f > .5 ? 1 : 0} 1 ${22 + 19 * Math.sin(f * TAU)} ${22 - 19 * Math.cos(f * TAU)}Z" fill="#d81e6a"/><path d="M22 3v38M3 22h38" stroke="#2b1a17" stroke-width="1.400"/></svg>`;
+const BRUCH = [[.25, '¼'], [.5, '½'], [.75, '¾'], [1, 'Alle']];
+
+/* ---------- Oberfläche ---------- */
+function knopf(eltern, html, fn, kl = '', titel = '') {
+  const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (kl) b.className = kl; if (titel) { b.title = titel; b.setAttribute('aria-label', titel); }
+  b.onclick = e => { Ton.start(); fn(b, e); }; eltern.append(b); return b;
+}
+const Anzeige = {
+  felder: {},
+  baue(liste) { $('#werte').innerHTML = ''; this.felder = {}; for (const [id, icon, name] of liste) { const d = document.createElement('div'); d.className = 'wert'; d.innerHTML = `${icon}<div><span></span><small>${name}</small></div>`; $('#werte').append(d); this.felder[id] = { d, s: d.querySelector('span'), v: null, k: false }; } },
+  setze(id, v, knapp = false) { const f = this.felder[id]; if (!f) return; v = String(v); if (f.v !== v) { f.v = v; f.s.textContent = v; } if (f.k !== knapp) { f.k = knapp; f.d.classList.toggle('knapp', knapp); } },
+  zielText: '', ziele(liste) { const h = liste.map(([t, ok]) => `<div class="${ok ? 'ok' : ''}">${t}</div>`).join(''); if (h !== this.zielText) { this.zielText = h; $('#ziele').innerHTML = h; } },
+  grund: '', bis: 0,
+  hinweis(t) { if (this.grund === t) return; this.grund = t; if (!this.bis) this.zeige(t, false); },
+  meldung(t, warn = false, dauer = 4.5) { this.bis = performance.now() + dauer * 1000; this.zeige(t, warn); },
+  zeige(t, warn) { this.seit = performance.now(); const h = $('#hinweis'); h.textContent = t; h.hidden = !t; h.classList.toggle('warn', warn); },
+  takt() { if (!this.bis && (szene === M2 || szene === M3) && !pause && performance.now() - this.seit > 9000) $('#hinweis').hidden = true; if (this.bis && performance.now() > this.bis) { this.bis = 0; this.zeige(this.grund, false); } }
+};
+function tastenleiste() {
+  const t = $('#tasten'); t.innerHTML = '';
+  const ps = knopf(t, ICON.pause, () => setzePause(!pause), '', 'Pause'); ps.id = 'bPause';
+  const tp = knopf(t, '1×', () => { tempo = tempo === 1 ? 2 : 1; tp.textContent = tempo + '×'; }, '', 'Spieltempo'); tempo = 1;
+  if (szene === M2 && M2.d3) knopf(t, ICON.auge, () => M2.d3.folge(), '', 'Einer Ameise folgen');
+  knopf(t, ICON.buch, () => buch(), '', 'Forscherbuch');
+  tonKnopf(t);
+  knopf(t, ICON.heim, () => fenster(`<h2>Zurück zum Bau?</h2><p>Diese Mission fängt dann von vorne an.</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Bau', menue]]), '', 'Zum Hauptmenü');
+}
+function tonKnopf(e) { const b = knopf(e, stand.ton ? ICON.an : ICON.aus, () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); b.innerHTML = stand.ton ? ICON.an : ICON.aus; sichern(); }, '', 'Ton an oder aus'); }
+function setzePause(p) { pause = p; const b = $('#bPause'); if (b) b.innerHTML = p ? ICON.los : ICON.pause; if (szene !== Menue) { if (p) { Anzeige.bis = 0; Anzeige.zeige('Pause. Schau dich in Ruhe um und plane.', true); } else Anzeige.zeige(Anzeige.grund, false); } }
+
+let fensterOffen = false;
+function fenster(html, knoepfe) {
+  const f = $('#fenster'), b = f.firstElementChild; b.innerHTML = html; const r = document.createElement('div'); r.className = 'reihe'; b.append(r);
+  for (const [t, fn, kl] of knoepfe) knopf(r, t, () => { schliesse(); if (fn) fn(); }, kl || '');
+  f.hidden = false; b.scrollTop = 0; fensterOffen = true; (r.querySelector('.haupt') || r.firstChild).focus({ preventScroll: true }); return b;
+}
+function schliesse() { $('#fenster').hidden = true; fensterOffen = false; try { speechSynthesis.cancel(); } catch (e) { /* egal */ } }
+function vorlesen(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .9; speechSynthesis.speak(u); } catch (e) { /* egal */ } }
+const karteHtml = k => `<h2>${KARTEN[k].t}</h2><p>${KARTEN[k].x}</p><p class="regel">${KARTEN[k].regel}</p><details><summary>Mehr wissen</summary><p>${KARTEN[k].mehr}</p></details>`;
+function lies(k, danach, text = 'Weiter') { stand.gelesen[k] = 1; sichern(); const kn = [[text, danach, 'haupt']]; const b = fenster(karteHtml(k), kn); if ('speechSynthesis' in window) knopf(b.querySelector('.reihe'), 'Vorlesen', () => vorlesen(KARTEN[k].x + ' ' + KARTEN[k].regel)); }
+function buch(k) {
+  const liste = szene === Menue ? Object.keys(KARTEN).filter(c => stand.gelesen[c]) : MISSIONEN[szene.nr].karten;
+  if (!liste.length) return fenster('<h2>Forscherbuch</h2><p>Hier sammelst du alles, was du über Ameisen herausfindest. Starte die erste Mission, dann kommt die erste Seite dazu.</p>', [['Alles klar', null, 'haupt'], ['Gerät testen', () => Selbsttest.start(), 'leise']]);
+  k = k || liste[0]; stand.gelesen[k] = 1; sichern();
+  const b = fenster(`<div id="karten"></div>` + karteHtml(k), [['Zuklappen', null, 'haupt'], ...(szene === Menue ? [['Gerät testen', () => Selbsttest.start(), 'leise']] : [])]);
+  for (const c of liste) knopf(b.querySelector('#karten'), KARTEN[c].t, () => buch(c)).setAttribute('aria-pressed', c === k);
+  if ('speechSynthesis' in window) knopf(b.querySelector('.reihe'), 'Vorlesen', () => vorlesen(KARTEN[k].x + ' ' + KARTEN[k].regel));
+}
+const minuten = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function ergebnis(nr, titel, text, sterne) {
+  const n = sterne.filter(s => s[1]).length; stand.sterne[nr] = Math.max(stand.sterne[nr] || 0, n); sichern(); Ton.gefahr = false; Ton.spiel('sieg');
+  const weiter = nr === 0 ? [['Mission 2', () => starte(1), 'haupt'], ['Nochmal', () => starte(0)], ['Zum Bau', menue]] : nr === 1 ? [['Mission 3', () => einleitung(2), 'haupt'], ['Nochmal', () => starte(1)], ['Zum Bau', menue]] : [['Zum Bau', menue, 'haupt'], ['Nochmal', () => starte(nr)]];
+  fenster(`<h2>${titel}</h2><div class="sterne">${[0, 1, 2].map(i => stern(i < n)).join('')}</div><p>${text}</p>` + sterne.map(s => `<p class="stern">${s[1] ? '<b>Geschafft:</b>' : 'Noch offen:'} ${s[0]}</p>`).join(''), weiter);
+}
+function niederlage(nr, text) { Ton.gefahr = false; Ton.spiel('ende'); fenster(`<h2>Das war knapp!</h2><p>${text}</p>`, [['Nochmal versuchen', () => starte(nr), 'haupt'], ['Zum Bau', menue]]); }
+
+/* ---------- Kamera ---------- */
+const welt = (px, py) => szene.welt ? szene.welt(px, py) : [(px - vw / 2) / cam.z + cam.x, (py - vh / 2) / cam.z + cam.y];
+const schirm = (x, y, h) => szene.schirm ? szene.schirm(x, y, h) : [(x - cam.x) * cam.z + vw / 2, (y - cam.y) * cam.z + vh / 2];
+function kameraTransform() { const k = dpr * cam.z; g.setTransform(k, 0, 0, k, dpr * (vw / 2 - cam.x * cam.z), dpr * (vh / 2 - cam.y * cam.z)); }
+/* Bildschirmweg in Kameraweg umrechnen; die 3D-Welt bringt eigene Fassungen mit */
+function schiebe(dx, dy) { if (szene.schiebe) szene.schiebe(dx, dy); else { cam.x -= dx / cam.z; cam.y -= dy / cam.z; } szene.grenzen(); }
+function zoome(f, px, py) {
+  if (szene.zoomFolge && szene.zoomFolge(f)) return; const [a, b] = welt(px, py); cam.z = clamp(cam.z * f, cam.min, cam.max);
+  if (szene.welt) { szene.grenzen(); const [c, d] = welt(px, py); cam.x += a - c; cam.y += b - d; } else { cam.x = a - (px - vw / 2) / cam.z; cam.y = b - (py - vh / 2) / cam.z; } if (szene.grenzen) szene.grenzen();
+}
+/* Weicher Zoom für Knöpfe, Mausrad und Tasten */
+let zoomZiel = null, zeiger = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse';
+function zoomZu(f, px = vw / 2, py = vh / 2) { zoomZiel = { rest: clamp((zoomZiel ? zoomZiel.rest : 0) + Math.log(f), -2.5, 2.5), px, py }; }
+function zoomTakt(dt) { if (!zoomZiel) return; const k = zoomZiel.rest * (1 - Math.exp(-dt * 13)); zoomZiel.rest -= k; zoome(Math.exp(k), zoomZiel.px, zoomZiel.py); if (Math.abs(zoomZiel.rest) < .004) zoomZiel = null; }
+function groesse() {
+  vw = innerWidth; vh = innerHeight; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  if (szene && szene.passe) szene.passe();
+}
+
+/* ================= MENÜ: der Bau ist die Landkarte ================= */
+const Menue = {
+  raeume: [], weg: [], t: 0,
+  passe() {
+    const hoch = vw < vh * .95, sp = hoch ? 2 : 4, zl = 8 / sp; this.boden = Math.round(clamp(vh * (hoch ? .30 : .36), 150, 330));
+    const y0 = this.boden + 26, zh = (vh - y0 - 14) / zl, rx = Math.min(vw / sp * .42, 150), ry = Math.min(zh * .36, 74);
+    this.rx = rx; this.ry = ry; this.raeume = MISSIONEN.map((m, i) => { const z = Math.floor(i / sp); let s = i % sp; if (z % 2) s = sp - 1 - s; return { x: vw / sp * (s + .5), y: y0 + zh * (z + .5) + ((s + z) % 2 ? 7 : -5) }; });
+    this.weg = [[this.raeume[0].x + rx * .5, this.boden - 4], ...this.raeume.map(r => [r.x, r.y])];
+    this.lang = [0]; for (let i = 1; i < this.weg.length; i++) this.lang.push(this.lang[i - 1] + Math.hypot(this.weg[i][0] - this.weg[i - 1][0], this.weg[i][1] - this.weg[i - 1][1]));
+    this.erde = Bild.erde(0, vw, vh - this.boden, (vh - this.boden) * .42, (vh - this.boden) * .84); this.halme = Bild.halme(0, vw);
+    const h = $('#menue h1'); h.style.top = `calc(${this.boden * .20}px + var(--ob) * .5)`; const p = $('#menue>p'); p.style.top = `calc(${this.boden * .20}px + var(--ob) * .5 + ${h.offsetHeight + 4}px)`; $('#stufen').style.top = (this.boden - 62) + 'px';
+    const e = $('#raeume'); e.innerHTML = '';
+    MISSIONEN.forEach((m, i) => {
+      const r = this.raeume[i], offen = i < 3; const n = stand.sterne[i] || 0;
+      const b = knopf(e, `<b>${i + 1}${i === 1 && M2.d3 ? '<i>3D</i>' : ''}</b>${m.t}${i < 3 ? `<span class="kl">${[0, 1, 2].map(k => stern(k < n)).join('')}</span>` : '<small>kommt später</small>'}`, () => einleitung(i), 'raum');
+      b.disabled = !offen; Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: rx * 2 + 'px', height: ry * 2 + 'px' });
+    });
+  },
+  punkt(s) { let i = 1; while (i < this.lang.length - 1 && this.lang[i] < s) i++; const f = (s - this.lang[i - 1]) / (this.lang[i] - this.lang[i - 1]), a = this.weg[i - 1], b = this.weg[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0])]; },
+  schritt(dt) { this.t += dt; },
+  male() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); himmel(0, vw, this.boden, this.t);
+    g.drawImage(this.halme, 0, this.boden - 124, this.halme.w, this.halme.h); g.drawImage(this.erde, 0, this.boden, this.erde.w, this.erde.h);
+    g.lineCap = g.lineJoin = 'round';
+    for (const [w, f] of [[41, '#3c1d10'], [32, '#dfb780']]) { g.strokeStyle = f; g.lineWidth = w; g.beginPath(); this.weg.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.fillStyle = f; for (const r of this.raeume) oval(g, r.x, r.y, this.rx + (w - 32) / 2, this.ry + (w - 32) / 2); }
+    this.raeume.forEach((r, i) => { g.fillStyle = i < 3 ? '#f3d9a9' : '#c99c69'; oval(g, r.x, r.y + this.ry * .1, this.rx * .93, this.ry * .84); });
+    const ende = this.lang[3]; for (let i = 0; i < 9; i++) { const s = (this.t * 34 + i * ende * 2 / 9) % (ende * 2), z = s > ende, p = this.punkt(z ? ende * 2 - s : s); if (this.raeume.some(r => ((p[0] - r.x) / this.rx) ** 2 + ((p[1] - r.y) / this.ry) ** 2 < .95)) continue; Bild.stempel(g, Bild.ameise[Math.floor(this.t * 14 + i) % 6], p[0], p[1] + (z ? 9 : -9), p[2] + (z ? Math.PI : 0), .95); }
+    const q = this.raeume[0]; Bild.stempel(g, Bild.koenigin[Math.floor(this.t * 3) % 6], q.x - this.rx * .52, q.y + this.ry * .42, 0, clamp(this.ry / 60, .6, 1));
+  }
+};
+function himmel(x, w, boden, t) {
+  g.fillStyle = '#8ed0ea'; g.fillRect(x, boden - 1200, w, 1200); g.fillStyle = '#c4e8f2'; g.fillRect(x, boden - 90, w, 90);
+  g.fillStyle = '#ffe48a'; oval(g, x + w * .86, boden - 150, 44, 44); g.fillStyle = 'rgba(255,255,255,.85)';
+  for (let i = 0; i < 3; i++) { const cx = x + ((i * .41 * w + t * 5) % (w + 240)) - 120, cy = boden - 125 - i * 34; oval(g, cx, cy, 44, 13); oval(g, cx - 14, cy - 10, 20, 14); oval(g, cx + 14, cy - 7, 17, 11); }
+}
+function menue() {
+  szene = Menue; if (M2.d3) M2.d3.zeige(false); Ton.gefahr = false; setzePause(false); schliesse(); zeigeWahl(null); cv.style.cursor = ''; zoomZiel = null; $('#spiel').hidden = true; $('#menue').hidden = false;
+  const s = $('#stufen'); s.innerHTML = ''; for (const k in STUFEN) { const b = knopf(s, STUFEN[k].t, () => { stand.stufe = k; sichern(); s.querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e === b)); }, '', `${STUFEN[k].t}: ${STUFEN[k].x}`); b.setAttribute('aria-pressed', k === stand.stufe); }
+  if (typeof Welt3D !== 'undefined') $('#menue>p').textContent = M2.d3 ? 'Mission 2 startet in 3D.' : 'Hier geht nur 2D. ' + Welt3D.status.grund;
+  const f = $('#fuss'); f.innerHTML = ''; knopf(f, ICON.buch, () => buch(), '', 'Forscherbuch'); tonKnopf(f); Menue.passe();
+}
+function einleitung(i) { const m = MISSIONEN[i]; fenster(`<h2>${i + 1}. ${m.t}</h2><p>${m.x}</p><p class="regel">Schwierigkeit: ${S().t}. ${S().x}.${i === 1 && typeof Welt3D !== 'undefined' ? (M2.d3 ? '<br>Ansicht: 3D' : '<br>Ansicht: 2D. ' + Welt3D.status.grund) : ''}</p>`, [['Los gehts', () => lies(m.neu, () => starte(i, i === 1 && !stand.lehre), i === 1 && !stand.lehre ? 'Einführung starten' : 'Mission starten'), 'haupt'], ...(i === 1 && stand.lehre ? [['Mit Einführung', () => starte(1, true)]] : []), ['Zurück', null]]); }
+function starte(i, lehre) {
+  zoomZiel = null;
+  $('#menue').hidden = true; $('#spiel').hidden = false; Anzeige.zielText = ''; Anzeige.grund = ''; Anzeige.bis = 0; $('#aktionen').innerHTML = ''; $('#aktionen').hidden = false; $('#ziele').hidden = false; $('#lehrer').hidden = true; $('#feldzeile').hidden = true; const mo = $('#modus'); if (mo) mo.hidden = true; zeigeWahl(null);
+  szene = [M1, M2, M3][i]; if (M2.d3) M2.d3.zeige(i === 1); $('#spiel').classList.toggle('schnitt', i !== 1); tastenleiste(); szene.beginne(lehre); setzePause(false); szene.passe(); szene.anzeige();
+}
+
+/* ================= MISSION 1: Die Königin (Schnitt durch die Erde) ================= */
+const Z = 40, SP = 16, RE = 16, EIN = 8;
+const M1 = {
+  nr: 0,
+  beginne() {
+    this.t = 0; this.kraft = 100; this.graben = new Set(); this.marken = new Set(); this.zu = false; this.wunschZu = false; this.brut = []; this.fuettern = []; this.legen = 0; this.partikel = []; this.verloren = 0; this.fertig = false; this.gelesen = {};
+    this.steine = new Set(['7,3', '8,3', '9,3', '4,2', '12,1', '3,6', '13,5', '5,9', '11,8', '14,10', '1,9', '7,13', '12,13', '2,3']);
+    this.q = { c: EIN, r: -1, x: this.mx(EIN), y: -16, weg: [], tun: null, tt: 0, a: 0, blick: 1 };
+    this.kaefer = { x: SP * Z + 420, art: 'warte', t: S().kaefer1, ph: 0 };
+    this.zeigErde = this.zeigErde || Bild.erde(-900, 900 * 2 + SP * Z, 1100, 6 * Z + 0, 11 * Z); this.zeigHalme = this.zeigHalme || Bild.halme(-900, 1800 + SP * Z);
+    Anzeige.baue([['kraft', ICON.kraft, 'Kraft'], ['brut', ICON.brut, 'Brut'], ['kinder', ICON.ameise, 'Töchter']]);
+    const a = $('#aktionen'); this.bZu = knopf(a, 'Eingang verschließen', () => { if (this.zu) return; this.wunschZu = true; Ton.spiel('tipp'); });
+    this.bEi = knopf(a, 'Ei legen (3 Kraft)', () => this.legeEi(), 'haupt'); this.bFertig = knopf(a, 'Fertig', () => this.sieg(), 'haupt');
+  },
+  mx: c => c * Z + Z / 2, k: (c, r) => c + ',' + r,
+  passe() { const o = vh < 480 ? 58 : 120, u = vh < 480 ? 74 : 124, z = Math.min(vw / (SP * Z + 8), (vh - o - u) / (13.4 * Z)); cam.z = z; cam.min = z * .8; cam.max = z * 3; cam.x = SP * Z / 2; cam.y = 12.6 * Z - (vh - u - vh / 2) / z; this.heim = { x: cam.x, y: cam.y, z }; },
+  grenzen() { cam.x = clamp(cam.x, 0, SP * Z); cam.y = clamp(cam.y, -60, RE * Z); },
+  frei(c, r) { return (c === EIN && r === -1 && !this.zu) || this.graben.has(this.k(c, r)); },
+  feucht: r => r >= 6 && r <= 10,
+  kammer() { /* Felder in feuchter Erde, die zu einem 2×2-Block gehören */
+    const out = new Set(), G = this.graben; for (const f of G) { const [c, r] = f.split(',').map(Number); if (!this.feucht(r) || !this.feucht(r + 1)) continue; const b = [f, this.k(c + 1, r), this.k(c, r + 1), this.k(c + 1, r + 1)]; if (b.every(q => G.has(q))) b.forEach(q => out.add(q)); } return out;
+  },
+  suche(c0, r0) { const von = new Map([[this.k(c0, r0), null]]), q = [[c0, r0]]; for (let i = 0; i < q.length; i++) { const [c, r] = q[i]; for (const [a, b] of [[c, r + 1], [c - 1, r], [c + 1, r], [c, r - 1]]) { const k = this.k(a, b); if (!von.has(k) && this.frei(a, b)) { von.set(k, [c, r]); q.push([a, b]); } } } return { von, q }; },
+  pfad(von, c, r) { const p = []; let n = [c, r]; while (n) { p.push(n); n = von.get(this.k(n[0], n[1])); } p.reverse(); p.shift(); return p; },
+  legeEi() {
+    if (!this.zu) return this.nein('Erst muss der Eingang zu sein. Sonst fressen Räuber die Eier.');
+    const frei = this.kfelder.size - this.brut.length - this.legen; if (this.kfelder.size < 6) return this.nein('Die Kammer braucht mindestens 6 Felder.');
+    if (frei <= 0) return this.nein('Jedes Ei braucht ein eigenes Feld. Vergrößere die Kammer!');
+    if (this.kraft - this.legen * 3 < 4) return this.nein('Dafür reicht die Kraft nicht mehr.'); this.legen++; Ton.spiel('tipp');
+  },
+  nein(t) { Ton.spiel('nein'); Anzeige.meldung(t, true); },
+  aufgabe() {
+    const q = this.q, { von, q: orte } = this.suche(q.c, q.r), geh = (c, r, tun, tt) => { q.weg = this.pfad(von, c, r); q.tun = tun; q.tt = tt; };
+    if (this.wunschZu && !this.zu) {
+      if (!this.graben.has(this.k(EIN, 1))) { this.wunschZu = false; this.nein('Grabe zuerst tiefer. Du musst selbst unter der Erde sein.'); }
+      else if (von.has(this.k(EIN, 1))) return geh(EIN, 1, { art: 'zu' }, 1);
+    }
+    if (this.fuettern.length) { const b = this.fuettern[0]; if (this.brut.includes(b) && b.st === 'larve' && b.hungrig && von.has(this.k(b.c, b.r))) return geh(b.c, b.r, { art: 'futter', b }, .7); this.fuettern.shift(); }
+    if (this.legen > 0) { const f = [...this.kfelder].map(s => s.split(',').map(Number)).sort((a, b) => b[1] - a[1] || a[0] - b[0]).find(([c, r]) => von.has(this.k(c, r)) && !this.brut.some(b => b.c === c && b.r === r)); if (f) return geh(f[0], f[1], { art: 'ei' }, .7); this.legen = 0; }
+    if (this.marken.size) for (const [c, r] of orte) for (const [a, b] of [[c, r + 1], [c - 1, r], [c + 1, r], [c, r - 1]]) if (this.marken.has(this.k(a, b))) return geh(c, r, { art: 'grab', c: a, r: b }, .42);
+  },
+  schritt(dt) {
+    if (this.fertig) return; this.t += dt; const q = this.q; this.kraft -= S().verbrauch * dt; this.kfelder = this.kammer();
+    if (!q.tun) this.aufgabe();
+    if (q.weg.length) { const [c, r] = q.weg[0], tx = this.mx(c), ty = r < 0 ? -16 : this.mx(r) + 3, dx = tx - q.x, dy = ty - q.y, d = Math.hypot(dx, dy), v = 190 * dt; q.lauf = (q.lauf || 0) + dt * 16; if (Math.abs(dx) > 2) q.blick = Math.sign(dx); q.a = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0; if (d <= v) { q.x = tx; q.y = ty; q.c = c; q.r = r; q.weg.shift(); } else { q.x += dx / d * v; q.y += dy / d * v; } }
+    else if (q.tun) { q.lauf = (q.lauf || 0) + dt * 9; q.tt -= dt; if (q.tun.art === 'grab') { q.a = q.tun.r > q.r ? 1 : q.tun.r < q.r ? -1 : 0; if (q.tun.c !== q.c) q.blick = Math.sign(q.tun.c - q.c); if (Math.random() < dt * 30) this.kruemel(this.mx(q.tun.c), this.mx(q.tun.r), 1); } if (q.tt <= 0) { const a = q.tun; q.tun = null; this.erledigt(a); } }
+    else if (!q.tun) { q.a = 0; }
+    /* Brut */
+    for (const b of this.brut) {
+      b.t += dt;
+      if (b.st === 'ei' && b.t > 6) { b.st = 'larve'; b.t = 0; b.hungrig = true; if (!this.gelesen.larve) { this.gelesen.larve = 1; Anzeige.meldung('Eine Larve ist geschlüpft! Tippe sie an, damit die Königin sie füttert (5 Kraft).', true, 7); } }
+      else if (b.st === 'larve' && b.hungrig && b.t > S().hunger) { b.weg = true; this.verloren++; Ton.spiel('nein'); Anzeige.meldung('Eine Larve ist verhungert. Füttere rechtzeitig!', true); }
+      else if (b.st === 'larve' && !b.hungrig && b.t > 3) { b.st = 'puppe'; b.t = 0; }
+      else if (b.st === 'puppe' && b.t > 7) { b.st = 'ameise'; b.t = 0; b.x = this.mx(b.c); Ton.spiel('schluepf'); }
+    }
+    this.brut = this.brut.filter(b => !b.weg);
+    /* Laufkäfer auf Beutezug */
+    const k = this.kaefer, ziel = this.mx(EIN); k.ph += dt * 12;
+    if (k.art === 'warte' && (k.t -= dt) <= 0) { k.art = 'kommt'; k.x = SP * Z + 420; Ton.spiel('alarm'); if (!this.zu) Anzeige.meldung('Ein Laufkäfer kommt! Verschließe den Eingang!', true, 6); }
+    if (k.art === 'kommt') { Ton.gefahr = !this.zu; k.x -= 62 * dt; if (k.x <= ziel + 34) { if (this.zu) { k.art = 'geht'; Anzeige.meldung('Der Käfer findet nur Erde und läuft weiter. Gut gemacht!'); } else { k.art = 'geht'; this.kraft -= S().biss; Ton.spiel('biss'); Anzeige.meldung(`Der Käfer hat dich erwischt! Das kostet ${S().biss} Kraft. Mach den Eingang zu!`, true, 6); } Ton.gefahr = false; } }
+    if (k.art === 'geht') { k.x -= 90 * dt; if (k.x < -500) { k.art = this.zu ? 'fort' : 'warte'; k.t = 14; } }
+    for (const p of this.partikel) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.t -= dt; } this.partikel = this.partikel.filter(p => p.t > 0);
+    /* Ende? */
+    const fertigK = this.brut.filter(b => b.st === 'ameise').length, lebend = this.brut.length;
+    if (this.kraft <= 0) { this.kraft = 0; this.fertig = true; this.anzeige(); return niederlage(0, 'Die Königin hat keine Kraft mehr. Tipp: Grabe nur so viel wie nötig. Und zähle vorher, was jedes Kind kostet: 3 für das Ei und 5 für das Futter.'); }
+    if (lebend + this.legen < 4 && this.kraft < 8 && this.brut.every(b => b.st !== 'larve' || !b.hungrig) && fertigK + 0 < 4 && !this.brut.some(b => b.st !== 'ameise')) { this.fertig = true; return niederlage(0, `Für ein Volk brauchst du mindestens 4 Töchter. Es sind ${fertigK}. Spare beim Graben, dann bleibt mehr Kraft für die Kinder.`); }
+    if (fertigK >= 8 || (fertigK >= 4 && lebend === fertigK && !this.legen && this.kraft < 8)) this.sieg();
+  },
+  sieg() { if (this.fertig) return; this.fertig = true; const n = this.brut.filter(b => b.st === 'ameise').length; ergebnis(0, 'Dein Volk lebt!', `${n} Töchter sind geschlüpft. Sie öffnen jetzt das Nest und suchen Futter. Die Königin legt von nun an nur noch Eier.`, [['4 Töchter großziehen', n >= 4], ['6 Töchter großziehen', n >= 6], ['8 Töchter großziehen', n >= 8]]); },
+  erledigt(a) {
+    if (a.art === 'grab') { const k = this.k(a.c, a.r); if (!this.marken.has(k)) return; this.marken.delete(k); this.graben.add(k); this.kraft -= 1; this.kruemel(this.mx(a.c), this.mx(a.r), 7); Ton.spiel('grab'); }
+    if (a.art === 'zu') { this.zu = true; this.wunschZu = false; this.graben.delete(this.k(EIN, 0)); this.kraft -= 2; Ton.spiel('los'); this.kruemel(this.mx(EIN), 20, 10); Anzeige.meldung('Der Eingang ist zu. Jetzt bist du sicher.'); }
+    if (a.art === 'ei' && this.legen > 0) { this.legen--; this.kraft -= 3; this.brut.push({ c: this.q.c, r: this.q.r, st: 'ei', t: 0, ph: Math.random() * 9 }); Ton.spiel('ei'); }
+    if (a.art === 'futter') { this.fuettern.shift(); if (a.b.hungrig && this.brut.includes(a.b)) { a.b.hungrig = false; a.b.t = 0; this.kraft -= 5; Ton.spiel('futter'); } }
+  },
+  kruemel(x, y, n) { if (this.partikel.length < 90) for (let i = 0; i < n; i++) this.partikel.push({ x: x + (Math.random() - .5) * 26, y: y + (Math.random() - .5) * 26, vx: (Math.random() - .5) * 120, vy: -Math.random() * 110, t: .35 + Math.random() * .3 }); },
+  anzeige() {
+    this.kfelder = this.kammer(); const K = this.kfelder.size, n = this.brut.filter(b => b.st === 'ameise').length, tief = [...this.graben].some(f => this.feucht(+f.split(',')[1]));
+    Anzeige.setze('kraft', Math.max(0, Math.ceil(this.kraft)), this.kraft < 20); Anzeige.setze('brut', this.brut.length - n); Anzeige.setze('kinder', n);
+    Anzeige.ziele([['Gang bis zur richtigen Erde', tief || K > 0], [`Kammer mit 6 Feldern (${Math.min(K, 99)})`, K >= 6], ['Eingang verschließen', this.zu], [`Mindestens 4 Töchter (${n})`, n >= 4]]);
+    this.bZu.hidden = this.zu || !this.graben.has(this.k(EIN, 1)); this.bEi.hidden = !this.zu; this.bFertig.hidden = n < 4 || this.brut.length > n;
+    if (this.wunschZu) this.bZu.textContent = 'Königin kommt …'; else this.bZu.textContent = 'Eingang verschließen (2 Kraft)';
+    const zeig = (b, an) => { if (b.classList.contains('zeig') !== !!an) b.classList.toggle('zeig', !!an); }; zeig(this.bZu, K >= 6 && !this.zu); zeig(this.bEi, this.zu && !this.brut.length && !this.legen);
+    Anzeige.hinweis(!this.graben.size && !this.marken.size ? 'Schritt 1: Wische mit dem Finger oder der Maus durch die Erde. Dort gräbt die Königin. Ein Feld kostet 1 Kraft.'
+      : !tief ? 'Schritt 2: In welche Schicht gehört die Brutkammer? Im Forscherbuch steht die Antwort.'
+      : K < 6 ? 'Schritt 3: Wische hier hin und her, bis eine Kammer mit 6 Feldern entsteht. Sie muss 2 Felder hoch sein.'
+      : !this.zu ? 'Schritt 4: Jetzt schnell den Eingang verschließen!'
+      : !this.brut.length ? 'Schritt 5: Ein Kind kostet 3 Kraft fürs Ei und 5 fürs Futter. Für wie viele Kinder reicht deine Kraft?'
+      : this.brut.some(b => b.hungrig) ? 'Schritt 6: Tippe hungrige Larven an, bevor ihr Kreis leer ist.' : 'Du kannst die Kammer noch vergrößern und weitere Eier legen.');
+  },
+  feld(px, py) { const [x, y] = welt(px, py), c = Math.floor(x / Z), r = Math.floor(y / Z); return c >= 0 && c < SP && r >= 0 && r < RE ? [c, r] : null; },
+  runter(px, py) {
+    const [x, y] = welt(px, py); let best = null, bd = 34; for (const b of this.brut) if (b.st === 'larve' && b.hungrig) { const d = Math.hypot(this.mx(b.c) - x, this.mx(b.r) - y); if (d < bd) { bd = d; best = b; } }
+    if (best) { if (this.kraft < 5) this.nein('Dafür reicht die Kraft nicht mehr.'); else if (!this.fuettern.includes(best)) { this.fuettern.push(best); Ton.spiel('tipp'); } return 'fertig'; }
+    const f = this.feld(px, py); if (!f) return 'schieben'; this.warDa = this.marken.has(this.k(...f)) && this.k(...f); this.letzte = null; this.gezogen = false; this.ziehe(px, py); return 'zeichnen';
+  },
+  ziehe(px, py) {
+    const f = this.feld(px, py); if (!f) return; const von = this.letzte || f, n = Math.max(1, Math.abs(f[0] - von[0]) + Math.abs(f[1] - von[1]));
+    for (let i = 0; i <= n; i++) { const c = Math.round(von[0] + (f[0] - von[0]) * i / n), r = Math.round(von[1] + (f[1] - von[1]) * i / n), k = this.k(c, r); if (r === 0 && c !== EIN) { if (n === 1 && !this.letzte) Anzeige.meldung('Der Eingang ist unter der Königin. Fang dort an.', true); } else if (!this.graben.has(k) && !this.steine.has(k) && !(this.zu && r === 0)) this.marken.add(k); }
+    if (this.letzte && this.k(...f) !== this.k(...this.letzte)) this.gezogen = true; this.letzte = f;
+  },
+  hoch() { if (this.warDa && !this.gezogen) this.marken.delete(this.warDa); /* Antippen hebt eine Markierung auf */ this.letzte = null; Ton.spiel('tipp'); }, abbruch() { this.letzte = null; },
+  gang(w, f, innen) { /* alle Gänge als eine weiche Form */
+    g.strokeStyle = g.fillStyle = f; g.lineWidth = w; g.beginPath(); const G = this.graben;
+    for (const s of G) { const i = s.indexOf(','), c = +s.slice(0, i), r = +s.slice(i + 1), x = this.mx(c), y = this.mx(r); g.moveTo(x, y); g.lineTo(x + .1, y); if (G.has(this.k(c + 1, r))) { g.moveTo(x, y); g.lineTo(x + Z, y); } if (G.has(this.k(c, r + 1))) { g.moveTo(x, y); g.lineTo(x, y + Z); } if (r === 0) { g.moveTo(x, y); g.lineTo(x, -6); } }
+    g.stroke(); for (const s of G) { const [c, r] = s.split(',').map(Number); if (G.has(this.k(c + 1, r)) && G.has(this.k(c, r + 1)) && G.has(this.k(c + 1, r + 1))) g.fillRect(this.mx(c), this.mx(r), Z, Z); }
+  },
+  male() {
+    kameraTransform(); const E = this.zeigErde, x0 = E.x0; himmel(x0, E.w, 0, uhr); g.drawImage(this.zeigHalme, x0, -122, E.w, 130);
+    const [, unten] = welt(0, vh); if (unten > 1090) { g.fillStyle = '#51424a'; g.fillRect(x0, 1080, E.w, unten); } g.drawImage(E, x0, 0, E.w, E.h);
+    g.lineCap = g.lineJoin = 'round';
+    /* Käfer oben */
+    const k = this.kaefer; if (k.art === 'kommt' || k.art === 'geht') { g.save(); g.translate(k.x, -30); g.scale(-1, .8); g.drawImage(Bild.kaefer[Math.floor(k.ph) % 6], -52, -45, 120, 90); g.restore(); }
+    g.save(); g.beginPath(); g.rect(x0, -4, E.w, 2000); g.clip(); this.gang(45, '#3c1d10'); this.gang(36, '#c08a54'); g.restore();
+    if (this.kfelder) for (const f of this.kfelder) { const [c, r] = f.split(',').map(Number); g.fillStyle = 'rgba(255,240,205,.2)'; g.fillRect(c * Z + 3, r * Z + 3, Z - 6, Z - 6); }
+    if (this.zu) { g.fillStyle = '#b07c42'; oval(g, this.mx(EIN), 18, 21, 20); g.fillStyle = '#d9a765'; oval(g, this.mx(EIN) - 5, 10, 8, 5); }
+    for (const s of this.steine) { const [c, r] = s.split(',').map(Number), x = this.mx(c), y = this.mx(r); g.fillStyle = 'rgba(30,14,6,.4)'; oval(g, x + 2, y + 4, 22, 18); g.fillStyle = '#8b8794'; oval(g, x, y, 21, 17, c); g.fillStyle = '#b5b1bc'; oval(g, x - 5, y - 6, 10, 5, -.3); }
+    /* Markierte Felder */
+    g.fillStyle = 'rgba(255,236,150,.55)'; g.strokeStyle = '#fff6c8'; g.lineWidth = 2; g.setLineDash([6, 5]); for (const s of this.marken) { const i = s.indexOf(','), c = +s.slice(0, i), r = +s.slice(i + 1); g.beginPath(); g.roundRect(c * Z + 5, r * Z + 5, Z - 10, Z - 10, 9); g.fill(); g.stroke(); } g.setLineDash([]);
+    const hungrig = this.brut.find(b => b.hungrig && !this.fuettern.includes(b)), zeigHand = !this.graben.size && !this.marken.size ? [this.mx(EIN), 20 + (uhr * .7 % 1) * 190] : hungrig && !this.brut.some(b => b.st === 'ameise') ? [this.mx(hungrig.c), this.mx(hungrig.r)] : null;
+    /* Brut */
+    for (const b of this.brut) {
+      const x = this.mx(b.c), y = this.mx(b.r) + 6, w = Math.sin(uhr * 4 + (b.ph || 0));
+      if (b.st === 'ei') { g.fillStyle = '#fff8e6'; oval(g, x, y, 5, 7.5, .3); g.fillStyle = '#fff'; oval(g, x - 1.5, y - 3, 1.5, 2); }
+      if (b.st === 'larve') { g.fillStyle = '#fff1cf'; for (let i = 0; i < 5; i++) oval(g, x - 10 + i * 5, y - Math.sin(i * .8) * 5 + w, 5.6, 6.4); g.fillStyle = '#2b1a17'; oval(g, x + 11, y + w - 1, 1.2, 1.6); if (b.hungrig) { const f = 1 - b.t / S().hunger, dran = this.fuettern.includes(b); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.arc(x, y - 2, 18, 0, TAU); g.stroke(); g.strokeStyle = dran ? '#8fe05a' : f < .35 ? '#ff5a4a' : '#ffcf3f'; g.beginPath(); g.arc(x, y - 2, 18, -TAU / 4, -TAU / 4 + TAU * f); g.stroke(); } }
+      if (b.st === 'puppe') { g.fillStyle = '#e2bf86'; oval(g, x, y, 13, 8, .1); g.strokeStyle = 'rgba(120,80,35,.5)'; g.lineWidth = 1.2; for (const d of [-6, 0, 6]) { g.beginPath(); g.ellipse(x + d, y, 2, 7, .1, -1.4, 1.4); g.stroke(); } }
+      if (b.st === 'ameise') { g.save(); g.translate(x + w * 7, y); g.scale(Math.cos(uhr * 4 + b.ph) < 0 ? -1 : 1, 1); const s = Bild.tochter[Math.floor(uhr * 12 + b.ph) % 6]; g.drawImage(s, -17, -14, 34, 27); g.restore(); }
+    }
+    const q = this.q; g.save(); g.translate(q.x, q.y); g.scale(q.blick * 1.18, 1.18); if (q.a) g.rotate(q.a * 1.35); const s = Bild.koenigin[Math.floor(q.lauf || uhr * 3) % 6]; g.drawImage(s, -29, -23, 54, 40); g.restore();
+    g.fillStyle = '#c99a62'; for (const p of this.partikel) g.fillRect(p.x, p.y, 4, 4);
+    if (zeigHand) { const p = schirm(...zeigHand); g.setTransform(dpr, 0, 0, dpr, 0, 0); hand(p[0], p[1]); }
+  }
+};
+
+
+
+/* Öffnet sich das Fenster unter dem Finger, darf derselbe Tipp nicht gleich einen Knopf darin drücken */
+let wahlSeit = 0; $('#wahl').addEventListener('click', e => { if (e.isTrusted && performance.now() - wahlSeit < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+function zeigeWahl(w) {
+  if (w && !wahlOffen) wahlSeit = performance.now(); wahlOffen = w; const e = $('#wahl'); e.hidden = !w; $('#unten').hidden = !!w; if (!w || !w.gruppe) M2.blatt = null; if (!w) return;
+  e.querySelector('h3').textContent = w.t; e.querySelector('p').innerHTML = w.x; const t = $('#teile'), u = $('#wahlEnde'), pl = $('#plan'); t.innerHTML = u.innerHTML = pl.innerHTML = ''; t.hidden = !w.wahl; pl.hidden = !w.plan;
+  if (w.plan) w.plan.forEach((n, i) => { const b = knopf(pl, `<b>${i + 1}</b>${n}${i ? '<i>×</i>' : ''}`, () => { if (i) w.weg(i); }, i ? '' : 'jetzt', i ? `Aufgabe ${i + 1} streichen` : 'Aktuelle Aufgabe'); b.disabled = !i; });
+  const me = $('#menge'); me.innerHTML = ''; me.hidden = !w.wahl; w.sende = null;
+  if (w.wahl) { /* frei | gebraucht | ausgewählt: erst sehen und rechnen, dann losschicken */
+    let n = 0, bruch = null; const frei = () => Math.min(w.frei, M2.freie()), kasten = (t, v) => { const d = document.createElement('div'); d.innerHTML = `<b>${v}</b><small>${t}</small>`; me.append(d); return d; }; kasten('frei', w.frei); if (w.schon) kasten('schon dabei', w.schon); if (w.braucht) kasten(w.brauchtText || 'pro Stück', w.braucht);
+    const k = document.createElement('div'); k.className = 'gew'; me.append(k); const mi = M3.haltKnopf(k, '−', () => setze(n - 1), 'Eine weniger'), z = document.createElement('div'); z.innerHTML = '<b>0</b><small>ausgewählt</small>'; k.append(z); M3.haltKnopf(k, '+', () => setze(n + 1), 'Eine mehr');
+    const teile = BRUCH.map(([f, name]) => knopf(t, torte(f) + name, () => { if (bruch === f) return w.sende(); setze(Math.max(1, Math.round(w.frei * f)), f); }));
+    const los = knopf(u, 'Losschicken', () => w.sende(), 'haupt'); los.id = 'losKnopf';
+    const setze = (v, f = null) => { n = clamp(v, 0, frei()); bruch = f; z.firstChild.textContent = n; teile.forEach((b, i) => { b.classList.toggle('an', BRUCH[i][0] === f); b.setAttribute('aria-pressed', BRUCH[i][0] === f); }); los.disabled = !n; los.textContent = n ? `${n} losschicken` : 'Losschicken'; Ton.spiel('tipp'); };
+    w.sende = () => { const m = Math.min(n, frei()); if (!m) return Ton.spiel('nein'); zeigeWahl(null); w.wahl(bruch, m); const name = bruch && BRUCH.find(b => b[0] === bruch)[1]; Anzeige.meldung(bruch === 1 ? `Alle ${m} Ameisen laufen los.` : name ? `${name} von ${w.frei} ${w.frei * bruch % 1 ? 'sind ungefähr' : 'sind'} ${m}.` : `${m} ${m === 1 ? 'Ameise läuft' : 'Ameisen laufen'} los.`); }; los.disabled = true;
+  }
+  for (const [n, fn, kl] of w.knoepfe || []) knopf(u, n, () => { zeigeWahl(null); fn(); }, kl || ''); knopf(u, w.ab, () => zeigeWahl(null), 'leise');
+}
+/* Zeigehand für die Einführung */
+function hand(x, y) { const q = (uhr * 1.1) % 1, d = Math.abs(Math.sin(uhr * 3.4)) * 9; g.save(); g.strokeStyle = `rgba(224,24,107,${1 - q})`; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 16 + q * 34, 0, TAU); g.stroke(); g.translate(x + 2 + d * .5, y + 4 + d); g.rotate(-.35); g.fillStyle = '#ffd9b8'; g.strokeStyle = '#2b1a17'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.roundRect(-6, 0, 13, 36, 7); g.roundRect(7, 20, 11, 20, 6); g.roundRect(17, 22, 11, 19, 6); g.roundRect(-17, 24, 12, 18, 6); g.stroke(); g.fill(); g.beginPath(); g.roundRect(-14, 30, 41, 28, 12); g.stroke(); g.fill(); g.beginPath(); g.roundRect(-5, 1, 11, 34, 6); g.fill(); g.restore(); }
+
+/* ================= EINGABE ================= */
+const finger = new Map(); let modus = null, kniff = 0, weit = 0;
+cv.addEventListener('pointerdown', e => {
+  zeiger = e.pointerType; M2.hover = null;
+  Ton.start(); if (szene === Menue || fensterOffen) return; if (wahlOffen) { zeigeWahl(null); return; } try { cv.setPointerCapture(e.pointerId); } catch (x) { /* egal */ }
+  finger.set(e.pointerId, [e.clientX, e.clientY]);
+  if (finger.size === 1) { weit = 0; modus = e.button === 2 && szene.drehe ? 'drehen' : e.button === 1 || e.button === 2 ? 'schieben' : szene.runter(e.clientX, e.clientY); }
+  else if (finger.size === 2) { if (modus === 'zeichnen') szene.abbruch(); modus = 'kniff'; zoomZiel = null; const [a, b] = [...finger.values()]; kniff = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+});
+cv.addEventListener('pointermove', e => {
+  const v = finger.get(e.pointerId); if (!v) { if (e.pointerType === 'mouse') { zeiger = 'mouse'; schwebe(e.clientX, e.clientY); } return; } if (weit > 6 && modus !== 'zeichnen') cv.style.cursor = 'grabbing'; const n = [e.clientX, e.clientY];
+  if (modus === 'kniff' && finger.size === 2) { const vor = [...finger.values()], mx = (vor[0][0] + vor[1][0]) / 2, my = (vor[0][1] + vor[1][1]) / 2; finger.set(e.pointerId, n); const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; schiebe(x - mx, y - my); if (szene.drehe) { const w0 = Math.atan2(vor[1][1] - vor[0][1], vor[1][0] - vor[0][0]), w1 = Math.atan2(b[1] - a[1], b[0] - a[0]); szene.drehe(Math.atan2(Math.sin(w1 - w0), Math.cos(w1 - w0))); } if (kniff > 0) zoome(d / kniff, x, y); kniff = d; return; }
+  finger.set(e.pointerId, n); weit += Math.hypot(n[0] - v[0], n[1] - v[1]);
+  if (modus === 'zeichnen') for (const c of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) szene.ziehe(c.clientX, c.clientY);
+  else if (modus === 'schieben' && weit > 6) { schiebe(n[0] - v[0], n[1] - v[1]); }
+  else if (modus === 'drehen') szene.drehe((v[0] - n[0]) * .006);
+});
+/* Maus über dem Spielfeld: zeigen, was ein Klick tut */
+function schwebe(px, py) { let c = 'default'; if (szene === M2 && !fensterOffen && !wahlOffen) { M2.schwebe(px, py); c = M2.modus ? 'crosshair' : M2.hover ? 'pointer' : 'grab'; } else if (szene === M3) c = M3.kannPlanen() && M3.feld(px, py) ? 'crosshair' : 'grab'; else if (szene === M1) c = M1.feld(px, py) ? 'cell' : 'default'; if (cv.style.cursor !== c) cv.style.cursor = c; }
+cv.addEventListener('pointerleave', () => { M2.hover = null; M2.geist = null; });
+function los(e) { if (!finger.delete(e.pointerId)) return; if (finger.size) { modus = finger.size === 1 ? 'warten' : modus; return; } const m = modus; modus = null; if (e.pointerType === 'mouse') cv.style.cursor = ''; if (m === 'drehen' && weit <= 6 && e.type === 'pointerup') { /* Rechtsklick: Befehl geben oder abbrechen */ if (M2.modus) M2.setzeModus(null); else szene.tipp(e.clientX, e.clientY); return; } if (e.type === 'pointercancel') { szene.abbruch && szene.abbruch(); return; } if (m === 'zeichnen') szene.hoch(e.clientX, e.clientY); else if (m === 'schieben' && weit <= 8 && szene.tipp) szene.tipp(e.clientX, e.clientY); }
+cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); addEventListener('contextmenu', e => { if (szene !== Menue) e.preventDefault(); });
+cv.addEventListener('wheel', e => { e.preventDefault(); if (szene !== Menue && !fensterOffen) zoomZu(Math.exp(-clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? .009 : .0019), -.6, .6)), e.clientX, e.clientY); }, { passive: false });
+let gruppeNr = null; /* Die Knöpfe werden laufend neu gebaut, darum die Nummer beim Drücken merken und erst beim Klick öffnen */
+$('#gruppen').addEventListener('pointerdown', e => { const b = e.target.closest('button'); gruppeNr = b ? +b.dataset.nr : null; });
+$('#gruppen').addEventListener('click', e => { const b = e.target.closest('button'), nr = gruppeNr !== null ? gruppeNr : b ? +b.dataset.nr : null; gruppeNr = null; if (nr === null || szene !== M2) return; Ton.start(); if (!nr) { Ton.spiel('tipp'); M2.zeigBis = uhr + 4; Anzeige.meldung(M2.freie() ? 'Tippe auf ein Ziel, das leuchtet.' : 'Alle Ameisen haben zu tun.'); return; } const t = M2.gruppen().find(q => q.nr === nr); if (!t) return; const a = M2.ameisen.find(q => q.tr === t); if (a && M2.lehre < 0) { cam.x = a.x; cam.y = a.y; M2.grenzen(); } M2.gruppenBlatt(t); });
+const miniTipp = e => { if (szene !== M2 || (e.type === 'pointermove' && !e.buttons)) return; const r = $('#mini').getBoundingClientRect(); cam.x = (e.clientX - r.left) / r.width * M2.W; cam.y = (e.clientY - r.top) / r.height * M2.H; M2.grenzen(); }; $('#mini').addEventListener('pointerdown', miniTipp); $('#mini').addEventListener('pointermove', miniTipp);
+const taste = new Set();
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { if (wahlOffen) zeigeWahl(null); else if (szene === M2 && M2.modus) M2.setzeModus(null); return; } if (szene === Menue || fensterOffen) return;
+  if (wahlOffen && '1234'.includes(e.key)) { const b = $('#teile').children[e.key - 1]; if (b) b.click(); return; }
+  if (wahlOffen && e.key === 'Enter' && wahlOffen.sende) { e.preventDefault(); wahlOffen.sende(); return; }
+  if (szene === M2 && e.key >= '1' && e.key <= '9') { const t = M2.gruppen().find(q => q.nr === +e.key); if (t) M2.gruppenBlatt(t); return; }
+  if (e.key === ' ') { e.preventDefault(); if (!e.repeat) setzePause(!pause); } else if (e.key === 'b') buch(); else if (e.key === '0') $('#zoom').lastChild.click(); else if (e.key === '+') zoomZu(1.35); else if (e.key === '-') zoomZu(1 / 1.35); else taste.add(e.key.toLowerCase());
+});
+addEventListener('keyup', e => taste.delete(e.key.toLowerCase())); addEventListener('blur', () => taste.clear());
+document.addEventListener('visibilitychange', () => { if (document.hidden && szene !== Menue && !pause) setzePause(true); });
+{ const z = $('#zoom'); knopf(z, svg('<path d="M12 5v14M5 12h14"/>'), () => zoomZu(1.5), '', 'Näher heran (Taste +)'); knopf(z, svg('<path d="M5 12h14"/>'), () => zoomZu(1 / 1.5), '', 'Weiter weg (Taste -)'); knopf(z, svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>'), () => { zoomZiel = null; if (szene.ueberblick) szene.ueberblick(); else szene.passe(); }, '', 'Ansicht zurücksetzen (Taste 0)'); }
+let groesseT = 0; addEventListener('resize', () => { clearTimeout(groesseT); groesseT = setTimeout(groesse, 80); });
+
+/* ================= SCHLEIFE ================= */
+let letzte = 0, rest = 0, anzT = 0, mess = 0, messN = 0;
+function bild(t) {
+  requestAnimationFrame(bild); const roh = (t - letzte) / 1000; letzte = t; const dt = Math.min(.1, Math.max(0, roh)); uhr += dt;
+  if (szene === Menue) { Menue.schritt(dt); Menue.male(); return; }
+  if (!pause && !fensterOffen) { rest += dt * tempo * (wahlOffen ? (stand.stufe === 'entdecker' ? 0 : .2) : szene.modus ? .4 : 1); let n = 0; while (rest >= 1 / 60 && n++ < 14) { rest -= 1 / 60; szene.schritt(1 / 60); if (szene.fertig) { rest = 0; break; } } if (n >= 14) rest = 0; }
+  if (!fensterOffen) { const v = 520 * dt / cam.z, x = (taste.has('arrowright') || taste.has('d') ? 1 : 0) - (taste.has('arrowleft') || taste.has('a') ? 1 : 0), y = (taste.has('arrowdown') || taste.has('s') ? 1 : 0) - (taste.has('arrowup') || taste.has('w') ? 1 : 0); if (x || y) schiebe(-x * v * cam.z, -y * v * cam.z); if (szene.drehe) { const q = (taste.has('e') ? 1 : 0) - (taste.has('q') ? 1 : 0); if (q) szene.drehe(q * dt * 1.6); }
+    if (szene === M2 && M2.maus && M2.entwurf) { const [mx, my] = M2.maus, R = 46, a = mx < R ? -1 : mx > vw - R ? 1 : 0, b = my < R ? -1 : my > vh - R ? 1 : 0; if (a || b) { schiebe(-a * v * .7 * cam.z, -b * v * .7 * cam.z); M2.ziehe(mx, my); } } }
+  zoomTakt(dt); szene.male(); if ((anzT += dt) > .15) { anzT = 0; szene.anzeige(); Anzeige.takt(); }
+  /* Langsames Gerät: Auflösung senken statt ruckeln */
+  if (roh < .2) { mess += roh; if (++messN >= 90) { if (mess / messN > .024 && szene.sparen) szene.sparen(); else if (mess / messN > .024 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - .5); const c = { ...cam }; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); Object.assign(cam, c); } mess = messN = 0; } }
+}
+Bild.lade(); if (typeof Welt3D !== 'undefined') Welt3D.anmelden(M2);
+szene = Menue; vw = innerWidth; vh = innerHeight; groesse(); menue(); requestAnimationFrame(t => { letzte = t; bild(t); });
+if (document.fonts) document.fonts.ready.then(() => { if (szene === Menue) Menue.passe(); });

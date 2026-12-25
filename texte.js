@@ -1,0 +1,109 @@
+'use strict';
+/* Alle Texte des Spiels an einem Ort. Zum Ändern reicht ein Texteditor. */
+
+const SPIELNAME = 'Krümelvolk';
+
+/* Forscherbuch: t = Titel, x = Lesetext (kurz), regel = was das im Spiel heißt, mehr = für Große */
+const KARTEN = {
+  koenigin: {
+    t: 'Die junge Königin',
+    x: 'Im Sommer fliegen junge Königinnen aus ihrem alten Nest. Nach der Paarung landen sie und werfen ihre Flügel ab. Fliegen müssen sie nie wieder. Jede Königin sucht sich einen Platz und gräbt sich ganz allein ein.',
+    regel: 'Deine Königin frisst wochenlang nichts. Jede Arbeit kostet Kraft. Teile sie gut ein!',
+    mehr: 'Die Königin der Schwarzen Wegameise baut ihre Flugmuskeln ab. Daraus gewinnt sie Nahrung für sich und die ersten Larven. In einem Labornest wurde eine Königin dieser Art fast 29 Jahre alt.'
+  },
+  erde: {
+    t: 'Der richtige Ort für die Brut',
+    x: 'Ameiseneier haben eine dünne Haut. In trockener Erde vertrocknen sie. In nasser Erde wächst Schimmel. Am besten ist Erde, die nur ein wenig feucht ist. Man erkennt sie an der dunkelbraunen Farbe.',
+    regel: 'Ganz oben ist die Erde hell und trocken. Ganz unten glitzern Wassertropfen. Die Kammer gehört dazwischen.',
+    mehr: 'Ameisen tragen ihre Brut oft um: an warmen Tagen nach oben, bei Trockenheit oder Kälte tiefer. So liegt sie immer dort, wo Wärme und Feuchtigkeit passen.'
+  },
+  eingang: {
+    t: 'Tür zu!',
+    x: 'Viele Tiere fressen gern eine Ameisenkönigin. Darum macht sie den Eingang mit Erde zu. Jetzt ist es dunkel und sicher. Erst ihre Töchter öffnen das Nest wieder.',
+    regel: 'Verschließe den Eingang, bevor der Laufkäfer kommt.',
+    mehr: 'Fachleute nennen das „claustrale Gründung“. Das Wort kommt vom lateinischen „claustrum“, das bedeutet Verschluss oder Riegel.'
+  },
+  verwandlung: {
+    t: 'Vom Ei zur Ameise',
+    x: 'Aus dem Ei schlüpft eine Larve. Sie sieht aus wie ein kleiner weißer Wurm und hat immer Hunger. Danach ruht sie als Puppe in einer Hülle. Zum Schluss schlüpft eine fertige Ameise. Sie wächst nicht mehr.',
+    regel: 'Ein Ei kostet 3 Kraft. Eine Larve füttern kostet 5 Kraft. Rechne vorher aus, für wie viele Kinder deine Kraft reicht!',
+    mehr: 'Bei der Schwarzen Wegameise dauert das mehrere Wochen. Die Hülle der Puppe heißt Kokon. Viele Leute halten Kokons für „Ameiseneier“, doch echte Eier sind winzig.'
+  },
+  duft: {
+    t: 'Straßen aus Duft',
+    x: 'Ameisen sehen schlecht, aber sie riechen sehr gut. Findet eine Ameise Futter, legt sie auf dem Heimweg eine Duftspur. Andere Ameisen folgen dem Duft. Ist das Futter weg, verfliegt die Spur.',
+    regel: 'Tippe auf ein Futter und schicke Ameisen los. Sie legen die Spur selbst.',
+    mehr: 'Auf dem kürzeren Weg laufen in der gleichen Zeit mehr Ameisen hin und her. Dadurch riecht er stärker und lockt noch mehr an. Informatiker haben daraus ein Verfahren gemacht, das gute Wege findet: den Ameisenalgorithmus.'
+  },
+  futter: {
+    t: 'Zucker und Eiweiß',
+    x: 'Erwachsene Ameisen brauchen vor allem Zucker. Er gibt ihnen Kraft zum Laufen. Larven brauchen Eiweiß, damit sie wachsen. Eiweiß steckt zum Beispiel in toten Insekten.',
+    regel: 'Ohne Zucker werden Ameisen langsam und verlieren bald Leben. Mit Eiweiß legt die Königin Eier: 2 Eiweiß für 1 Ei.',
+    mehr: 'Ameisen haben zwei Mägen. Im „Sozialmagen“ tragen sie flüssiges Futter nach Hause und geben es dort von Mund zu Mund weiter.'
+  },
+  tragen: {
+    t: 'Zusammen sind wir stark',
+    x: 'Eine Ameise kann viel mehr tragen, als sie selbst wiegt. Ist die Beute zu groß, packen mehrere zusammen an. Sind es zu wenige, bewegt sich nichts.',
+    regel: 'Tippe auf ein Futter. Dann siehst du, wie viele Trägerinnen ein Stück braucht.',
+    mehr: 'Manche Beute zerlegen Ameisen auch an Ort und Stelle und tragen sie in kleinen Stücken heim.'
+  },
+  spinne: {
+    t: 'Die Springspinne',
+    x: 'Manche Springspinnen jagen Ameisen. Sie haben acht Augen und sehen sehr gut. Einzelne Ameisen haben kaum eine Chance. Eine große Gruppe wehrt sich aber mit Bissen und Ameisensäure.',
+    regel: 'Ab 8 Ameisen wirkt die Säure viel stärker. Schicke nie nur zwei oder drei! Verletzte erholen sich im Nest.',
+    mehr: 'Springspinnen bauen kein Fangnetz. Sie schleichen sich an und springen. Dabei sichern sie sich mit einem Faden.'
+  },
+  kaefer: {
+    t: 'Der Laufkäfer',
+    x: 'Laufkäfer sind schnelle Jäger. Sie fressen andere Insekten und ihre Larven. Viele sind nachts unterwegs. Ihr Panzer ist hart. Im Garten sind sie trotzdem nützlich, denn sie fressen auch Schnecken.',
+    regel: 'Lass immer ein paar Ameisen frei am Nest. Sie verteidigen den Eingang von allein.',
+    mehr: 'In Deutschland leben über 500 Arten von Laufkäfern. Viele können nicht mehr fliegen und verlassen sich ganz auf ihre Beine.'
+  }
+};
+
+KARTEN.zweignest = {
+  t: 'Zweignester',
+  x: 'Manche Ameisenvölker wohnen in mehreren Nestern zugleich. Zwischen den Nestern laufen Straßen aus Duft. So ist der Weg zum Futter kürzer. Auch Eier und Larven werden manchmal umgezogen.',
+  regel: 'Ab Stufe 2 kannst du bis zu 3 Zweignester bauen. Setze sie neben weit entferntes Futter.',
+  mehr: 'Fachleute sagen dazu „Polydomie“. Das kommt aus dem Griechischen: „poly“ heißt viele und „domos“ heißt Haus. Bei einigen Waldameisen gehören sehr viele Hügel zu einem einzigen Volk.'
+};
+
+Object.assign(KARTEN, {
+  kammern: {
+    t: 'Ein Haus mit vielen Zimmern',
+    x: 'Ein Ameisennest besteht aus Gängen und Kammern. Jede Kammer hat ihren Zweck. In manchen liegt die Brut, in anderen Futter. Die Ameisen graben ohne Bauplan. Jede trägt Krümel für Krümel nach draußen.',
+    regel: 'Ziehe ein Rechteck auf. Reihen mal Felder pro Reihe ergibt die Größe. Vorräte liegen trocken, Brut etwas feucht.',
+    mehr: 'Forscher haben Nester mit Gips oder flüssigem Metall ausgegossen, um ihre Form zu sehen. Die größten Nester von Blattschneiderameisen reichen mehrere Meter tief.'
+  },
+  arbeit: {
+    t: 'Wer macht was?',
+    x: 'Ameisen teilen sich die Arbeit. Junge Ameisen bleiben meist im Nest und pflegen die Brut. Ältere Ameisen graben oder gehen nach draußen. Dort ist es am gefährlichsten. Fehlt irgendwo Hilfe, wechseln sie die Arbeit.',
+    regel: '1 Ameise kann 4 Larven pflegen. Rechne aus, wie viele du brauchst!',
+    mehr: 'Niemand gibt im Ameisennest Befehle, auch die Königin nicht. Jede Ameise merkt an Gerüchen und Begegnungen, was gerade zu tun ist. Im Spiel gibt die Königin Aufträge, damit du planen kannst.'
+  },
+  abfall: {
+    t: 'Die Müllabfuhr',
+    x: 'Auch Ameisen haben Müll: leere Hüllen, Essensreste und tote Tiere. Darin wachsen Pilze und Bakterien. Darum tragen sie den Abfall weg von der Brut. So bleibt das Volk gesund.',
+    regel: 'Zwischen Abfallkammer und Brutkammer müssen mindestens 3 Felder Erde liegen.',
+    mehr: 'Viele Arten legen ihren Müll in eigene Kammern oder auf einen Haufen vor dem Nest. Ameisen putzen sich auch gegenseitig und entfernen dabei Pilzsporen.'
+  },
+  fischchen: {
+    t: 'Der heimliche Mitbewohner',
+    x: 'Das Ameisenfischchen ist ein kleines Insekt ohne Flügel. Es lebt mitten im Ameisennest. Wenn Ameisen einander füttern, schnappt es sich schnell einen Tropfen. Dann flitzt es davon.',
+    regel: 'Siehst du ein Fischchen in den Vorräten, tippe es schnell an!',
+    mehr: 'Es ist mit dem Silberfischchen aus dem Badezimmer verwandt. Tiere, die bei Ameisen wohnen, nennt man „Ameisengäste“. Davon gibt es sehr viele Arten.'
+  }
+});
+
+const MISSIONEN = [
+  { t: 'Die Königin', x: 'Du bist ganz allein. Grabe dich ein und ziehe deine ersten Töchter groß.', karten: ['koenigin', 'erde', 'eingang', 'verwandlung'], neu: 'koenigin' },
+  { t: 'Erste Arbeiterinnen', x: 'Ein paar Wochen später sind es acht Ameisen. Jetzt öffnet ihr das Nest und sucht Futter.', karten: ['duft', 'futter', 'tragen', 'spinne', 'kaefer', 'zweignest'], neu: 'duft' },
+  { t: 'Der Bau wächst', x: 'Im Nest wird es eng. Plane Kammern für Vorräte, Brut und Abfall und verteile die Arbeit.', karten: ['kammern', 'arbeit', 'abfall', 'fischchen'], neu: 'kammern' }, { t: 'Die Läuseherde' }, { t: 'Sommerregen' }, { t: 'Das Nachbarvolk' }, { t: 'Hochzeitsflug' }, { t: 'Vor dem Winter' }
+];
+
+/* Schwierigkeit: hier lässt sich das Spiel feinjustieren */
+const STUFEN = {
+  entdecker: { t: 'Entdecker', x: 'Viel Zeit, sanfte Gegner', verbrauch: 0.03, hunger: 45, kaefer1: 110, biss: 6, zucker: 0.006, raub1: 200, raubAlle: 140, gegnerHp: 0.7, gegnerTakt: 1.7, zeit: 600, hungertod: 0, volk: 30, volk3: 45, zeit3: 720, raub3: 80, vorrat: 40 },
+  normal: { t: 'Normal', x: 'So ist es gedacht', verbrauch: 0.07, hunger: 28, kaefer1: 65, biss: 12, zucker: 0.01, raub1: 110, raubAlle: 85, gegnerHp: 1, gegnerTakt: 1, zeit: 420, hungertod: 1, volk: 45, volk3: 60, zeit3: 480, raub3: 45, vorrat: 80 },
+  meister: { t: 'Meister', x: 'Für Große und Profis', verbrauch: 0.11, hunger: 18, kaefer1: 42, biss: 18, zucker: 0.016, raub1: 70, raubAlle: 55, gegnerHp: 1.5, gegnerTakt: 0.7, zeit: 390, hungertod: 1.6, volk: 60, volk3: 80, zeit3: 480, raub3: 28, vorrat: 120 }
+};

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Krümelvolk 3D</title>
+<meta name="claude:search" content="Krümelvolk ist ein deutsches Echtzeit-Strategiespiel über ein Ameisenvolk für Kinder ab Klasse 3 und Erwachsene. Man gräbt als Königin ein Nest, zieht Duftspuren zum Futter, teilt Ameisen in Hälften und Viertel ein und liest kurze Biologie-Karten im Forscherbuch. Kampagne mit Ameisenbau als Landkarte, drei Missionen spielbar, Mission 2 in einer 3D-Welt mit drehbarer Kamera.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#8ed0ea">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bild3d" hidden></canvas>
+<canvas id="bild" aria-label="Spielfeld"></canvas>
+
+<div id="menue">
+  <h1>Krümelvolk 3D</h1>
+  <p>Aus einer Königin wird ein ganzes Volk.</p>
+  <div id="stufen" role="group" aria-label="Schwierigkeit"></div>
+  <div id="raeume"></div>
+  <div id="fuss"></div>
+</div>
+
+<div id="spiel" hidden>
+  <div id="oben"><div id="werte"></div><div id="tasten"></div></div>
+  <div id="ziele"></div>
+  <div id="zoom" role="group" aria-label="Zoom"></div>
+  <div id="lehrer" hidden><canvas width="108" height="80"></canvas><div><p></p><div class="reihe"></div></div></div>
+  <div id="unten"><div id="hinweis" role="status"></div><div id="feldzeile" hidden><canvas id="mini" aria-label="Übersichtskarte"></canvas><div id="gruppen"></div></div><div id="aktionen"></div></div>
+  <div id="wahl" hidden><h3></h3><p></p><div id="plan"></div><div id="menge"></div><div id="teile"></div><div id="wahlEnde"></div></div>
+</div>
+
+<div id="fenster" class="fenster" hidden><div class="blatt" role="dialog" aria-modal="true"></div></div>
+
+<script src="texte.js"></script>
+<script src="ton.js"></script>
+<script src="bild.js"></script>
+<script src="three.js"></script>
+<script src="welt3d.js"></script>
+<script src="mission2.js"></script>
+<script src="mission3.js"></script>
+<script src="spiel.js"></script>
+<script src="selbsttest.js"></script>
+</body>
+</html>
