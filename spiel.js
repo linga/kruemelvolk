@@ -72,7 +72,7 @@ function vorlesen(t) { try { speechSynthesis.cancel(); const u = new SpeechSynth
 const karteHtml = k => `<h2>${KARTEN[k].t}</h2><p>${KARTEN[k].x}</p><p class="regel">${KARTEN[k].regel}</p><details><summary>Mehr wissen</summary><p>${KARTEN[k].mehr}</p></details>`;
 function lies(k, danach, text = 'Weiter') { stand.gelesen[k] = 1; sichern(); const kn = [[text, danach, 'haupt']]; const b = fenster(karteHtml(k), kn); if ('speechSynthesis' in window) knopf(b.querySelector('.reihe'), 'Vorlesen', () => vorlesen(KARTEN[k].x + ' ' + KARTEN[k].regel)); }
 function buch(k) {
-  const liste = szene === Menue ? Object.keys(KARTEN).filter(c => stand.gelesen[c]) : MISSIONEN[szene.nr].karten;
+  const liste = szene === Menue ? Object.keys(KARTEN).filter(c => stand.gelesen[c]) : (MISSIONEN[szene.nr] || FREI).karten;
   if (!liste.length) return fenster('<h2>Forscherbuch</h2><p>Hier sammelst du alles, was du über Ameisen herausfindest. Starte die erste Mission, dann kommt die erste Seite dazu.</p>', [['Alles klar', null, 'haupt'], ['Gerät testen', () => Selbsttest.start(), 'leise']]);
   k = k || liste[0]; stand.gelesen[k] = 1; sichern();
   const b = fenster(`<div id="karten"></div>` + karteHtml(k), [['Zuklappen', null, 'haupt'], ...(szene === Menue ? [['Gerät testen', () => Selbsttest.start(), 'leise']] : [])]);
@@ -116,7 +116,7 @@ const Menue = {
     this.weg = [[this.raeume[0].x + rx * .5, this.boden - 4], ...this.raeume.map(r => [r.x, r.y])];
     this.lang = [0]; for (let i = 1; i < this.weg.length; i++) this.lang.push(this.lang[i - 1] + Math.hypot(this.weg[i][0] - this.weg[i - 1][0], this.weg[i][1] - this.weg[i - 1][1]));
     this.erde = Bild.erde(0, vw, vh - this.boden, (vh - this.boden) * .42, (vh - this.boden) * .84); this.halme = Bild.halme(0, vw);
-    const h = $('#menue h1'); h.style.top = `calc(${this.boden * .20}px + var(--ob) * .5)`; const p = $('#menue>p'); p.style.top = `calc(${this.boden * .20}px + var(--ob) * .5 + ${h.offsetHeight + 4}px)`; $('#stufen').style.top = (this.boden - 62) + 'px';
+    const ho = vw < 560 ? 54 : this.boden * .20, h = $('#menue h1'); h.style.top = `calc(${ho}px + var(--ob) * .5)`; const p = $('#menue>p'); p.style.top = `calc(${ho}px + var(--ob) * .5 + ${h.offsetHeight + 4}px)`; $('#stufen').style.top = (this.boden - 62) + 'px';
     const e = $('#raeume'); e.innerHTML = '';
     MISSIONEN.forEach((m, i) => {
       const r = this.raeume[i], offen = true; const n = stand.sterne[i] || 0;
@@ -147,6 +147,7 @@ function menue() {
   szene = Menue; if (M2.d3) M2.d3.zeige(false); Ton.gefahr = false; setzePause(false); schliesse(); zeigeWahl(null); cv.style.cursor = ''; zoomZiel = null; $('#spiel').hidden = true; $('#menue').hidden = false;
   const s = $('#stufen'); s.innerHTML = ''; for (const k in STUFEN) { const b = knopf(s, STUFEN[k].t, () => { stand.stufe = k; sichern(); s.querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e === b)); }, '', `${STUFEN[k].t}: ${STUFEN[k].x}`); b.setAttribute('aria-pressed', k === stand.stufe); }
   if (typeof Welt3D !== 'undefined') $('#menue>p').textContent = M2.d3 ? 'Acht Missionen, ein Ameisenjahr.' : 'Hier geht nur 2D. ' + Welt3D.status.grund;
+  const fk = $('#freiKnopf'); fk.innerHTML = ''; knopf(fk, 'Freies Spiel', () => Frei.wahl(), 'haupt');
   const f = $('#fuss'); f.innerHTML = ''; knopf(f, ICON.buch, () => buch(), '', 'Forscherbuch'); tonKnopf(f); Menue.passe();
 }
 function einleitung(i) { const m = MISSIONEN[i]; fenster(`<h2>${i + 1}. ${m.t}</h2><p>${m.x}</p><p class="regel">Schwierigkeit: ${S().t}. ${S().x}.${FELD[i] && typeof Welt3D !== 'undefined' ? (M2.d3 ? '<br>Ansicht: 3D' : '<br>Ansicht: 2D. ' + Welt3D.status.grund) : ''}</p>`, [['Los gehts', () => lies(m.neu, () => starte(i, i === 1 && !stand.lehre), i === 1 && !stand.lehre ? 'Einführung starten' : 'Mission starten'), 'haupt'], ...(i === 1 && stand.lehre ? [['Mit Einführung', () => starte(1, true)]] : []), ['Zurück', null]]); }

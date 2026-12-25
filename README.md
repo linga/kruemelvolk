@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.8 mit allen 8 Missionen.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.9 mit allen 8 Missionen und dem Freien Spiel.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -33,12 +33,16 @@ Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwac
 - 1 bis 9 = Gruppe öffnen, Esc = abbrechen
 - Leertaste = Pause, B = Forscherbuch, 1 bis 4 = Anteil wählen
 
+## Freies Spiel
+Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, gewinnt. Die Computervölker sammeln echtes Futter, legen Eier und bekämpfen sich auch gegenseitig. Sammeltrupps sind friedlich, bis man sie angreift. Die Roten greifen früh an, die Gelben sammeln lange, die Blauen suchen sich gern das schwächste Volk. Damit Partien nicht ewig dauern, legen die fremden Königinnen ab Minute 10 weniger Eier (nicht auf Meister). Gleiche Karten-Nummer und gleiche Einstellungen ergeben dieselbe Karte.
+
 ## Dateien
 | Datei | Inhalt |
 |---|---|
 | `texte.js` | Alle Lesekarten, Missionen und die Schwierigkeitsstufen (zum Anpassen reicht ein Texteditor) |
 | `spiel.js` | Rahmen, Menü, Mission 1, Eingabe |
 | `felder.js` | Karten, Ziele und Gegner der Missionen 2, 4, 6, 7 und 8 (zum Anpassen der Schwierigkeit) |
+| `frei.js` | Freies Spiel: Zufallskarten und das Denken der Computervölker |
 | `mission2.js` | Spielkern für alle Missionen oben: Gruppen, Aufgaben, Wegsuche, Ausbau, Einführung |
 | `bild.js` | Alle Grafiken, per Code gezeichnet; hier stehen auch die Futterwerte |
 | `mission3.js` | Mission 3: Aufträge, Kammern planen, Berufe |

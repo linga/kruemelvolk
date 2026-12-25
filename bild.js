@@ -84,7 +84,7 @@ Bild.stempel = function (g, c, x, y, r = 0, s = 1) { g.save(); g.translate(x, y)
 
 /* Hintergrund Mission 2: Gehweg trifft Wiese */
 Bild.gehweg = function (W, H, nest, hind, versatz = 0, farben = {}) {
-  return leinwand(W, H, 1.4, g => {
+  return leinwand(W, H, W > 1800 ? 1 : 1.4, g => {
     const r = zufall(7); g.lineCap = 'round';
     g.fillStyle = '#c7a873'; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 5200; i++) { g.fillStyle = r() < .5 ? 'rgba(90,60,25,.20)' : 'rgba(255,238,200,.35)'; g.fillRect(r() * W, r() * H, 1 + r() * 3, 1 + r() * 3); }
@@ -95,7 +95,7 @@ Bild.gehweg = function (W, H, nest, hind, versatz = 0, farben = {}) {
       if (t > .55) { g.strokeStyle = 'rgba(75,55,55,.35)'; g.lineWidth = 1.6; let a = x + r() * w, b = y; g.beginPath(); g.moveTo(a, b); while (b < y + h) { a += (r() - .5) * 34; b += 16 + r() * 18; g.lineTo(a, b); } g.stroke(); }
       g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 14, y + 2); g.lineTo(x + w - 14, y + 2); g.stroke(); g.restore();
     };
-    for (let z = 0; z < 4; z++) for (let s = 0; s < 5; s++) platte(560 + s * 372 - (z % 2) * 170, -30 + z * 352, 336, 316);
+    for (let z = 0; z < 7; z++) for (let s = -2; s < 8; s++) platte(560 + s * 372 - (z % 2) * 170, -30 + z * 352, 336, 316);
     /* Wiese */
     const kante = y => 560 + versatz + Math.sin(y / 120) * 46 + Math.sin(y / 47) * 20;
     g.fillStyle = '#6d8a35'; g.beginPath(); g.moveTo(0, 0); for (let y = 0; y <= H; y += 10) g.lineTo(kante(y) + 12, y); g.lineTo(0, H); g.fill();
@@ -105,7 +105,7 @@ Bild.gehweg = function (W, H, nest, hind, versatz = 0, farben = {}) {
     for (let i = 0; i < 15; i++) { const y = r() * H, x = r() * (kante(y) - 60) + 20; g.fillStyle = '#fff'; for (let k = 0; k < 11; k++) { const a = k / 11 * TAU; oval(g, x + Math.cos(a) * 13, y + Math.sin(a) * 13, 8, 3.4, a); } g.fillStyle = '#f5c22e'; oval(g, x, y, 7.5, 7.5); }
     for (let i = 0; i < 70; i++) { const s = 4 + r() * 9, x = 560 + r() * (W - 560), y = -8 + Math.floor(r() * 4) * 352 - 4 + r() * 18; g.fillStyle = ['#7e9a45', '#94ae55', '#6b863a'][i % 3]; oval(g, x, y, s * 1.7, s * .8); }
     /* Eisstiel */
-    g.save(); g.translate(1168, 905); g.rotate(-.5); g.fillStyle = 'rgba(60,40,20,.3)'; g.beginPath(); g.roundRect(5, 7, 230, 34, 17); g.fill(); g.fillStyle = '#ecc98d'; g.beginPath(); g.roundRect(0, 0, 230, 34, 17); g.fill(); g.strokeStyle = 'rgba(150,100,45,.4)'; g.lineWidth = 2; for (const y of [9, 17, 25]) { g.beginPath(); g.moveTo(14, y); g.bezierCurveTo(80, y - 4, 150, y + 5, 216, y); g.stroke(); } g.restore();
+    if (W === 1800 && !versatz) { g.save(); g.translate(1168, 905); g.rotate(-.5); g.fillStyle = 'rgba(60,40,20,.3)'; g.beginPath(); g.roundRect(5, 7, 230, 34, 17); g.fill(); g.fillStyle = '#ecc98d'; g.beginPath(); g.roundRect(0, 0, 230, 34, 17); g.fill(); g.strokeStyle = 'rgba(150,100,45,.4)'; g.lineWidth = 2; for (const y of [9, 17, 25]) { g.beginPath(); g.moveTo(14, y); g.bezierCurveTo(80, y - 4, 150, y + 5, 216, y); g.stroke(); } g.restore(); }
     /* Hindernisse */
     for (const h of hind) {
       g.save(); g.translate(h.x, h.y); const R = h.r;
@@ -143,5 +143,5 @@ Bild.gegner = function (f) {
   if (this[f.art]) return this.stempel(g, this[f.art][Math.floor(f.ph) % 6], f.x, f.y, f.a, .95);
   if (f.art === 'marienkaefer') { g.fillStyle = 'rgba(0,0,0,.25)'; oval(g, f.x + 3, f.y + 5, 20, 17); g.fillStyle = '#17171b'; oval(g, f.x, f.y - f.h * .3, 20, 18); g.fillStyle = '#d8281f'; oval(g, f.x, f.y - f.h * .3 + 3, 19, 15); g.fillStyle = '#17171b'; for (const [x, y] of [[-9, 0], [9, 0], [-6, 9], [6, 9], [0, 3]]) oval(g, f.x + x, f.y - f.h * .3 + y, 3.4, 3.4); }
   else if (f.art === 'specht') { g.fillStyle = 'rgba(0,0,0,.25)'; oval(g, f.x, f.y + 20, 90, 40); g.save(); g.translate(f.x, f.y - f.h * .4); g.rotate(f.a); g.fillStyle = '#7f9f35'; oval(g, -50, 0, 90, 50); g.fillStyle = '#a7b86c'; oval(g, 40, 0, 36, 32); g.fillStyle = '#d3261c'; oval(g, 32, 0, 32, 14); g.fillStyle = '#6d7078'; g.beginPath(); g.moveTo(70, -8); g.lineTo(130, 0); g.lineTo(70, 8); g.fill(); g.restore(); }
-  else { const n = f.art === 'trupp' ? Math.min(40, Math.ceil(f.hp / 8)) : 18; if (f.art === 'feindnest') { g.fillStyle = '#a87a3f'; oval(g, f.x, f.y, 78, 70); g.fillStyle = '#2a170d'; oval(g, f.x, f.y, 20, 18); } for (let i = 0; i < n; i++) { const w = i * 2.4, q = 9 + Math.sqrt(i) * 12; g.save(); g.translate(f.x + Math.cos(w) * q, f.y + Math.sin(w) * q); g.rotate(f.a); g.fillStyle = '#b0301c'; oval(g, -7, 0, 5, 3.6); oval(g, 0, 0, 3.4, 2.2); oval(g, 6.500, 0, 3.4, 3); g.restore(); } }
+  else { const n = f.art !== 'feindnest' ? Math.min(40, Math.ceil(f.hp / 8)) : 18; if (f.art === 'feindnest') { g.fillStyle = '#a87a3f'; oval(g, f.x, f.y, 78, 70); g.fillStyle = '#2a170d'; oval(g, f.x, f.y, 20, 18); } for (let i = 0; i < n; i++) { const w = i * 2.4, q = 9 + Math.sqrt(i) * 12; g.save(); g.translate(f.x + Math.cos(w) * q, f.y + Math.sin(w) * q); g.rotate(f.a); g.fillStyle = f.ki ? f.ki.f : '#b0301c'; oval(g, -7, 0, 5, 3.6); oval(g, 0, 0, 3.4, 2.2); oval(g, 6.500, 0, 3.4, 3); g.restore(); } }
 };
