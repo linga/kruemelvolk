@@ -1,8 +1,19 @@
 # Krümelvolk 3D
 
-Mission 2 läuft in einer 3D-Welt, Menü, Mission 1 und Mission 3 zeigen den Bau im Schnitt.
+Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen oben in einer 3D-Welt, die Missionen 1, 3 und 5 zeigen den Bau im Schnitt.
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.3 mit den Missionen 1 bis 3.
+| Mission | Worum es geht | Was man übt |
+|---|---|---|
+| 1 Die Königin | Nest gründen, Töchter großziehen | Kraft einteilen, Malnehmen |
+| 2 Erste Arbeiterinnen | Futter holen, Gruppen lenken | Brüche, Teilen |
+| 3 Der Bau wächst | Kammern planen, Arbeit verteilen | Fläche, Einmaleins |
+| 4 Die Läuseherde | Honigtau holen, Herden schützen | Mengen pro Minute, Symbiose |
+| 5 Sommerregen | Brut vor dem Wasser retten | Plätze zählen, Rest, Zeit |
+| 6 Das Nachbarvolk | Trupps abwehren, Nest vertreiben | Schätzen, Vergleichen |
+| 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
+| 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
+
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.8 mit allen 8 Missionen.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -14,6 +25,8 @@ Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwac
 - Gruppen: unten antippen. „Danach“ hängt bis zu 5 weitere Aufgaben an, die der Reihe nach erledigt werden. Dazu: verstärken, zurückrufen, neue Ameisen automatisch zuteilen.
 - Kacheln: Eier legen, Nest ausbauen (Stufe 1 bis 3), Wache aufstellen, Zweignest bauen (ab Stufe 2, kurze Wege zum Futter)
 - Die Einführung startet beim ersten Mal von selbst und lässt sich später im Startfenster wiederholen.
+- Mission 5: Kammer antippen und dann die Zielkammer (oder hinüberziehen), dann die Zahl der Trägerinnen wählen.
+- Missionen 7 und 8: Auf den Schatten eines Vogels tippen, dann laufen die Ameisen weg.
 - Karte schieben: ziehen, WASD oder Pfeiltasten. Zoom: Knöpfe rechts, zwei Finger, Mausrad oder + und -. Taste 0 setzt die Ansicht zurück.
 - Maus: Linksklick wählt und befiehlt, Rechtsklick befiehlt ebenfalls oder bricht ab, rechts ziehen dreht die Karte (in Mission 1: schiebt sie).
 - 3D: drehen mit zwei Fingern, rechter Maustaste oder Q und E; Augen-Knopf = einer Ameise folgen
@@ -25,9 +38,11 @@ Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwac
 |---|---|
 | `texte.js` | Alle Lesekarten, Missionen und die Schwierigkeitsstufen (zum Anpassen reicht ein Texteditor) |
 | `spiel.js` | Rahmen, Menü, Mission 1, Eingabe |
-| `mission2.js` | Mission 2: Gruppen, Aufgaben, Wegsuche, Ausbau, Einführung |
+| `felder.js` | Karten, Ziele und Gegner der Missionen 2, 4, 6, 7 und 8 (zum Anpassen der Schwierigkeit) |
+| `mission2.js` | Spielkern für alle Missionen oben: Gruppen, Aufgaben, Wegsuche, Ausbau, Einführung |
 | `bild.js` | Alle Grafiken, per Code gezeichnet; hier stehen auch die Futterwerte |
 | `mission3.js` | Mission 3: Aufträge, Kammern planen, Berufe |
+| `mission5.js` | Mission 5: Wasser, Kammern, Brut umziehen |
 | `selbsttest.js` | Selbsttest für jedes Gerät |
 | `tests/browsertest.py` | Automatische Browsertests |
 | `welt3d.js` | 3D-Modelle, Landschaft, Kamera (Mission 2) |

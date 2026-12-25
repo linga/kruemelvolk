@@ -69,6 +69,54 @@ KARTEN.zweignest = {
 };
 
 Object.assign(KARTEN, {
+  laeuse: {
+    t: 'Die Kühe der Ameisen',
+    x: 'Blattläuse saugen Saft aus Pflanzen. Sie trinken mehr Zucker, als sie brauchen. Den Rest geben sie als süße Tropfen ab. Das ist Honigtau. Ameisen streicheln die Läuse mit den Fühlern und bekommen einen Tropfen.',
+    regel: 'Honigtau wächst nach. Je mehr Läuse leben, desto mehr Tropfen gibt es. Stelle Wachen neben die Herden!',
+    mehr: 'Wenn beide Seiten einen Vorteil haben, heißt das Symbiose. Die Läuse werden bewacht, die Ameisen bekommen Zucker. Manche Ameisen tragen Läuse sogar auf bessere Pflanzen.'
+  },
+  marienkaefer: {
+    t: 'Ein hübscher Räuber',
+    x: 'Marienkäfer fressen Blattläuse. Gärtner freuen sich darüber. Ameisen nicht, denn es sind ihre Läuse! Sie beißen und spritzen Säure, bis der Käfer wegfliegt.',
+    regel: 'Vertriebene Marienkäfer fliegen davon. Eine Wache greift sie von allein an.',
+    mehr: 'Der Siebenpunkt-Marienkäfer frisst oft 50 Läuse am Tag oder mehr. Auch seine Larven jagen Läuse. Die Zahl der Punkte verrät übrigens die Art, nicht das Alter.'
+  },
+  regen: {
+    t: 'Wenn das Wasser kommt',
+    x: 'Starker Regen kann ein Ameisennest überfluten. Die Ameisen merken es schnell. Sie packen Eier, Larven und Puppen und tragen sie nach oben. Jede Ameise trägt dabei nur ein Stück.',
+    regel: 'Tippe eine Kammer an, dann die Kammer, in die die Brut soll. Zähle vorher die freien Plätze!',
+    mehr: 'Feuerameisen aus Südamerika können sogar schwimmen: Bei Hochwasser halten sie sich aneinander fest und werden zu einem lebenden Floß. Die Königin und die Brut sitzen in der Mitte.'
+  },
+  nachbarn: {
+    t: 'Freund oder Feind?',
+    x: 'Jedes Ameisenvolk hat seinen eigenen Geruch. Treffen sich zwei Ameisen, betasten sie sich mit den Fühlern. Riecht die andere fremd, gibt es Streit. Oft geht es um Futter und um Platz.',
+    regel: 'Greife einen Trupp mit mehr Ameisen an, als er selbst hat. Schätze zuerst: Zähle 5 und überlege, wie oft sie hineinpassen.',
+    mehr: 'Die Rote Gartenameise hat einen Stachel und kann stechen. Die Schwarze Wegameise hat keinen. Sie spritzt Ameisensäure. Beide leben oft im selben Garten.'
+  },
+  flug: {
+    t: 'Der Hochzeitsflug',
+    x: 'Im Hochsommer wachsen im Nest Ameisen mit Flügeln heran. Es sind junge Königinnen und Männchen. An einem warmen Tag fliegen sie alle los und paaren sich. Danach sterben die Männchen. Jede Königin sucht sich ein neues Zuhause.',
+    regel: 'Schicke Jungköniginnen zu den Startplätzen. Warte auf gutes Wetter und tippe dann auf „Abflug!“.',
+    mehr: 'Oft fliegen alle Nester einer Gegend am selben Nachmittag. So finden sich Partner aus verschiedenen Völkern. Und es sind so viele auf einmal, dass Vögel nicht alle fressen können.'
+  },
+  wetter: {
+    t: 'Eine Wetterkarte lesen',
+    x: 'Die rote Linie zeigt die Temperatur, die blaue den Wind. Links ist jetzt, rechts ist gleich. Die gestrichelten Linien zeigen die Grenzen. Rot muss darüber liegen, Blau darunter.',
+    regel: 'Abflug geht ab 22 Grad und bei Windstärke 2 oder weniger. Dann ist der Streifen grün.',
+    mehr: 'Schwarze Wegameisen fliegen meist im Juli und August, gern an schwülen, windstillen Nachmittagen. Woran sie den richtigen Tag erkennen, wird noch erforscht.'
+  },
+  winter: {
+    t: 'Die Winterruhe',
+    x: 'Im Herbst fressen sich Ameisen satt. Das Fett speichern sie in ihrem Hinterleib. Dann ziehen sie tief in die Erde, wo es nicht friert. Dort sitzen sie dicht beieinander und bewegen sich kaum.',
+    regel: 'Jede Ameise braucht 3 Zucker und 1 Eiweiß. Rechne für dein ganzes Volk!',
+    mehr: 'Wegameisen ruhen in Deutschland etwa von Oktober bis März. Ihr Körper arbeitet dann ganz langsam. Auch die Königin legt in dieser Zeit keine Eier.'
+  },
+  specht: {
+    t: 'Der Grünspecht',
+    x: 'Der Grünspecht frisst am liebsten Ameisen. Er sucht sie am Boden und bohrt Löcher in ihre Nester. Seine Zunge ist lang und klebrig. Damit holt er die Ameisen aus den Gängen.',
+    regel: 'Siehst du einen dunklen Schatten, tippe schnell darauf. Dann laufen deine Ameisen weg.',
+    mehr: 'Seine Zunge ragt etwa 10 Zentimeter aus dem Schnabel. Im Schnee gräbt er sogar Tunnel zu Ameisenhügeln. Sein Ruf klingt wie lautes Lachen.'
+  },
   kammern: {
     t: 'Ein Haus mit vielen Zimmern',
     x: 'Ein Ameisennest besteht aus Gängen und Kammern. Jede Kammer hat ihren Zweck. In manchen liegt die Brut, in anderen Futter. Die Ameisen graben ohne Bauplan. Jede trägt Krümel für Krümel nach draußen.',
@@ -98,12 +146,16 @@ Object.assign(KARTEN, {
 const MISSIONEN = [
   { t: 'Die Königin', x: 'Du bist ganz allein. Grabe dich ein und ziehe deine ersten Töchter groß.', karten: ['koenigin', 'erde', 'eingang', 'verwandlung'], neu: 'koenigin' },
   { t: 'Erste Arbeiterinnen', x: 'Ein paar Wochen später sind es acht Ameisen. Jetzt öffnet ihr das Nest und sucht Futter.', karten: ['duft', 'futter', 'tragen', 'spinne', 'kaefer', 'zweignest'], neu: 'duft' },
-  { t: 'Der Bau wächst', x: 'Im Nest wird es eng. Plane Kammern für Vorräte, Brut und Abfall und verteile die Arbeit.', karten: ['kammern', 'arbeit', 'abfall', 'fischchen'], neu: 'kammern' }, { t: 'Die Läuseherde' }, { t: 'Sommerregen' }, { t: 'Das Nachbarvolk' }, { t: 'Hochzeitsflug' }, { t: 'Vor dem Winter' }
+  { t: 'Der Bau wächst', x: 'Im Nest wird es eng. Plane Kammern für Vorräte, Brut und Abfall und verteile die Arbeit.', karten: ['kammern', 'arbeit', 'abfall', 'fischchen'], neu: 'kammern' }, { t: 'Die Läuseherde', x: 'Auf der Wiese sitzen Blattläuse. Sie geben süßen Honigtau. Hol ihn heim und beschütze die Herde.', karten: ['laeuse', 'marienkaefer', 'futter', 'zweignest'], neu: 'laeuse' },
+  { t: 'Sommerregen', x: 'Dunkle Wolken! Das Wasser steigt im Bau. Bring die Brut rechtzeitig in höhere Kammern.', karten: ['regen', 'verwandlung', 'kammern'], neu: 'regen' },
+  { t: 'Das Nachbarvolk', x: 'Rote Ameisen wollen eure Wiese. Zieht ein großes Volk auf, wehrt ihre Trupps ab und vertreibt sie.', karten: ['nachbarn', 'arbeit', 'futter'], neu: 'nachbarn' },
+  { t: 'Hochzeitsflug', x: 'Ein heißer Sommertag. Junge Königinnen mit Flügeln wollen los. Bring sie sicher zu den Startplätzen.', karten: ['flug', 'wetter', 'spinne', 'koenigin'], neu: 'flug' },
+  { t: 'Vor dem Winter', x: 'Die Blätter fallen. Sammelt Futter für die Winterruhe. Und passt auf: Ein Vogel hat großen Hunger auf Ameisen.', karten: ['winter', 'specht', 'futter'], neu: 'winter' }
 ];
 
 /* Schwierigkeit: hier lässt sich das Spiel feinjustieren */
 const STUFEN = {
-  entdecker: { t: 'Entdecker', x: 'Viel Zeit, sanfte Gegner', verbrauch: 0.03, hunger: 45, kaefer1: 110, biss: 6, zucker: 0.006, raub1: 200, raubAlle: 140, gegnerHp: 0.7, gegnerTakt: 1.7, zeit: 600, hungertod: 0, volk: 30, volk3: 45, zeit3: 720, raub3: 80, vorrat: 40 },
-  normal: { t: 'Normal', x: 'So ist es gedacht', verbrauch: 0.07, hunger: 28, kaefer1: 65, biss: 12, zucker: 0.01, raub1: 110, raubAlle: 85, gegnerHp: 1, gegnerTakt: 1, zeit: 420, hungertod: 1, volk: 45, volk3: 60, zeit3: 480, raub3: 45, vorrat: 80 },
-  meister: { t: 'Meister', x: 'Für Große und Profis', verbrauch: 0.11, hunger: 18, kaefer1: 42, biss: 18, zucker: 0.016, raub1: 70, raubAlle: 55, gegnerHp: 1.5, gegnerTakt: 0.7, zeit: 390, hungertod: 1.6, volk: 60, volk3: 80, zeit3: 480, raub3: 28, vorrat: 120 }
+  entdecker: { t: 'Entdecker', x: 'Viel Zeit, sanfte Gegner', verbrauch: 0.03, hunger: 45, kaefer1: 110, biss: 6, zucker: 0.006, raub1: 200, raubAlle: 140, gegnerHp: 0.7, gegnerTakt: 1.7, zeit: 600, hungertod: 0, k: 0.7, zf: 1.5, volk: 30, volk3: 45, zeit3: 720, raub3: 80, vorrat: 40 },
+  normal: { t: 'Normal', x: 'So ist es gedacht', verbrauch: 0.07, hunger: 28, kaefer1: 65, biss: 12, zucker: 0.01, raub1: 110, raubAlle: 85, gegnerHp: 1, gegnerTakt: 1, zeit: 420, hungertod: 1, k: 1, zf: 1, volk: 45, volk3: 60, zeit3: 480, raub3: 45, vorrat: 80 },
+  meister: { t: 'Meister', x: 'Für Große und Profis', verbrauch: 0.11, hunger: 18, kaefer1: 42, biss: 18, zucker: 0.016, raub1: 70, raubAlle: 55, gegnerHp: 1.5, gegnerTakt: 0.7, zeit: 390, hungertod: 1.6, k: 1.4, zf: 0.85, volk: 60, volk3: 80, zeit3: 480, raub3: 28, vorrat: 120 }
 };

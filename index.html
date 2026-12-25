@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Krümelvolk 3D</title>
-<meta name="claude:search" content="Krümelvolk ist ein deutsches Echtzeit-Strategiespiel über ein Ameisenvolk für Kinder ab Klasse 3 und Erwachsene. Man gräbt als Königin ein Nest, zieht Duftspuren zum Futter, teilt Ameisen in Hälften und Viertel ein und liest kurze Biologie-Karten im Forscherbuch. Kampagne mit Ameisenbau als Landkarte, drei Missionen spielbar, Mission 2 in einer 3D-Welt mit drehbarer Kamera.">
+<meta name="claude:search" content="Krümelvolk ist ein deutsches Echtzeit-Strategiespiel über ein Ameisenvolk für Kinder ab Klasse 3 und Erwachsene. Man gräbt als Königin ein Nest, zieht Duftspuren zum Futter, teilt Ameisen in Hälften und Viertel ein und liest kurze Biologie-Karten im Forscherbuch. Kampagne mit Ameisenbau als Landkarte, acht Missionen durch ein Ameisenjahr, mit Blattläusen, Regen, Nachbarvolk, Hochzeitsflug und Grünspecht, fünf davon in einer 3D-Welt mit drehbarer Kamera.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#8ed0ea">
 <link rel="stylesheet" href="style.css">
@@ -23,6 +23,7 @@
 <div id="spiel" hidden>
   <div id="oben"><div id="werte"></div><div id="tasten"></div></div>
   <div id="ziele"></div>
+  <canvas id="wetter" hidden aria-label="Wetterkarte: Temperatur und Wind für die nächsten 60 Sekunden"></canvas>
   <div id="zoom" role="group" aria-label="Zoom"></div>
   <div id="lehrer" hidden><canvas width="108" height="80"></canvas><div><p></p><div class="reihe"></div></div></div>
   <div id="unten"><div id="hinweis" role="status"></div><div id="feldzeile" hidden><canvas id="mini" aria-label="Übersichtskarte"></canvas><div id="gruppen"></div></div><div id="aktionen"></div></div>
@@ -36,8 +37,10 @@
 <script src="bild.js"></script>
 <script src="three.js"></script>
 <script src="welt3d.js"></script>
+<script src="felder.js"></script>
 <script src="mission2.js"></script>
 <script src="mission3.js"></script>
+<script src="mission5.js"></script>
 <script src="spiel.js"></script>
 <script src="selbsttest.js"></script>
 </body>

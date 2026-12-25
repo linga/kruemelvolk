@@ -132,3 +132,8 @@ button.leise{background:none;box-shadow:none;text-decoration:underline;padding:8
 
 .leben{display:inline-block;width:110px;height:13px;border:2px solid var(--tinte);border-radius:8px;overflow:hidden;vertical-align:-2px;background:#e8dfd0}.leben i{display:block;height:100%}
 @media(max-width:400px){#menge>.gew{grid-template-columns:44px minmax(70px,auto) 44px}#menge small{font-size:12px}}
+
+/* Wetterkarte in Mission 7 */
+#wetter{position:fixed;right:8px;top:calc(64px + var(--ob));width:236px;height:112px;border-radius:14px;border:3px solid var(--erde);pointer-events:none}
+@media(max-width:560px){#wetter{top:calc(204px + var(--ob));right:auto;left:8px;width:190px;height:90px}}
+@media(max-height:480px){#wetter{top:calc(56px + var(--ob));width:170px;height:80px}}

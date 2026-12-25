@@ -44,11 +44,35 @@ def lauf(pw, art, geraet):
         for _ in range(4):
             p = s.evaluate("(()=>{const A=M3.auf[M3.i];for(let h=2;h<=5;h++)if(A.felder%h===0)for(let r=1;r+h<=16;r++)for(let c=0;c+A.felder/h<=16;c++){const p={c,r,w:A.felder/h,h};if(!M3.pruefe(p)&&!M3.verbaut(p))return p}})()"); pruefe(p, 'kein Platz'); zieh([(p['c'], p['r']), (p['c'] + p['w'] - 1, p['r'] + p['h'] - 1)]); klick('#planleiste .haupt'); s.evaluate("(()=>{while(M3.zahl('futter')>8)M3.teile('futter',-1);while(M3.zahl('frei'))M3.teile(M3.zahl('pflege')<6?'pflege':'futter',1)})()"); vor(45)
         bild('m3'); pruefe(s.evaluate('M3.i') == 5, 'nicht alle Kammern'); [vor(20) for _ in range(12) if not s.evaluate("(()=>{while(M3.zahl('frei'))M3.teile(M3.zahl('pflege')<10?'pflege':'futter',1);return M3.fertig})()")]; pruefe(s.evaluate('M3.fertig'), 'Ziel nicht erreicht')
+    def starten(nr, aktion):
+        s.evaluate('menue()'); klick(f'.raum:nth-child({nr})'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(800); pruefe(s.evaluate('szene===M2&&M2.nr') == nr - 1); bild(f'm{nr}'); aktion()
+    oben4 = lambda: starten(4, m4)
+    def schicke(x, y, teil=2):
+        s.evaluate('([x,y])=>{cam.x=x;cam.y=y+60;M2.grenzen()}', [x, y]); auf(*pos(x, y)); klick(f'#teile button:nth-child({teil})'); klick('#losKnopf'); s.wait_for_timeout(250)
+    def siegen(nr): pruefe(s.evaluate('n=>(stand.sterne[n]||0)>=1&&$("#fenster h2")!==null', nr - 1), 'kein Sieg'); s.evaluate('schliesse()')
+    def m4():
+        schicke(400, 300); vor(25); pruefe(s.evaluate('M2.honig') > 3, 'kein Honigtau'); s.evaluate("(()=>{const f=M2.neuerGegner('marienkaefer',640,640);f.herde=M2.orte[1];f.h=0;f.zt=-99;M2.gegner.push(f);M2.herdeAlt=f.herde;f.herde={x:640,y:640,laeuse:9}})()"); s.wait_for_timeout(200); q = s.evaluate("(()=>{const f=M2.gegner[M2.gegner.length-1];return [f.x,f.y]})()"); schicke(*q, 4); vor(25); s.evaluate('M2.honig=M2.zielHonig'); vor(1); siegen(4)
+    def m5():
+        s.evaluate('menue()'); klick('.raum:nth-child(5)'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(400); mit = lambda n: s.evaluate('n=>{const q=M5.kammern.find(k=>k.n===n);return schirm((q.c+q.w/2)*40,(q.r+q.h/2)*40).slice(0,2)}', n)
+        for _ in range(60):
+            if s.evaluate('M5.fertig'): break
+            a = s.evaluate("(()=>{if(M5.leck&&!M5.abdichter&&M5.freie()>=3)M5.kDicht.click();const a=[...M5.kammern].filter(q=>!M5.sicher(q)&&q.brut&&!M5.auftraege.some(o=>o.a===q)).sort((x,y)=>y.r-x.r)[0],b=M5.kammern.filter(q=>M5.sicher(q)&&M5.platz(q)>0).sort((x,y)=>M5.platz(y)-M5.platz(x))[0];return M5.freie()>1&&a&&b?[a.n,b.n]:null})()")
+            if a: auf(*mit(a[0])); auf(*mit(a[1])); klick('#teile button:nth-child(4)'); klick('#losKnopf')
+            vor(3)
+            if _ == 4: bild('m5')
+        siegen(5)
+    def m6(): schicke(1060, 860, 1); s.evaluate("(()=>{while(M2.ameisen.length<70)M2.neueAmeise();M2.truppT=999})()"); schicke(1590, 260, 4); vor(75); siegen(6)
+    def m7():
+        s.evaluate("M2.gegner=[];M2.spinneT=999;M2.stossT=999")
+        for i in range(3): schicke(*s.evaluate('i=>[M2.plaetze[i].x,M2.plaetze[i].y]', i), 4)
+        vor(15); s.evaluate("(()=>{for(let i=0;i<9000&&!M2.f.gut.call(M2,M2.t);i++)M2.schritt(1/60);M2.anzeige()})()"); klick('#aktionen .kachel:last-child'); vor(12); pruefe(s.evaluate('M2.geflogen') == 18, 'geflogen: ' + str(s.evaluate('M2.geflogen'))); siegen(7)
+    def m8():
+        s.evaluate("(()=>{M2.spechtT=0;M2.schritt(1/60);while(!M2.stoss)M2.schritt(1/60);cam.x=M2.stoss.x;cam.y=M2.stoss.y;M2.grenzen()})()"); auf(*s.evaluate('schirm(M2.stoss.x,M2.stoss.y,0).slice(0,2)')); pruefe(s.evaluate('M2.stoss===null||M2.stoss.weg'), 'Schatten reagiert nicht'); s.evaluate("(()=>{while(M2.ameisen.length<60)M2.neueAmeise();M2.zucker=400;M2.eiweiss=90;M2.anzeige()})()"); klick('#aktionen .kachel:last-child'); vor(3); q = s.evaluate("(()=>{const f=M2.gegner.find(f=>f.finale);return [f.x,f.y]})()"); schicke(*q, 4); vor(60); siegen(8)
     def knoepfe():
-        pruefe(not s.evaluate("(()=>{const o=[];for(const i of [0,1,2]){starte(i);for(const b of document.querySelectorAll('#spiel button')){const r=b.getBoundingClientRect();if(r.width&&(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<-1))o.push(i+1+':'+(b.getAttribute('aria-label')||b.textContent))}}return o.join()})()"), 'Knopf außerhalb')
+        pruefe(not s.evaluate("(()=>{const o=[];for(const i of [0,1,2,3,4,5,6,7]){starte(i);for(const b of document.querySelectorAll('#spiel button')){const r=b.getBoundingClientRect();if(r.width&&(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<-1))o.push(i+1+':'+(b.getAttribute('aria-label')||b.textContent))}}return o.join()})()"), 'Knopf außerhalb')
     def speichern():
         s.reload(); s.wait_for_timeout(400); pruefe(s.evaluate('(stand.sterne[0]||0)') >= 2 and s.evaluate('(stand.sterne[2]||0)') >= 1, 'Sterne weg')
-    test('Mission 1 komplett', mission1); test('Mission 2: Einführung komplett', tutorial); test('Mission 3 komplett', mission3); test('Alle Knöpfe im Bild', knoepfe); test('Sterne bleiben nach Neuladen', speichern); test('Keine Programmfehler', lambda: pruefe(not fehler, '; '.join(fehler[:2]))); b.close(); return True
+    test('Mission 1 komplett', mission1); test('Mission 2: Einführung komplett', tutorial); test('Mission 3 komplett', mission3); test('Mission 4: Honigtau und Marienkäfer', lambda: oben4()); test('Mission 5 komplett', m5); test('Mission 6: Nachbarn vertreiben', lambda: starten(6, m6)); test('Mission 7: Hochzeitsflug', lambda: starten(7, m7)); test('Mission 8: Specht und Winterruhe', lambda: starten(8, m8)); test('Alle Knöpfe im Bild', knoepfe); test('Sterne bleiben nach Neuladen', speichern); test('Keine Programmfehler', lambda: pruefe(not fehler, '; '.join(fehler[:2]))); b.close(); return True
 with sync_playwright() as pw:
     for art in ('chromium', 'firefox', 'webkit'):
         for g in [q for q in GERAETE if not NUR or any(n.lower() in q[0].lower() for n in NUR)]:

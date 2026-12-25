@@ -59,6 +59,7 @@ const FUTTER = {
   apfel: { t: 'Apfelstück', art: 'zucker', r: 50, need: 1, wert: 1, d(g) { g.fillStyle = 'rgba(50,40,20,.25)'; oval(g, 3, 8, 48, 30); g.fillStyle = '#c8322f'; g.beginPath(); g.arc(0, -10, 46, 0.12, Math.PI - 0.12); g.fill(); g.fillStyle = '#fff1c4'; g.beginPath(); g.arc(0, -12, 39, 0.1, Math.PI - 0.1); g.fill(); g.fillStyle = '#6b3a1c'; oval(g, -9, 0, 3, 6, .4); oval(g, 9, 0, 3, 6, -.4); } },
   krumen: { t: 'Kuchenkrümel', art: 'zucker', r: 20, need: 4, wert: 8, d(g) { g.fillStyle = 'rgba(50,30,10,.25)'; oval(g, 2, 4, 18, 14); g.fillStyle = '#e9b45f'; g.beginPath(); [-16, -4, -7, -14, 7, -13, 16, -3, 13, 10, 0, 14, -13, 10].forEach((v, i, a) => { if (i % 2) g.lineTo(a[i - 1], v); }); g.fill(); g.fillStyle = '#c98a37'; for (const [x, y] of [[-6, -4], [5, -7], [7, 4], [-4, 7]]) oval(g, x, y, 2.6, 2); g.fillStyle = '#ffdf9d'; oval(g, -3, -8, 5, 2); } },
   fliege: { t: 'Tote Fliege', art: 'eiweiss', r: 22, need: 4, wert: 6, d(g) { g.fillStyle = 'rgba(40,40,30,.22)'; oval(g, 1, 5, 20, 11); for (const x of [-7, 0, 7]) { linie(g, [x, 5, x - 3, 14, x + 2, 17], 1.4, '#20242c'); } g.fillStyle = '#39505c'; oval(g, -9, 0, 11, 8); g.fillStyle = '#46707a'; oval(g, -10, -3, 7, 3); g.fillStyle = '#2b3640'; oval(g, 4, 0, 7, 7); g.fillStyle = '#a5282c'; oval(g, 12, -4, 4, 4.4); oval(g, 12, 4, 4, 4.4); g.fillStyle = 'rgba(235,248,255,.66)'; oval(g, -8, -10, 15, 5, .35); oval(g, -8, 10, 15, 5, -.35); } },
+  laeuse: { t: 'Läuseherde', art: 'zucker', r: 52, need: 1, wert: 1, honig: true, d(g) { g.fillStyle = 'rgba(30,50,20,.25)'; oval(g, 3, 6, 54, 38); g.fillStyle = '#6fa336'; oval(g, 0, 0, 54, 38); g.fillStyle = '#86b944'; oval(g, 0, 0, 46, 30); linie(g, [-52, 0, 50, 0], 3, '#b9d879'); for (let i = 0; i < 12; i++) { g.fillStyle = '#b6ea62'; oval(g, Math.cos(i * 2.4) * Math.sqrt(i) * 11, Math.sin(i * 2.4) * Math.sqrt(i) * 7, 5, 4); } } },
   raupe: { t: 'Tote Raupe', art: 'eiweiss', r: 40, need: 12, wert: 24, d(g) { g.fillStyle = 'rgba(30,50,20,.25)'; oval(g, 0, 9, 42, 12); for (let i = 6; i >= 0; i--) { const x = -34 + i * 11, y = Math.sin(i * .9) * 5; g.fillStyle = i % 2 ? '#7fb63a' : '#98cc4c'; oval(g, x, y, 9.5, 11); g.fillStyle = '#f2dc4c'; oval(g, x, y - 4, 2.4, 2.4); } g.fillStyle = '#5f3b24'; oval(g, 39, -1, 8, 9); } },
   kaefer: { t: 'Toter Käfer', art: 'eiweiss', r: 40, need: 8, wert: 14, d(g) { g.fillStyle = 'rgba(20,20,40,.25)'; oval(g, 0, 8, 36, 20); g.scale(.8, .8); maleKaefer(g, 0, true); } },
   spinne: { t: 'Besiegte Spinne', art: 'eiweiss', r: 40, need: 8, wert: 24, d(g) { g.fillStyle = 'rgba(40,20,10,.25)'; oval(g, -4, 8, 34, 18); g.scale(.8, .8); maleSpinne(g, 0); } }
@@ -82,7 +83,7 @@ Bild.lade = function () {
 Bild.stempel = function (g, c, x, y, r = 0, s = 1) { g.save(); g.translate(x, y); if (r) g.rotate(r); if (s !== 1) g.scale(s, s); g.drawImage(c, -c.w / 2, -c.h / 2, c.w, c.h); g.restore(); };
 
 /* Hintergrund Mission 2: Gehweg trifft Wiese */
-Bild.gehweg = function (W, H, nest, hind) {
+Bild.gehweg = function (W, H, nest, hind, versatz = 0, farben = {}) {
   return leinwand(W, H, 1.4, g => {
     const r = zufall(7); g.lineCap = 'round';
     g.fillStyle = '#c7a873'; g.fillRect(0, 0, W, H);
@@ -96,7 +97,7 @@ Bild.gehweg = function (W, H, nest, hind) {
     };
     for (let z = 0; z < 4; z++) for (let s = 0; s < 5; s++) platte(560 + s * 372 - (z % 2) * 170, -30 + z * 352, 336, 316);
     /* Wiese */
-    const kante = y => 560 + Math.sin(y / 120) * 46 + Math.sin(y / 47) * 20;
+    const kante = y => 560 + versatz + Math.sin(y / 120) * 46 + Math.sin(y / 47) * 20;
     g.fillStyle = '#6d8a35'; g.beginPath(); g.moveTo(0, 0); for (let y = 0; y <= H; y += 10) g.lineTo(kante(y) + 12, y); g.lineTo(0, H); g.fill();
     g.fillStyle = '#9dba4e'; g.beginPath(); g.moveTo(0, 0); for (let y = 0; y <= H; y += 10) g.lineTo(kante(y), y); g.lineTo(0, H); g.fill();
     for (let i = 0; i < 1500; i++) { const y = r() * H, x = r() * (kante(y) + 18), l = 16 + r() * 34, a = r() * TAU; g.strokeStyle = ['rgba(98,130,44,.55)', 'rgba(190,212,104,.6)', 'rgba(126,160,58,.6)'][i % 3]; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + 5, y + Math.sin(a) * l * .5 - 5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
@@ -135,4 +136,12 @@ Bild.erde = function (x0, W, tief, g1, g2) {
 };
 Bild.halme = function (x0, W) {
   return Object.assign(leinwand(W, 130, 1.25, g => { const r = zufall(5); g.lineCap = 'round'; for (let i = 0; i < W / 7; i++) { const x = r() * W, h = 14 + Math.pow(r(), 3) * 100, n = (r() - .5) * 34; g.strokeStyle = ['#4f7a2b', '#6f9b37', '#8db646', '#3f6a2a'][i % 4]; g.lineWidth = 2.4 + r() * 3.4; g.beginPath(); g.moveTo(x, 132); g.quadraticCurveTo(x + n * .2, 130 - h * .6, x + n, 130 - h); g.stroke(); } }), { x0 });
+};
+
+/* Gegner in der 2D-Ansicht */
+Bild.gegner = function (f) {
+  if (this[f.art]) return this.stempel(g, this[f.art][Math.floor(f.ph) % 6], f.x, f.y, f.a, .95);
+  if (f.art === 'marienkaefer') { g.fillStyle = 'rgba(0,0,0,.25)'; oval(g, f.x + 3, f.y + 5, 20, 17); g.fillStyle = '#17171b'; oval(g, f.x, f.y - f.h * .3, 20, 18); g.fillStyle = '#d8281f'; oval(g, f.x, f.y - f.h * .3 + 3, 19, 15); g.fillStyle = '#17171b'; for (const [x, y] of [[-9, 0], [9, 0], [-6, 9], [6, 9], [0, 3]]) oval(g, f.x + x, f.y - f.h * .3 + y, 3.4, 3.4); }
+  else if (f.art === 'specht') { g.fillStyle = 'rgba(0,0,0,.25)'; oval(g, f.x, f.y + 20, 90, 40); g.save(); g.translate(f.x, f.y - f.h * .4); g.rotate(f.a); g.fillStyle = '#7f9f35'; oval(g, -50, 0, 90, 50); g.fillStyle = '#a7b86c'; oval(g, 40, 0, 36, 32); g.fillStyle = '#d3261c'; oval(g, 32, 0, 32, 14); g.fillStyle = '#6d7078'; g.beginPath(); g.moveTo(70, -8); g.lineTo(130, 0); g.lineTo(70, 8); g.fill(); g.restore(); }
+  else { const n = f.art === 'trupp' ? Math.min(40, Math.ceil(f.hp / 8)) : 18; if (f.art === 'feindnest') { g.fillStyle = '#a87a3f'; oval(g, f.x, f.y, 78, 70); g.fillStyle = '#2a170d'; oval(g, f.x, f.y, 20, 18); } for (let i = 0; i < n; i++) { const w = i * 2.4, q = 9 + Math.sqrt(i) * 12; g.save(); g.translate(f.x + Math.cos(w) * q, f.y + Math.sin(w) * q); g.rotate(f.a); g.fillStyle = '#b0301c'; oval(g, -7, 0, 5, 3.6); oval(g, 0, 0, 3.4, 2.2); oval(g, 6.500, 0, 3.4, 3); g.restore(); } }
 };

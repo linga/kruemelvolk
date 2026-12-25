@@ -3,27 +3,26 @@
 const FARBE = { zucker: '#e0186b', eiweiss: '#00827c', wache: '#d96a00' };
 const M2 = {
   nr: 1, W: 1800, H: 1300, nest: { x: 900, y: 660 }, zielVolk: 45, zielZucker: 80,
-  hind: [{ art: 'stein', x: 700, y: 470, r: 62 }, { art: 'deckel', x: 1130, y: 500, r: 72 }, { art: 'pfuetze', x: 760, y: 905, r: 95 }, { art: 'stein', x: 1500, y: 720, r: 66 }, { art: 'stein', x: 470, y: 620, r: 56 }, { art: 'stein', x: 1010, y: 270, r: 50 }],
+  hind: [], f: null, bgs: {},
   beginne(mitLehre) {
-    if (!this.d3) this.bg = this.bg || Bild.gehweg(this.W, this.H, this.nest, this.hind);
+    this.f = FELD[this.nr]; this.hind = this.f.hind; this.netz = null; if (!this.d3) this.bg = this.bgs[this.nr] = this.bgs[this.nr] || Bild.gehweg(this.W, this.H, this.nest, this.hind, this.f.kante, this.f.farben);
     this.zielVolk = S().volk; this.zielZucker = S().vorrat; this.t = 0; this.zucker = 20; this.eiweiss = 12; this.ameisen = []; this.spuren = []; this.lasten = []; this.brut = []; this.gegner = []; this.texte = []; this.verloren = 0; this.fertig = false; this.naechsterRaub = S().raub1; this.naechstesFutter = 32; this.entwurf = null; this.erst = {};
     this.stufe = 1; this.bauT = 0; this.hunger = 0; this.posten = []; this.modus = null; this.gewaehlt = null; this.zeigBis = 0; this.lehre = mitLehre ? 0 : -1; this.lehrT = 0;
-    this.orte = []; const f = (art, x, y, n) => this.orte.push({ art, x, y, n, d: FUTTER[art] });
-    f('krumen', 1075, 745, mitLehre ? 14 : 3); f('eis', 1140, 950, 45); f('fliege', 590, 760, 2); f('apfel', 330, 300, 80); f('kaefer', 300, 1040, 2); f('raupe', 1590, 360, 1); f('fliege', 1000, 1130, 2);
-    this.gegner.push(this.neuerGegner('spinne', 1420, 300)); for (let i = 0; i < 8; i++) this.neueAmeise();
+    this.pr = null; this.plaetze = null; this.stoss = null; this.verlorenGrund = '';
+    this.orte = []; const f = (art, x, y, n) => { const o = { art, x, y, n, d: FUTTER[art] }; this.orte.push(o); return o; }, a0 = this.f.start.call(this, f, mitLehre); this.zucker = a0.zucker; this.eiweiss = a0.eiweiss; this.stufe = a0.stufe; for (let i = 0; i < a0.volk; i++) this.neueAmeise();
     Anzeige.baue([['frei', ICON.ameise, 'frei / alle'], ['zucker', ICON.zucker, 'Zucker'], ['eiweiss', ICON.eiweiss, 'Eiweiß'], ['brut', ICON.brut, 'Brut']]);
     const a = $('#aktionen'), k = (icon, name, preis, fn) => knopf(a, `${icon}<span>${name}</span><small>${preis}</small>`, fn, 'kachel');
     this.kEi = k(ICON.brut, '1 Ei', '2 Eiweiß', () => this.eier(1)); this.kEier = k(ICON.brut, '5 Eier', 'je 2 Eiweiß', () => this.eier(5));
-    this.kBau = k(ICON.hoch, 'Ausbauen', '', () => this.ausbau()); this.kWache = k(ICON.fahne, 'Wache', 'aufstellen', () => this.setzeModus('wache')); this.kPosten = k(ICON.huegel, 'Zweignest', '', () => this.setzeModus('posten'));
-    $('#feldzeile').hidden = false; cam.x = this.nest.x; cam.y = this.nest.y; this.gruppenHtml = this.bauHtml = ''; if (mitLehre) this.lehreStart();
+    this.kBau = k(ICON.hoch, 'Ausbauen', '', () => this.ausbau()); this.kWache = k(ICON.fahne, 'Wache', 'aufstellen', () => this.setzeModus('wache')); this.kPosten = k(ICON.huegel, 'Zweignest', '', () => this.setzeModus('posten')); const X = this.f.extra; this.kExtra = null; if (X) { this.kPosten.hidden = true; this.kExtra = k(ICON[X.icon], X.name, typeof X.preis === 'function' ? X.preis() : X.preis, () => X.tun.call(this)); } $('#wetter').hidden = this.nr !== 6;
+    $('#feldzeile').hidden = false; [cam.x, cam.y] = this.f.blick || [this.nest.x, this.nest.y]; this.gruppenHtml = this.bauHtml = ''; if (mitLehre) this.lehreStart();
   },
   passe() { cam.min = Math.max(vw / this.W, vh / this.H, .28); cam.max = 2.2; cam.z = clamp(Math.min(vw / 760, vh / 700), Math.max(cam.min, .5), 1.5); this.grenzen(); },
   grenzen() { const a = vw / 2 / cam.z, b = vh / 2 / cam.z; cam.x = a * 2 >= this.W ? this.W / 2 : clamp(cam.x, a - 60 / cam.z, this.W - a + 60 / cam.z); cam.y = b * 2 >= this.H ? this.H / 2 : clamp(cam.y, b - 120 / cam.z, this.H - b + 120 / cam.z); cam.x = clamp(cam.x, Math.min(a, this.W / 2), Math.max(this.W - a, this.W / 2)); cam.y = clamp(cam.y, Math.min(b, this.H / 2), Math.max(this.H - b, this.H / 2)); },
   neueAmeise() { const a = Math.random() * TAU, n = { x: this.nest.x + Math.cos(a) * 20, y: this.nest.y + Math.sin(a) * 20, a, st: 'nest', tr: null, b: this.nest, s: 0, off: (Math.random() - .5) * 16, ph: Math.random() * 6, last: null, t: 0, foe: null, l: 100, zaeh: .7 + Math.random() * .9, zx: this.nest.x, zy: this.nest.y }; this.ameisen.push(n); const tr = this.spuren.find(t => t.nach && !t.tot); if (tr) { n.tr = tr; n.st = 'bereit'; n.t = .5; } },
-  neuerGegner(art, x, y) { const hp = (art === 'spinne' ? 46 : 38) * S().gegnerHp; return { art, x, y, hx: x, hy: y, a: 0, hp, max: hp, cd: 1, ph: 0, n: 0, zx: x, zy: y, zt: 0, st: 'hin', beute: 0 }; },
+  neuerGegner(art, x, y) { const hp = (art === 'spinne' ? 46 : art === 'marienkaefer' ? 34 : 38) * S().gegnerHp; return { art, x, y, hx: x, hy: y, a: 0, hp, max: hp, cd: 1, ph: 0, n: 0, zx: x, zy: y, zt: 0, st: 'hin', beute: 0, h: 0, reich: { feindnest: 74, specht: 78, trupp: 52 }[art] || 40 }; },
   freie() { let n = 0; for (const a of this.ameisen) if (a.st === 'nest') n++; return n; },
   eier(n) {
-    const p = n * 2, platz = this.stufe > 1 ? 30 : 20; if (this.eiweiss < p) { Ton.spiel('nein'); return Anzeige.meldung(`${n} ${n === 1 ? 'Ei kostet' : 'Eier kosten'} ${p} Eiweiß. Es fehlen ${p - Math.floor(this.eiweiss)}. Tote Insekten bringen Eiweiß.`, true); }
+    const p = n * 2, platz = [20, 30, 40][this.stufe - 1]; if (this.eiweiss < p) { Ton.spiel('nein'); return Anzeige.meldung(`${n} ${n === 1 ? 'Ei kostet' : 'Eier kosten'} ${p} Eiweiß. Es fehlen ${p - Math.floor(this.eiweiss)}. Tote Insekten bringen Eiweiß.`, true); }
     if (this.brut.length + n > platz) { Ton.spiel('nein'); return Anzeige.meldung(`In die Brutkammer passen nur ${platz}.${this.stufe < 2 ? ' Baue das Nest aus!' : ''}`, true); }
     this.eiweiss -= p; for (let i = 0; i < n; i++) this.brut.push(-i * .7); Ton.spiel('ei'); this.erst.ei = 1;
   },
@@ -55,7 +54,7 @@ const M2 = {
     for (let k = 0; k < 3; k++) { const q = p.map(a => a.slice()); for (let i = 1; i < p.length - 1; i++) q[i] = this.schiebeRaus([(p[i - 1][0] + p[i][0] * 2 + p[i + 1][0]) / 4, (p[i - 1][1] + p[i][1] * 2 + p[i + 1][1]) / 4]); p = q; }
     const o = [p[0]]; let rest = 8; for (let i = 1; i < p.length; i++) { let [ax, ay] = p[i - 1]; const [bx, by] = p[i]; let d = Math.hypot(bx - ax, by - ay); while (d >= rest) { ax += (bx - ax) / d * rest; ay += (by - ay) / d * rest; o.push([ax, ay]); d = Math.hypot(bx - ax, by - ay); rest = 8; } rest -= d; } return o;
   },
-  ortBei(x, y, plus = 34) { let b = null, bd = 1e9; for (const o of this.orte) { const d = Math.hypot(o.x - x, o.y - y); if (d < o.d.r + plus && d < bd && o.n > 0) { bd = d; b = o; } } return b; },
+  ortBei(x, y, plus = 34) { let b = null, bd = 1e9; for (const o of this.orte) { const d = Math.hypot(o.x - x, o.y - y); if (d < o.d.r + plus && d < bd && lebt(o)) { bd = d; b = o; } } return b; },
   /* Ein Ziel z ist { ort }, { foe }, { posten } oder { x, y } für eine Wache */
   spurZu(z) {
     const q = z.ort || z.foe || z.posten || z, { pts: roh, b } = this.route(q.x, q.y); let pts = roh.length > 2 ? this.glaette(roh) : roh.concat([[q.x + 8, q.y]]);
@@ -64,7 +63,7 @@ const M2 = {
   },
   mache(z) { const tr = Object.assign({ z, ort: z.ort || null, foe: z.foe || null, posten: z.posten || null, f: z.ort ? FARBE[z.ort.d.art] : z.foe ? '#c22a1e' : FARBE.wache, tot: false, alpha: 1, warteSeit: 0, wz: 0, plan: [], next: null, nach: false, v: 0, nr: 0 }, this.spurZu(z)); this.spuren.push(tr); return tr; },
   neueSpur(z, n) { const tr = this.mache(z); let nr = 1; while (this.spuren.some(t => t !== tr && t.alpha > 0 && t.nr === nr && !t.tot)) nr++; tr.nr = nr; this.erst.spur = 1; this.schicke(tr, n); return tr; },
-  gueltig(z) { return z.ort ? z.ort.n > 0 : z.foe ? this.gegner.includes(z.foe) : z.posten ? !z.posten.fertig : true; },
+  gueltig(z) { return z.ort ? lebt(z.ort) : z.foe ? this.gegner.includes(z.foe) : z.posten ? !z.posten.fertig : true; },
   /* Aufgabe erledigt: nächste aus der Liste holen */
   weiter(tr) {
     if (tr.tot) return; let z = null; while (tr.plan.length && !z) { const k = tr.plan.shift(); if (this.gueltig(k)) z = k; } if (!z) return this.rufe(tr);
@@ -77,7 +76,7 @@ const M2 = {
   gruppen() { return this.spuren.filter(t => !t.tot).sort((a, b) => a.nr - b.nr); },
   name(z) { return z.ort ? z.ort.d.t : z.foe ? 'Angriff' : z.posten ? 'Zweignest bauen' : 'Wache'; },
   schicke(tr, n) { const l = this.ameisen.filter(a => a.st === 'nest').sort((a, b) => (b.b === tr.b) - (a.b === tr.b)).slice(0, n); l.forEach((a, i) => { a.st = 'bereit'; a.t = i * .13; a.tr = tr; a.s = 0; }); Ton.spiel('los'); },
-  rufe(tr) { tr.tot = true; tr.plan = []; if (this.gewaehlt === tr) { this.gewaehlt = null; if (this.modus === 'danach') this.setzeModus(null); } for (const a of this.ameisen) if (a.tr === tr) { if (['hin', 'warte', 'wache'].includes(a.st)) { a.s = this.naheAuf(tr, a.x, a.y); a.st = 'zurueck'; } else if (a.st === 'bereit' || a.st === 'anreise') { a.st = 'nest'; a.tr = null; a.t = 0; } } },
+  rufe(tr) { tr.tot = true; tr.plan = []; if (this.gewaehlt === tr) { this.gewaehlt = null; if (this.modus === 'danach') this.setzeModus(null); } for (const a of this.ameisen) if (a.tr === tr) { if (['hin', 'warte', 'wache', 'melk'].includes(a.st)) { a.s = this.naheAuf(tr, a.x, a.y); a.st = 'zurueck'; } else if (a.st === 'bereit' || a.st === 'anreise') { a.st = 'nest'; a.tr = null; a.t = 0; } } },
   bei(tr, s) { const f = clamp(s, 0, tr.L) / 8, i = Math.min(tr.pts.length - 1, Math.floor(f)), j = Math.min(tr.pts.length - 1, i + 1), a = tr.pts[i], b = tr.pts[j], k = f - i; P[0] = a[0] + (b[0] - a[0]) * k; P[1] = a[1] + (b[1] - a[1]) * k; P[2] = b[0] - a[0]; P[3] = b[1] - a[1]; return P; },
   gehe(a, x, y, v, dt) {
     const dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy); if (d < .5) return d; const w = Math.atan2(dy, dx); let dw = w - a.a; dw = Math.atan2(Math.sin(dw), Math.cos(dw)); a.a += dw * Math.min(1, dt * 12); const s = Math.min(d, v * dt); a.x += dx / d * s; a.y += dy / d * s; a.ph += s * .16;
@@ -86,23 +85,25 @@ const M2 = {
   folge(a, dir, v, dt) { const p = this.bei(a.tr, a.s), l = Math.hypot(p[2], p[3]) || 1, x = p[0] - p[3] / l * a.off, y = p[1] + p[2] / l * a.off; if (this.gehe(a, x, y, v * 1.5, dt) < 22) a.s = clamp(a.s + dir * v * dt, 0, a.tr.L); },
   lagere(art, n, x, y) { this[art] += n; Ton.spiel('futter'); this.texte.push({ x, y: y - 24, t: 1.3, s: '+' + n, f: FARBE[art] }); },
   schritt(dt) {
-    if (this.fertig) return; this.t += dt; const N = this.nest, st = S(), T = this.lehre >= 0, v = (this.zucker > 0 ? 86 : 46) * (this.stufe > 1 ? 1.12 : 1); if (T) this.t = 0;
+    if (this.fertig) return; this.t += dt; const N = this.nest, st = S(), T = this.lehre >= 0, v = (this.zucker > 0 ? 86 : 46) * (this.stufe > 1 ? 1.12 : 1) * (this.frost !== undefined && this.nr === 7 && this.frost <= 0 && !this.finale ? .7 : 1); if (T) this.t = 0;
     if (!T) this.zucker = Math.max(0, this.zucker - this.ameisen.length * st.zucker * dt);
     if (this.bauT > 0 && (this.bauT -= dt) <= 0) { this.bauT = 0; this.stufe++; Ton.spiel('sieg'); Anzeige.meldung(this.stufe === 2 ? 'Stufe 2! Mehr Brut, schnellere Ameisen, und du kannst Zweignester bauen.' : 'Stufe 3! Ein prächtiges Nest.', false, 7); }
     this.versorge(dt, T);
     for (let i = this.brut.length - 1; i >= 0; i--) if ((this.brut[i] += dt) > (this.stufe > 1 ? 14 : 18)) { this.brut.splice(i, 1); this.neueAmeise(); Ton.spiel('schluepf'); }
     /* Ameisen */
     for (const a of this.ameisen) {
+      if (a.scheu > 0) { a.scheu -= dt; a.x = clamp(a.x + a.sx * 190 * dt, 8, this.W - 8); a.y = clamp(a.y + a.sy * 190 * dt, 8, this.H - 8); a.a = Math.atan2(a.sy, a.sx); a.ph += dt * 24; this.schiebeA(a); continue; }
       switch (a.st) {
         case 'nest': if ((a.t -= dt) <= 0) { const w = Math.random() * TAU, q = 14 + Math.random() * 46; a.zx = a.b.x + Math.cos(w) * q; a.zy = a.b.y + Math.sin(w) * q; a.t = 1 + Math.random() * 3; } this.gehe(a, a.zx, a.zy, 34, dt); break;
         case 'bereit': if ((a.t -= dt) <= 0) a.st = Math.hypot(a.x - a.tr.b.x, a.y - a.tr.b.y) > 110 ? 'anreise' : 'hin'; break;
         case 'anreise': if (this.gehe(a, a.tr.b.x, a.tr.b.y, v, dt) < 40) { a.st = 'hin'; a.s = 0; } break;
-        case 'hin': this.folge(a, 1, v, dt); if (a.s >= a.tr.L) { const o = a.tr.ort; if (a.tr.foe) { a.st = 'kampf'; a.foe = a.tr.foe; a.befehl = true; } else if (!o) { a.st = 'wache'; a.t = 0; } else if (o.n <= 0) { this.leer(a.tr); if (a.st === 'hin') this.geheWeiter(a); } else if (o.d.need === 1) { o.n--; a.last = o.d; a.st = 'zurueck'; if (o.n <= 0) this.leer(a.tr); } else { a.st = 'warte'; a.t = 0; } } break;
+        case 'hin': this.folge(a, 1, v, dt); if (a.s >= a.tr.L) { const o = a.tr.ort; if (a.tr.foe) { a.st = 'kampf'; a.foe = a.tr.foe; a.befehl = true; } else if (!o) { a.st = 'wache'; a.t = 0; } else if (!lebt(o)) { this.leer(a.tr); if (a.st === 'hin') this.geheWeiter(a); } else if (o.n < 1) { a.st = 'melk'; } else if (o.d.need === 1) { o.n--; a.last = o.d; a.st = 'zurueck'; if (!lebt(o)) this.leer(a.tr); } else { a.st = 'warte'; a.t = 0; } } break;
         case 'warte': { const o = a.tr.ort, w = a.ph0 = a.ph0 || Math.random() * TAU; if (o.n <= 0) { this.leer(a.tr); if (a.st === 'warte') this.geheWeiter(a); break; } this.gehe(a, o.x + Math.cos(w) * o.d.r, o.y + Math.sin(w) * o.d.r, 60, dt); break; }
+        case 'melk': { const o = a.tr.ort, w = a.ph0 = a.ph0 || Math.random() * TAU; if (!lebt(o)) { this.leer(a.tr); if (a.st === 'melk') this.geheWeiter(a); } else if (o.n >= 1) { o.n--; a.last = o.d; a.st = 'zurueck'; } else this.gehe(a, o.x + Math.cos(w) * o.d.r * .8, o.y + Math.sin(w) * o.d.r * .8, 40, dt); break; }
         case 'wache': if ((a.t -= dt) <= 0) { const p = this.bei(a.tr, a.tr.L), w = Math.random() * TAU, q = Math.random() * 60; a.zx = p[0] + Math.cos(w) * q; a.zy = p[1] + Math.sin(w) * q; a.t = 1 + Math.random() * 2; } this.gehe(a, a.zx, a.zy, 44, dt); break;
         case 'zurueck': this.folge(a, -1, a.last ? v * .8 : v, dt); if (a.s <= 4) this.daheim(a); break;
         case 'heim': if (this.gehe(a, a.b.x, a.b.y, v, dt) < 24) this.daheim(a); break;
-        case 'kampf': { const f = a.foe, d = f ? Math.hypot(f.x - a.x, f.y - a.y) : 999; if (!f || f.hp <= 0 || (d > 230 && !a.befehl)) { a.foe = null; a.befehl = false; this.geheWeiter(a); break; } const w = a.ph0 = a.ph0 || Math.random() * TAU; if (d > 40) this.gehe(a, f.x + Math.cos(w) * 27, f.y + Math.sin(w) * 27, 120, dt); else { f.n++; f.hp -= .8 * (f.stark ? 1.8 : 1) * dt; a.a = Math.atan2(f.y - a.y, f.x - a.x); a.ph += dt * 14; } break; }
+        case 'kampf': { const f = a.foe, d = f ? Math.hypot(f.x - a.x, f.y - a.y) : 999; if (!f || f.hp <= 0 || (d > 230 && !a.befehl)) { a.foe = null; a.befehl = false; this.geheWeiter(a); break; } const w = a.ph0 = a.ph0 || Math.random() * TAU; const R = f.reich || 40; if (d > R) this.gehe(a, f.x + Math.cos(w) * R * .68, f.y + Math.sin(w) * R * .68, 120, dt); else if (f.h > 20) { a.ph += dt * 3; } else { f.n++; f.hp -= .8 * (f.stark ? 1.8 : 1) * dt; a.a = Math.atan2(f.y - a.y, f.x - a.x); a.ph += dt * 14; } break; }
       }
     }
     /* Gruppen packen an */
@@ -124,16 +125,22 @@ const M2 = {
       if (!tr.ort && !tr.foe && tr.plan.length && this.ameisen.some(a => a.tr === tr && a.st === 'wache') && (tr.wz += dt) > 20) this.weiter(tr);
     }
     for (const p of this.posten.slice()) if (!p.fertig && !this.spuren.some(t => t.posten === p && !t.tot)) this.posten.splice(this.posten.indexOf(p), 1);
-    for (const tr of this.spuren) if (tr.tot && !this.ameisen.some(a => a.tr === tr) && !this.lasten.some(l => l.tr === tr)) tr.alpha -= dt * .8; this.spuren = this.spuren.filter(t => t.alpha > 0); this.orte = this.orte.filter(o => o.n > 0);
+    for (const tr of this.spuren) if (tr.tot && !this.ameisen.some(a => a.tr === tr) && !this.lasten.some(l => l.tr === tr)) tr.alpha -= dt * .8; this.spuren = this.spuren.filter(t => t.alpha > 0); this.orte = this.orte.filter(lebt);
     this.kaempfe(dt);
     /* Neues Futter und Überfälle */
-    if (!T && (this.naechstesFutter -= dt) <= 0) { this.naechstesFutter = 32; if (this.orte.length < 10) for (let i = 0; i < 30; i++) { const w = Math.random() * TAU, q = 260 + Math.random() * 330, x = N.x + Math.cos(w) * q, y = N.y + Math.sin(w) * q; if (x < 60 || y < 60 || x > this.W - 60 || y > this.H - 60 || this.hind.some(h => Math.hypot(h.x - x, h.y - y) < h.r + 45) || this.orte.some(o => Math.hypot(o.x - x, o.y - y) < 120) || this.gegner.some(f => f.art === 'spinne' && Math.hypot(f.hx - x, f.hy - y) < 380)) continue; /* nie im Revier der Spinne */ let suess = 0; for (const o of this.orte) if (o.d.art === 'zucker') suess += o.n * o.d.wert; const art = suess < 60 ? 'eis' : Math.random() < .62 ? 'fliege' : 'krumen'; /* Zucker geht nie ganz aus */ this.orte.push({ art, x, y, n: art === 'eis' ? 70 : 1 + Math.floor(Math.random() * 3), d: FUTTER[art] }); if (art === 'eis') Anzeige.meldung('Platsch! Jemand hat wieder Eis verkleckert. Sieh dich um!'); break; } }
-    if (!T && (this.naechsterRaub -= dt) <= 0) { this.naechsterRaub = st.raubAlle; const links = Math.random() < .5, k = this.neuerGegner('kaefer', links ? -60 : this.W + 60, 300 + Math.random() * 700); this.gegner.push(k); Ton.spiel('alarm'); Anzeige.meldung('Ein Laufkäfer kommt zum Nest! Tippe ihn an, um anzugreifen.', true, 5); }
-    Ton.gefahr = this.gegner.some(f => f.art === 'kaefer' && f.st !== 'weg' || f.n > 0);
+    if (!T && this.f.nachschub && (this.naechstesFutter -= dt) <= 0) { this.naechstesFutter = 32; if (this.orte.length < 10) for (let i = 0; i < 30; i++) { const w = Math.random() * TAU, q = 260 + Math.random() * 330, x = N.x + Math.cos(w) * q, y = N.y + Math.sin(w) * q; if (x < 60 || y < 60 || x > this.W - 60 || y > this.H - 60 || this.hind.some(h => Math.hypot(h.x - x, h.y - y) < h.r + 45) || this.orte.some(o => Math.hypot(o.x - x, o.y - y) < 140) || (this.plaetze && this.plaetze.some(p => Math.hypot(p.x - x, p.y - y) < 130)) || this.gegner.some(f => f.art === 'spinne' && Math.hypot(f.hx - x, f.hy - y) < 380)) continue; /* nie im Revier der Spinne */ let suess = 0; for (const o of this.orte) if (o.d.art === 'zucker' && !o.laeuse) suess += o.n * o.d.wert; const art = suess < 60 && this.nr !== 3 ? 'eis' : Math.random() < .62 ? 'fliege' : 'krumen'; /* Zucker geht nie ganz aus */ this.orte.push({ art, x, y, n: art === 'eis' ? 70 : 1 + Math.floor(Math.random() * 3), d: FUTTER[art] }); if (art === 'eis') Anzeige.meldung('Platsch! Jemand hat wieder Eis verkleckert. Sieh dich um!'); break; } }
+    if (!T && this.f.raub && (this.naechsterRaub -= dt) <= 0) { this.naechsterRaub = st.raubAlle; const links = Math.random() < .5, k = this.neuerGegner('kaefer', links ? -60 : this.W + 60, 300 + Math.random() * 700); this.gegner.push(k); Ton.spiel('alarm'); Anzeige.meldung('Ein Laufkäfer kommt zum Nest! Tippe ihn an, um anzugreifen.', true, 5); }
+    Ton.gefahr = this.gegner.some(f => f.art !== 'spinne' && f.art !== 'feindnest' && f.st !== 'weg' || f.n > 0);
     for (const x of this.texte) { x.t -= dt; x.y -= 26 * dt; } this.texte = this.texte.filter(x => x.t > 0);
-    if (!T && this.ameisen.length >= this.zielVolk && this.stufe >= 3) { this.fertig = true; this.anzeige(); return ergebnis(1, 'Was für ein Volk!', `In ${minuten(this.t)} Minuten sind aus 8 Ameisen ${this.ameisen.length} geworden. Dein Nest hat Stufe 3 erreicht.`, [[`${this.zielVolk} Ameisen und Nest auf Stufe 3`, true], [`Schneller als ${minuten(st.zeit)}`, this.t < st.zeit], [`Höchstens 5 Ameisen verloren (${this.verloren})`, this.verloren <= 5]]); }
-    if (!T && this.ameisen.length < 4 && !this.brut.length && this.eiweiss < 2) { this.fertig = true; return niederlage(1, 'Es sind zu wenige Ameisen übrig, um Beute zu tragen. Tipp: Lies im Forscherbuch nach, ab wie vielen Ameisen die Säure gegen die Spinne richtig wirkt.'); }
+    if (T) return; if (this.f.takt) this.f.takt.call(this, dt); this.stossTakt(dt);
+    const zl = this.f.ziele.call(this); if (this.f.fertig ? this.f.fertig.call(this) : zl.every(z => z[1])) { this.fertig = true; this.anzeige(); const [ti, tx, st3] = this.f.sieg.call(this), z = this.f.zeit(); return ergebnis(this.nr, ti, tx, [['Mission geschafft', true], [`Schneller als ${minuten(z)} (${minuten(this.t)})`, this.t < z], st3]); }
+    const v2 = this.f.verloren ? this.f.verloren.call(this) : this.ameisen.length < 4 && !this.brut.length && this.eiweiss < 2 && 'Es sind zu wenige Ameisen übrig, um Beute zu tragen. Tipp: Lies im Forscherbuch nach, ab wie vielen Ameisen die Säure gegen die Spinne richtig wirkt.'; if (v2) { this.fertig = true; return niederlage(this.nr, v2); }
   },
+  /* Schnabelstoß von oben: Schatten antippen, dann laufen alle weg */
+  neuerStoss(x, y, r, von, t) { this.stoss = { x, y, r, von, t, t0: t, weg: false }; Ton.spiel('alarm'); },
+  ducke() { const s = this.stoss; if (!s || s.weg) return; s.weg = true; Ton.spiel('tipp'); for (const a of [...this.ameisen, ...(this.pr || [])]) { const dx = a.x - s.x, dy = a.y - s.y, d = Math.hypot(dx, dy) || 1; if (d < s.r + 14 && a.st !== 'trag') { a.scheu = .75; a.sx = dx / d; a.sy = dy / d; } } this.texte.push({ x: s.x, y: s.y - 20, t: 1.2, s: 'Weg hier!', f: '#2e6b12' }); },
+  stossTakt(dt) { const s = this.stoss; if (!s) return; for (const p of this.pr || []) if (p.scheu > 0) { p.scheu -= dt; p.x += p.sx * 150 * dt; p.y += p.sy * 150 * dt; } if ((s.t -= dt) > 0) return; Ton.spiel('biss'); if (!s.weg) { let n = 0; const max = s.von === 'specht' ? 5 : 3; for (const a of this.ameisen) if (n < max && a.st !== 'trag' && Math.hypot(a.x - s.x, a.y - s.y) < s.r) { a.tot = true; n++; this.verloren++; } let m = 0; if (this.pr) for (const p of this.pr) if (m < 3 && p.st !== 'fliegt' && p.st !== 'nest' && Math.hypot(p.x - s.x, p.y - s.y) < s.r) { p.weg = true; m++; this.prWeg++; } if (m) this.pr = this.pr.filter(p => !p.weg); if (n + m) { this.texte.push({ x: s.x, y: s.y, t: 1.3, s: '−' + (n + m), f: '#b3261e' }); if (!this.erst.stoss) { this.erst.stoss = 1; Anzeige.meldung('Tippe auf den Schatten, bevor der Schnabel kommt!', true, 6); } } this.ameisen = this.ameisen.filter(a => !a.tot); } s.fertig = (s.fertig || 0) + 1; this.stoss = null; this.schnabel = { x: s.x, y: s.y, von: s.von, t: .45 }; },
+  schiebeA(a) { for (const h of this.hind) { const nx = a.x - h.x, ny = a.y - h.y, q = Math.hypot(nx, ny) || 1, R = h.r + 7; if (q < R) { a.x = h.x + nx / q * R; a.y = h.y + ny / q * R; } } },
   /* Zucker ist die Energie des Volks. Leer: erst langsam, nach 15 Sekunden verlieren alle Leben. Mit Zucker erholen sie sich, im Nest am schnellsten. */
   reicht() { return this.zucker / Math.max(.001, this.ameisen.length * S().zucker); },
   versorge(dt, T) {
@@ -151,7 +158,7 @@ const M2 = {
   naheAuf(tr, x, y) { let b = 0, bd = 1e9; for (let i = 0; i < tr.pts.length; i += 3) { const p = tr.pts[i], d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; b = i; } } return Math.min(tr.L, b * 8); },
   leer(tr) { for (const t of this.spuren.slice()) if (t.ort === tr.ort) this.weiter(t); },
   daheim(a) {
-    if (a.last) { this[a.last.art] += a.last.wert; this.texte.push({ x: a.x, y: a.y - 14, t: .9, s: '+' + a.last.wert, f: FARBE[a.last.art] }); a.last = null; }
+    if (a.last) { this[a.last.art] += a.last.wert; if (a.last.honig) this.honig += a.last.wert; this.texte.push({ x: a.x, y: a.y - 14, t: .9, s: '+' + a.last.wert, f: FARBE[a.last.art] }); a.last = null; }
     const alt = a.tr; let t = alt; while (t && t.tot && t.next) t = t.next; if (t && !t.tot) { a.tr = t; a.st = 'hin'; a.s = t === alt ? 0 : this.naheAuf(t, a.x, a.y); return; } a.b = alt ? alt.b : a.b; a.st = 'nest'; a.tr = null; a.t = 0;
   },
   kaempfe(dt) {
@@ -160,39 +167,52 @@ const M2 = {
       f.stark = f.n >= 8; const kampf = f.n; f.n0 = f.n; f.n = 0; f.cd -= dt; let zx = f.zx, zy = f.zy, tv = 0;
       /* Wer nah ist, greift an */
       const nestNah = Math.hypot(f.x - N.x, f.y - N.y) < 175; let ziel = null, zd = 1e9;
-      for (const a of this.ameisen) { if (a.st === 'trag') continue; const d = Math.hypot(a.x - f.x, a.y - f.y); if (d < zd) { zd = d; ziel = a; } if (a.st !== 'kampf' && !a.last && a.st !== 'heim' && (d < 125 || (a.st === 'nest' && nestNah))) { a.st = 'kampf'; a.foe = f; a.befehl = false; } }
-      if (f.art === 'spinne') { const heim = Math.hypot(f.x - f.hx, f.y - f.hy); if (ziel && zd < 190 && Math.hypot(ziel.x - f.hx, ziel.y - f.hy) < 280) { zx = ziel.x; zy = ziel.y; tv = 105; if (!this.erst.spinne) { this.erst.spinne = 1; Anzeige.meldung('Die Springspinne greift an! Einzelne Ameisen haben kaum eine Chance.', true, 5); } } else { if ((f.zt -= dt) <= 0) { f.zt = 2 + Math.random() * 3; const w = Math.random() * TAU; f.zx = f.hx + Math.cos(w) * 100; f.zy = f.hy + Math.sin(w) * 80; } tv = heim > 200 ? 90 : 40; } }
+      for (const a of this.ameisen) { if (a.st === 'trag') continue; const d = Math.hypot(a.x - f.x, a.y - f.y); if (d < zd) { zd = d; ziel = a; } if (a.st !== 'kampf' && !a.last && a.st !== 'heim' && (d < 125 || (a.st === 'nest' && nestNah)) && !(f.h > 60) && f.st !== 'weg' && !(f.art === 'specht' && !f.finale && a.ort)) { a.st = 'kampf'; a.foe = f; a.befehl = false; } }
+      if (GEGNER[f.art]) { [zx, zy, tv] = GEGNER[f.art].call(this, f, dt, kampf); }
+      else if (f.art === 'spinne') { const heim = Math.hypot(f.x - f.hx, f.y - f.hy); if (ziel && zd < 190 && Math.hypot(ziel.x - f.hx, ziel.y - f.hy) < 280) { zx = ziel.x; zy = ziel.y; tv = 105; if (!this.erst.spinne) { this.erst.spinne = 1; Anzeige.meldung('Die Springspinne greift an! Einzelne Ameisen haben kaum eine Chance.', true, 5); } } else { if ((f.zt -= dt) <= 0) { f.zt = 2 + Math.random() * 3; const w = Math.random() * TAU; f.zx = f.hx + Math.cos(w) * 100; f.zy = f.hy + Math.sin(w) * 80; } tv = heim > 200 ? 90 : 40; } }
       else if (f.st === 'hin') { zx = N.x; zy = N.y; tv = f.traege ? 30 : 62; const d = Math.hypot(f.x - N.x, f.y - N.y); if (d < 52) { tv = 0; f.zt += dt; if (f.zt > 1.4) { f.zt = 0; const art = this.zucker >= this.eiweiss ? 'zucker' : 'eiweiss', n = Math.min(3, Math.floor(this[art])); this[art] -= n; f.beute += 3; if (n) this.texte.push({ x: f.x, y: f.y - 40, t: 1.2, s: '−' + n, f: '#b3261e' }); if (f.beute >= 18) { f.st = 'weg'; f.zx = f.hx; f.zy = f.hy; } } } if (kampf && d < 200) tv = Math.min(tv, 30); }
       else { tv = 80; if (Math.hypot(f.x - f.hx, f.y - f.hy) < 20) f.hp = -1, f.flucht = true; }
       const dx = zx - f.x, dy = zy - f.y, d = Math.hypot(dx, dy); if (d > 24 && tv) { let dw = Math.atan2(dy, dx) - f.a; f.a += Math.atan2(Math.sin(dw), Math.cos(dw)) * Math.min(1, dt * 7); f.x += dx / d * tv * dt; f.y += dy / d * tv * dt; f.ph += dt * tv * .14; }
-      for (const h of this.hind) { const a = f.x - h.x, b = f.y - h.y, q = Math.hypot(a, b) || 1, R = h.r + 26; if (q < R) { f.x = h.x + a / q * R + b / q * 60 * dt; f.y = h.y + b / q * R - a / q * 60 * dt; } }
-      if (f.cd <= 0 && ziel && zd < 50) { f.cd = (f.art === 'spinne' ? .85 : 1.2) * S().gegnerTakt; ziel.l -= 50; Ton.spiel('biss'); if (ziel.l <= 0) { ziel.tot = true; this.verloren++; this.texte.push({ x: ziel.x, y: ziel.y, t: .8, s: '✕', f: '#b3261e' }); } }
-      if (f.hp <= 0 && !f.flucht) { const q = this.schiebeRaus([clamp(f.x, 60, this.W - 60), clamp(f.y, 60, this.H - 60)], 46); this.orte.push({ art: f.art, x: q[0], y: q[1], n: 1, d: FUTTER[f.art] }); Ton.spiel('sieg'); Anzeige.meldung(`${f.art === 'spinne' ? 'Die Spinne' : 'Der Käfer'} ist besiegt! ${FUTTER[f.art].need} Ameisen können die Beute heimtragen.`, false, 6); }
+      if (f.art !== 'specht' && !(f.h > 20)) for (const h of this.hind) { const a = f.x - h.x, b = f.y - h.y, q = Math.hypot(a, b) || 1, R = h.r + 26; if (q < R) { f.x = h.x + a / q * R + b / q * 60 * dt; f.y = h.y + b / q * R - a / q * 60 * dt; } }
+      if (f.cd <= 0 && ziel && zd < f.reich + 12 && f.art !== 'specht' && f.st !== 'weg') { f.cd = (f.art === 'spinne' ? .85 : f.art === 'marienkaefer' ? 4 : f.art === 'trupp' ? 6.5 / Math.max(1, Math.ceil(f.hp / 8)) : f.art === 'feindnest' ? .55 : 1.2) * S().gegnerTakt; ziel.l -= f.art === 'marienkaefer' ? 20 : 50; Ton.spiel('biss'); if (ziel.l <= 0) { ziel.tot = true; this.verloren++; this.texte.push({ x: ziel.x, y: ziel.y, t: .8, s: '✕', f: '#b3261e' }); } }
+      if (f.hp <= 0 && !f.flucht && GEGNER[f.art]) { Ton.spiel('sieg');
+        if (f.art === 'marienkaefer') { f.hp = .01; f.st = 'weg'; Anzeige.meldung('Vertrieben! Der Marienkäfer fliegt davon.', false, 4); } else if (f.art === 'specht') { f.hp = .01; f.st = 'weg'; if (f.finale) this.finale = 2; Anzeige.meldung('Der Grünspecht fliegt davon!', false, 5); } else Anzeige.meldung(f.art === 'trupp' ? `Abgewehrt! Es waren ${f.m} rote Ameisen. Wie gut hast du geschätzt?` : 'Das Nest der Nachbarn ist leer!', false, 6); }
+      else if (f.hp <= 0 && !f.flucht) { const q = this.schiebeRaus([clamp(f.x, 60, this.W - 60), clamp(f.y, 60, this.H - 60)], 46); this.orte.push({ art: f.art, x: q[0], y: q[1], n: 1, d: FUTTER[f.art] }); Ton.spiel('sieg'); Anzeige.meldung(`${f.art === 'spinne' ? 'Die Spinne' : 'Der Käfer'} ist besiegt! ${FUTTER[f.art].need} Ameisen können die Beute heimtragen.`, false, 6); }
     }
     this.gegner = this.gegner.filter(f => f.hp > 0); if (this.ameisen.some(a => a.tot)) this.ameisen = this.ameisen.filter(a => !a.tot);
   },
   anzeige() {
     const frei = this.freie(), n = this.ameisen.length, [z, e] = this.preis(), T = this.lehre >= 0;
     Anzeige.setze('frei', `${frei} / ${n}`); const re = this.reicht(), zt = T || re > 90 ? 'Zucker' : this.zucker <= 0 ? 'Hunger!' : `reicht ${Math.ceil(re)} s`; Anzeige.setze('zucker', Math.floor(this.zucker), !T && re < 30); const zs = Anzeige.felder.zucker.d.querySelector('small'); if (zs.textContent !== zt) zs.textContent = zt; Anzeige.setze('eiweiss', Math.floor(this.eiweiss)); Anzeige.setze('brut', this.brut.length);
-    $('#ziele').hidden = T; Anzeige.ziele([[`${this.zielVolk} Ameisen (${n})`, n >= this.zielVolk], [`Nest auf Stufe 3 (jetzt ${this.stufe})`, this.stufe >= 3], [`Zeit ${minuten(this.t)} (Stern bis ${minuten(S().zeit)})`, this.t < S().zeit]]);
+    $('#ziele').hidden = T; const zz = this.f.zeit(); Anzeige.ziele([...this.f.ziele.call(this), ...(this.f.zeilen ? this.f.zeilen.call(this) : []), [`Zeit ${minuten(this.t)} (Stern bis ${minuten(zz)})`, this.t < zz]]);
     const txt = (b, i, t) => { const q = b.children[i]; if (q.textContent !== t) q.textContent = t; }, kl = (b, c, an) => { if (b.classList.contains(c) !== !!an) b.classList.toggle(c, !!an); };
     txt(this.kBau, 1, this.stufe >= 3 ? 'Stufe 3' : 'Stufe ' + (this.stufe + 1)); const bh = this.stufe >= 3 ? 'fertig' : this.bauT > 0 ? `noch ${Math.ceil(this.bauT)} s` : `${z}${ICON.zucker} ${e}${ICON.eiweiss}`; if (this.bauHtml !== bh) { this.bauHtml = bh; this.kBau.children[2].innerHTML = bh; } txt(this.kPosten, 2, this.stufe < 2 ? 'ab Stufe 2' : this.posten.length >= 3 ? 'alle gebaut' : '15 Zucker');
-    kl(this.kEi, 'arm', this.eiweiss < 2); kl(this.kEier, 'arm', this.eiweiss < 10); const kann = this.stufe < 3 && !this.bauT && this.zucker >= z && this.eiweiss >= e; kl(this.kBau, 'arm', !kann); kl(this.kBau, 'bereit', kann && !T); kl(this.kPosten, 'arm', this.stufe < 2 || this.posten.length >= 3 || this.zucker < 15);
+    kl(this.kEi, 'arm', this.eiweiss < 2); kl(this.kEier, 'arm', this.eiweiss < 10); const kann = this.stufe < 3 && !this.bauT && this.zucker >= z && this.eiweiss >= e; kl(this.kBau, 'arm', !kann); kl(this.kBau, 'bereit', kann && !T && (this.nr === 1 || this.stufe < 2)); kl(this.kPosten, 'arm', this.stufe < 2 || this.posten.length >= 3 || this.zucker < 15);
+    if (this.kExtra) { const b = this.f.extra.bereit.call(this); kl(this.kExtra, 'bereit', b); kl(this.kExtra, 'arm', !b); } if (this.nr === 6) this.wetterBild();
     /* Gruppen als Knöpfe */
     const h = `<button type="button" data-nr="0" class="${frei ? 'frei' : 'arm'}"><b>${frei}</b>frei</button>` + this.gruppen().map(t => `<button type="button" data-nr="${t.nr}" class="${t === this.gewaehlt || t === this.blatt ? 'an' : ''}" style="--f:${t.f}"><b>${t.nr}</b>${this.zahl(t)} · ${this.kurz(t.z)}${t.plan.length ? ` <i>+${t.plan.length}</i>` : ''}</button>`).join(''); if (h !== this.gruppenHtml) { this.gruppenHtml = h; $('#gruppen').innerHTML = h; }
     this.miniBild(); if (T) { this.lehreTakt(); return; }
-    Anzeige.hinweis(this.modus ? '' : !this.erst.spur ? 'Tippe auf die Kuchenkrümel und schicke Ameisen los.'
+    Anzeige.hinweis(this.modus ? '' : !this.erst.spur ? this.f.tipp
+      : this.f.hinweis && this.f.hinweis.call(this) ? this.f.hinweis.call(this)
       : this.reicht() < 40 ? 'Der Zucker wird knapp. Eis, Krümel und Apfel liefern Nachschub.'
       : !this.erst.ei ? 'Mit Eiweiß bekommst du neue Ameisen. Wie viele Eier kannst du dir leisten?'
-      : kann ? `Du kannst das Nest auf Stufe ${this.stufe + 1} ausbauen!`
+      : kann && (this.nr === 1 || this.stufe < 2) ? `Du kannst das Nest auf Stufe ${this.stufe + 1} ausbauen!`
       : this.eiweiss < 2 && !this.brut.length ? 'Für Eier fehlt Eiweiß. Suche tote Insekten!'
-      : this.stufe > 1 && !this.posten.length ? 'Baue ein Zweignest neben weit entferntem Futter. Das spart Wege.'
+      : this.stufe > 1 && !this.posten.length && !this.f.extra ? 'Baue ein Zweignest neben weit entferntem Futter. Das spart Wege.'
       : frei > 7 ? `${frei} Ameisen haben nichts zu tun. Tippe auf ein Ziel!` : 'Tippe unten auf eine Gruppe, um ihr weitere Aufgaben zu geben.');
   },
-  kurz(z) { return z.ort ? { eis: 'Eis', apfel: 'Apfel', krumen: 'Krümel', fliege: 'Fliege', raupe: 'Raupe', kaefer: 'Käfer', spinne: 'Spinne' }[z.ort.art] : z.foe ? 'Angriff' : z.posten ? 'Bau' : 'Wache'; },
+  kurz(z) { return z.ort ? { eis: 'Eis', apfel: 'Apfel', krumen: 'Krümel', fliege: 'Fliege', raupe: 'Raupe', kaefer: 'Käfer', spinne: 'Spinne', laeuse: 'Honigtau' }[z.ort.art] : z.foe ? 'Angriff' : z.posten ? 'Bau' : 'Wache'; },
+  /* Wetterkarte für den Hochzeitsflug: die nächsten 60 Sekunden */
+  wetterBild() {
+    const c = $('#wetter'), w = 236, h = 112; if (c.width !== w * 2) { c.width = w * 2; c.height = h * 2; } const m = c.getContext('2d'), W = t => this.f.wetter.call(this, t); m.setTransform(2, 0, 0, 2, 0, 0); m.fillStyle = '#fffdf4'; m.fillRect(0, 0, w, h); const X = i => 8 + i / 60 * (w - 16), Yt = v => 62 - (v - 15) / 13 * 40, Yw = v => 106 - v / 5 * 30, [te, wi] = W(this.t);
+    for (let i = 0; i < 60; i++) if (this.f.gut.call(this, this.t + i)) { m.fillStyle = '#bfe6a0'; m.fillRect(X(i), 20, X(i + 1) - X(i) + .5, h - 24); }
+    m.font = '700 13px Andika, sans-serif'; m.textAlign = 'left'; m.fillStyle = te >= 22 ? '#2e6b12' : '#b3261e'; m.fillText(`${te.toFixed(1).replace('.', ',')} °C`, 8, 14); m.fillStyle = wi <= 2 ? '#2e6b12' : '#b3261e'; m.textAlign = 'right'; m.fillText(`Wind ${wi.toFixed(1).replace('.', ',')}`, w - 8, 14);
+    m.setLineDash([4, 3]); m.lineWidth = 1.2; m.strokeStyle = '#d1382a'; m.beginPath(); m.moveTo(8, Yt(22)); m.lineTo(w - 8, Yt(22)); m.stroke(); m.strokeStyle = '#1b6f9c'; m.beginPath(); m.moveTo(8, Yw(2)); m.lineTo(w - 8, Yw(2)); m.stroke(); m.setLineDash([]); m.font = '11px Andika, sans-serif'; m.textAlign = 'left'; m.fillStyle = '#d1382a'; m.fillText('22', w - 22, Yt(22) - 2); m.fillStyle = '#1b6f9c'; m.fillText('2', w - 16, Yw(2) - 2);
+    for (const [Y, k, f] of [[Yt, 0, '#d1382a'], [Yw, 1, '#1b6f9c']]) { m.strokeStyle = f; m.lineWidth = 2.6; m.beginPath(); for (let i = 0; i <= 60; i += 2) { const y = Y(W(this.t + i)[k]); i ? m.lineTo(X(i), y) : m.moveTo(X(i), y); } m.stroke(); } m.fillStyle = '#2b1a17'; m.fillRect(7, 18, 2, h - 22);
+  },
   /* Übersichtskarte */
   miniBild() {
-    const c = $('#mini'), w = 108, h = 78, k = w / this.W; if (c.width !== w * 2) { c.width = w * 2; c.height = h * 2; } const m = c.getContext('2d'); m.setTransform(2, 0, 0, 2, 0, 0); m.fillStyle = '#d3c9ba'; m.fillRect(0, 0, w, h); m.fillStyle = '#9dba4e'; m.fillRect(0, 0, 560 * k, h);
+    const c = $('#mini'), w = 108, h = 78, k = w / this.W; if (c.width !== w * 2) { c.width = w * 2; c.height = h * 2; } const m = c.getContext('2d'); m.setTransform(2, 0, 0, 2, 0, 0); m.fillStyle = '#d3c9ba'; m.fillRect(0, 0, w, h); m.fillStyle = '#9dba4e'; m.fillRect(0, 0, (560 + this.f.kante) * k, h); for (const p of this.plaetze || []) { m.fillStyle = '#fff'; m.fillRect(p.x * k - 3, p.y * k - 3, 6, 6); }
     const p = (x, y, r, f) => { m.fillStyle = f; m.beginPath(); m.arc(x * k, y * k, r, 0, TAU); m.fill(); }; for (const o of this.hind) p(o.x, o.y, o.r * k, o.art === 'pfuetze' ? '#6fb3cf' : '#8f8996'); for (const o of this.orte) p(o.x, o.y, 2.6, FARBE[o.d.art]);
     m.fillStyle = '#2b1a17'; for (const a of this.ameisen) m.fillRect(a.x * k - .7, a.y * k - .7, 1.5, 1.5); for (const b of this.basen()) { p(b.x, b.y, 4, '#6a4522'); p(b.x, b.y, 1.6, '#ffcf3f'); } for (const f of this.gegner) p(f.x, f.y, 3.2, Math.sin(uhr * 7) > 0 ? '#d11' : '#7a0d0d');
     m.strokeStyle = '#fff'; m.lineWidth = 1.5; m.beginPath(); [[0, 0], [vw, 0], [vw, vh], [0, vh]].forEach(([a, b], i) => { const q = welt(a, b), x = clamp(q[0], -900, 2700) * k, y = clamp(q[1], -900, 2200) * k; i ? m.lineTo(x, y) : m.moveTo(x, y); }); m.closePath(); m.stroke();
@@ -204,16 +224,19 @@ const M2 = {
     else for (const t2 of this.spuren) if (!t2.tot) { const a = this.ameisen.find(q => q.tr === t2 && q.st !== 'bereit'); if (a) { const p = schirm(a.x, a.y, 26); if (vorn(p)) marke(p[0], p[1] - 14, t2.nr, t2.f); } }
     for (const p of this.posten) if (!p.fertig) { const q = schirm(p.x, p.y, 30); if (vorn(q)) { g.fillStyle = '#2b1a17'; g.beginPath(); g.roundRect(q[0] - 30, q[1] - 8, 60, 12, 6); g.fill(); g.fillStyle = '#ffcf3f'; g.beginPath(); g.roundRect(q[0] - 28, q[1] - 6, 56 * Math.max(.06, p.bau), 8, 4); g.fill(); } }
     if (this.bauT > 0) { const q = schirm(this.nest.x, this.nest.y, 60); g.fillStyle = '#2b1a17'; g.beginPath(); g.roundRect(q[0] - 40, q[1] - 8, 80, 14, 7); g.fill(); g.fillStyle = '#8fe05a'; g.beginPath(); g.roundRect(q[0] - 38, q[1] - 6, 76 * Math.max(.06, 1 - this.bauT / 10), 10, 5); g.fill(); }
-    const s = this.lehre >= 0 && this.lp && this.lp[this.lehre], w = s ? s.wo && s.wo() : !this.erst.spur && this.orte[0] ? [this.orte[0].x, this.orte[0].y] : null; if (w) { const p = schirm(w[0], w[1], 10); if (vorn(p)) hand(p[0], p[1]); }
+    const s = this.lehre >= 0 && this.lp && this.lp[this.lehre], w = s ? s.wo && s.wo() : !this.erst.spur && (this.plaetze || this.orte)[0] ? (q => [q.x, q.y])(this.plaetze ? this.plaetze[2] : this.orte[0]) : null; if (w) { const p = schirm(w[0], w[1], 10); if (vorn(p)) hand(p[0], p[1]); }
+    for (const o of this.orte) if (o.laeuse) { const p = schirm(o.x, o.y - 50, 40); if (vorn(p)) { g.font = '400 17px Lilita, sans-serif'; g.lineWidth = 4; g.strokeStyle = '#fffdf4'; const t2 = `${o.laeuse} Läuse`; g.strokeText(t2, p[0], p[1]); g.fillStyle = '#3d6b16'; g.fillText(t2, p[0], p[1]); } }
+    for (const p of this.plaetze || []) { const q = schirm(p.x, p.y, 40); if (vorn(q)) { const n = this.pr.filter(k => k.platz === p && k.st === 'wartet').length; marke(q[0], q[1], n, n ? '#7a3fb0' : '#8a7d73', 15); } }
+    if (this.stoss) { const o = this.stoss, q = o.t / o.t0, f = o.weg ? 'rgba(60,140,40,' : 'rgba(150,15,15,'; g.fillStyle = f + '.28)'; g.beginPath(); for (let i = 0; i <= 30; i++) { const p = schirm(o.x + Math.cos(i / 30 * TAU) * o.r, o.y + Math.sin(i / 30 * TAU) * o.r, 3); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.fill(); g.strokeStyle = f + '.95)'; g.lineWidth = 5; g.beginPath(); for (let i = 0; i <= 30; i++) { const p = schirm(o.x + Math.cos(i / 30 * TAU) * o.r * (1 + q), o.y + Math.sin(i / 30 * TAU) * o.r * (1 + q), 3); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); if (!o.weg) { const p = schirm(o.x, o.y, 4); g.font = '400 26px Lilita, sans-serif'; g.lineWidth = 6; g.strokeStyle = '#fffdf4'; g.strokeText('Tippen!', p[0], p[1] + 8); g.fillStyle = '#b3261e'; g.fillText('Tippen!', p[0], p[1] + 8); } }
     if (uhr < this.zeigBis) for (const o of this.orte) { const p = schirm(o.x, o.y, 6); if (!vorn(p)) continue; const q = (uhr * 1.2) % 1; g.strokeStyle = FARBE[o.d.art]; g.globalAlpha = 1 - q; g.lineWidth = 6; g.beginPath(); g.arc(p[0], p[1], 22 + q * 26, 0, TAU); g.stroke(); g.globalAlpha = 1; }
     if (zeiger === 'mouse' && !wahlOffen && !fensterOffen) this.schwebeBild();
   },
   /* Eingabe */
-  runter(px, py) { const [x, y] = welt(px, py); if (!this.modus && Math.hypot(x - this.nest.x, y - this.nest.y) < Math.max(50, 30 / cam.z)) { this.entwurf = [[this.nest.x, this.nest.y]]; return 'zeichnen'; } return 'schieben'; },
+  runter(px, py) { const [x, y] = welt(px, py); if (this.stoss && !this.stoss.weg && Math.hypot(x - this.stoss.x, y - this.stoss.y) < Math.max(this.stoss.r + 26, 40 / cam.z)) { this.ducke(); return 'fertig'; } if (!this.modus && Math.hypot(x - this.nest.x, y - this.nest.y) < Math.max(50, 30 / cam.z)) { this.entwurf = [[this.nest.x, this.nest.y]]; return 'zeichnen'; } return 'schieben'; },
   ziehe(px, py) { if (!this.entwurf) return; const [x, y] = welt(px, py); this.maus = [px, py]; if (this.ez && Math.hypot(this.ez[0] - x, this.ez[1] - y) < 8) return; this.ez = [x, y]; if (Math.hypot(x - this.nest.x, y - this.nest.y) > 60) this.entwurf = this.route(clamp(x, 12, this.W - 12), clamp(y, 12, this.H - 12)).pts; },
   hoch(px, py) { this.abbruch(); this.tipp(px, py); },
   abbruch() { this.entwurf = null; this.maus = null; this.ez = null; },
-  gegnerBei(x, y) { return this.gegner.find(f => Math.hypot(f.x - x, f.y - y) < 58); },
+  gegnerBei(x, y) { return this.gegner.find(f => f.st !== 'weg' && Math.hypot(f.x - x, f.y - y) < Math.max(58, f.reich + 14)); },
   zielBei(x, y) { const f = this.gegnerBei(x, y); if (f) return { foe: f }; const o = this.ortBei(x, y); if (o) return { ort: o }; const p = this.schiebeRaus([x, y], 40); return { x: p[0], y: p[1] }; },
   gruppeBei(x, y) {
     let best = null, bd = Math.max(26, 24 / cam.z); for (const a of this.ameisen) if (a.tr && !a.tr.tot) { const d = Math.hypot(a.x - x, a.y - y); if (d < bd) { bd = d; best = a.tr; } } if (best) return best;
@@ -224,15 +247,15 @@ const M2 = {
     if (this.modus === 'danach') { const t = this.gewaehlt; if (!t || t.tot) return this.setzeModus(null); if (t.plan.length >= 5) { Ton.spiel('nein'); return Anzeige.meldung('Mehr als 5 weitere Aufgaben merken sie sich nicht.', true); } const z = this.zielBei(x, y); t.plan.push(z); Ton.spiel('tipp'); this.modusText(`Aufgabe ${t.plan.length + 1}: ${this.name(z)}. Noch ein Ziel?`); return; }
     if (this.modus === 'wache') { const z = this.zielBei(x, y); this.setzeModus(null); return this.befehl(z); }
     if (this.modus === 'posten') return this.gruende(x, y);
-    const f = this.gegnerBei(x, y), o = this.ortBei(x, y, 26); if (f) return this.befehl({ foe: f }); if (o) return this.befehl({ ort: o });
+    const f = this.gegnerBei(x, y), o = this.ortBei(x, y, 26), pl = this.plaetze && this.plaetze.find(p => Math.hypot(p.x - x, p.y - y) < 72); if (f) return this.befehl({ foe: f }); if (pl) return this.f.platzBlatt.call(this, pl); if (o) return this.befehl({ ort: o });
     if (Math.hypot(x - this.nest.x, y - this.nest.y) < 70) { Ton.spiel('tipp'); return Anzeige.meldung(`Dein Nest, Stufe ${this.stufe}. Unten legst du Eier und baust aus.`); } const t = this.gruppeBei(x, y); if (t) return this.gruppenBlatt(t);
   },
   ueberblick() { this.passe(); this.passeNeu(); },
   /* Maus: Was liegt unter dem Zeiger? */
   schwebe(px, py) {
     const [x, y] = welt(px, py), f = this.gegnerBei(x, y), o = !f && this.ortBei(x, y, 26); this.geist = this.modus ? [px, py, x, y] : null; this.hover = null;
-    if (f) this.hover = { px, py, x: f.x, y: f.y, r: 52, t: f.art === 'spinne' ? 'Springspinne: angreifen' : 'Laufkäfer: angreifen', f: '#c22a1e' };
-    else if (o) this.hover = { px, py, x: o.x, y: o.y, r: o.d.r + 14, t: o.d.t + (o.d.need > 1 ? `: ${o.d.need} tragen 1 Stück` : `: noch ${o.n * o.d.wert}`), f: FARBE[o.d.art] };
+    if (f) this.hover = { px, py, x: f.x, y: f.y, r: f.reich + 12, t: GEGNERTEXT[f.art][0] + ': angreifen', f: '#c22a1e' };
+    else if (o) this.hover = { px, py, x: o.x, y: o.y, r: o.d.r + 14, t: o.d.t + (o.d.need > 1 ? `: ${o.d.need} tragen 1 Stück` : o.laeuse ? `: ${o.laeuse} Läuse` : `: noch ${o.n * o.d.wert}`), f: FARBE[o.d.art] };
     else if (!this.modus) { if (Math.hypot(x - this.nest.x, y - this.nest.y) < 60) this.hover = { px, py, t: `Dein Nest, Stufe ${this.stufe}`, f: '#6a4522' }; else { const g2 = this.gruppeBei(x, y); if (g2) this.hover = { px, py, t: `Gruppe ${g2.nr}: ${this.zahl(g2)} Ameisen, Leben ${this.leben(g2)} %`, f: g2.f }; } }
   },
   schwebeBild() {
@@ -243,8 +266,8 @@ const M2 = {
   /* Befehl geben: Ziel steht fest, jetzt wählt man die Menge */
   befehl(z) {
     const frei = this.freie(), o = z.ort, d = o && o.d; Ton.spiel('tipp');
-    const text = o ? (d.need > 1 ? `<b>${d.need} Ameisen</b> tragen 1 Stück und bringen ${d.wert} ${d.art === 'zucker' ? 'Zucker' : 'Eiweiß'}. Hier ${o.n === 1 ? 'liegt 1 Stück' : `liegen ${o.n} Stück`}.` : `Jede Ameise trägt ${d.wert} Zucker. Übrig: ${o.n * d.wert}.`) : z.foe ? (z.foe.art === 'spinne' ? 'Die Springspinne ist gefährlich. Ab 8 Ameisen wirkt eure Säure richtig.' : 'Der Laufkäfer will eure Vorräte. Ab 8 Ameisen wirkt eure Säure richtig.') : 'Sie bleiben dort und greifen Feinde an.';
-    zeigeWahl({ t: o ? d.t : z.foe ? (z.foe.art === 'spinne' ? 'Spinne angreifen' : 'Käfer angreifen') : 'Wache aufstellen', x: text + (frei ? ` Wie viele schickst du?` : ' <b>Gerade ist keine Ameise frei.</b>'), frei, braucht: d && d.need > 1 ? d.need : z.foe ? 8 : 0, brauchtText: z.foe ? 'für starke Säure' : '', wahl: frei ? (f, n) => { if (this.gueltig(z)) this.neueSpur(z, n); } : null, zeichne: this.route((o || z.foe || z).x, (o || z.foe || z).y).pts,
+    const text = o && o.laeuse ? `<b>${o.laeuse} Läuse</b> geben zusammen ungefähr ${Math.round(o.laeuse * 4.5)} Tropfen in der Minute. Jede Ameise trägt 1.` : o ? (d.need > 1 ? `<b>${d.need} Ameisen</b> tragen 1 Stück und bringen ${d.wert} ${d.art === 'zucker' ? 'Zucker' : 'Eiweiß'}. Hier ${o.n === 1 ? 'liegt 1 Stück' : `liegen ${o.n} Stück`}.` : `Jede Ameise trägt ${d.wert} Zucker. Übrig: ${o.n * d.wert}.`) : z.foe ? GEGNERTEXT[z.foe.art][1] : 'Sie bleiben dort und greifen Feinde an.';
+    zeigeWahl({ t: o ? d.t : z.foe ? GEGNERTEXT[z.foe.art][0] + ' angreifen' : 'Wache aufstellen', x: text + (frei ? ` Wie viele schickst du?` : ' <b>Gerade ist keine Ameise frei.</b>'), frei, braucht: d && d.need > 1 ? d.need : z.foe && z.foe.art !== 'trupp' ? (z.foe.art === 'feindnest' ? 40 : z.foe.art === 'specht' ? 25 : 8) : 0, brauchtText: z.foe ? 'mindestens' : '', wahl: frei ? (f, n) => { if (this.gueltig(z)) this.neueSpur(z, n); } : null, zeichne: this.route((o || z.foe || z).x, (o || z.foe || z).y).pts,
       knoepfe: this.gruppen().filter(t => t.plan.length < 5).slice(0, 3).map(t => [`Gruppe ${t.nr} danach`, () => { if (!t.tot) { t.plan.push(z); Anzeige.meldung(`Gruppe ${t.nr} macht das als Aufgabe ${t.plan.length + 1}.`); } }]), ab: 'Abbrechen' });
   },
   gruppenBlatt(t) {
@@ -302,7 +325,8 @@ const M2 = {
     for (const f of this.orte) if (sicht(f.x, f.y, 70)) { const b = Bild.futter[f.art]; if (f.d.need === 1) Bild.stempel(g, b, f.x, f.y, 0, .55 + .45 * Math.min(1, f.n / 45)); else for (let i = Math.min(f.n, 4) - 1; i >= 0; i--) Bild.stempel(g, b, f.x + [0, 24, -20, 8][i], f.y + [0, -20, -16, -34][i], [0, .5, -.6, .2][i]); if (f.d.need > 1) this.schild(f.x + f.d.r * .8, f.y + f.d.r + 6, f.d.need, FARBE[f.d.art]); }
     for (const f of this.lasten) Bild.stempel(g, Bild.futter[f.art], f.x, f.y, Math.sin(uhr * 5) * .05, .95);
     const A = Bild.ameise; for (const a of this.ameisen) { if (!sicht(a.x, a.y, 20)) continue; const c = Math.cos(a.a), n = Math.sin(a.a), k = dpr * cam.z * .92; g.setTransform(k * c, k * n, -k * n, k * c, dpr * ((a.x - cam.x) * cam.z + vw / 2), dpr * ((a.y - cam.y) * cam.z + vh / 2)); g.drawImage(A[Math.floor(a.ph) % 6], -16, -11, 34, 22); if (a.last) g.drawImage(Bild.tropfen.zucker, 9, -5, 10, 10); } kameraTransform();
-    for (const f of this.gegner) { Bild.stempel(g, Bild[f.art][Math.floor(f.ph) % 6], f.x, f.y, f.a, .95); if (f.hp < f.max) { g.fillStyle = '#2b1a17'; g.fillRect(f.x - 32, f.y - 58, 64, 11); g.fillStyle = f.stark ? '#8fe05a' : '#ffcf3f'; g.fillRect(f.x - 30, f.y - 56, 60 * Math.max(0, f.hp / f.max), 7); } if (f.stark) { g.fillStyle = 'rgba(214,255,120,.5)'; for (let i = 0; i < 5; i++) { const w = uhr * 6 + i * 1.26, q = 16 + (uhr * 50 + i * 13) % 26; oval(g, f.x + Math.cos(w) * q, f.y + Math.sin(w) * q, 5, 5); } } }
+    for (const p of this.plaetze || []) { g.fillStyle = 'rgba(122,63,176,.35)'; oval(g, p.x, p.y, 58, 52); } for (const p of this.pr || []) Bild.stempel(g, A[Math.floor(p.ph) % 6], p.x, p.y - p.h, p.a, 1.7);
+    for (const f of this.gegner) { Bild.gegner(f); if (f.hp < f.max) { g.fillStyle = '#2b1a17'; g.fillRect(f.x - 32, f.y - 58, 64, 11); g.fillStyle = f.stark ? '#8fe05a' : '#ffcf3f'; g.fillRect(f.x - 30, f.y - 56, 60 * Math.max(0, f.hp / f.max), 7); } if (f.stark) { g.fillStyle = 'rgba(214,255,120,.5)'; for (let i = 0; i < 5; i++) { const w = uhr * 6 + i * 1.26, q = 16 + (uhr * 50 + i * 13) % 26; oval(g, f.x + Math.cos(w) * q, f.y + Math.sin(w) * q, 5, 5); } } }
     g.textAlign = 'center'; g.font = '400 24px Lilita, sans-serif'; g.lineWidth = 5; g.strokeStyle = '#fffdf4'; for (const x of this.texte) { g.globalAlpha = Math.min(1, x.t * 2); g.strokeText(x.s, x.x, x.y); g.fillStyle = x.f; g.fillText(x.s, x.x, x.y); } g.globalAlpha = 1;
     /* Pfeil zu Räubern außerhalb des Bildes */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); for (const f of this.gegner) if (f.art === 'kaefer' && f.st === 'hin') { const [a, b] = schirm(f.x, f.y); if (a > 0 && b > 0 && a < vw && b < vh) continue; const px = clamp(a, 34, vw - 34), py = clamp(b, 130, vh - 150), w = Math.atan2(b - vh / 2, a - vw / 2); g.save(); g.translate(px, py); g.scale(1 + Math.sin(uhr * 9) * .1, 1 + Math.sin(uhr * 9) * .1); g.fillStyle = '#b3261e'; oval(g, 0, 0, 24, 24); g.rotate(w); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(15, 0); g.lineTo(-8, -11); g.lineTo(-8, 11); g.fill(); g.restore(); } this.zusatz();

@@ -129,7 +129,7 @@ const M3 = {
   abbruch() { this.entwurf = null; },
   /* ---------- Bild ---------- */
   male() {
-    kameraTransform(); const E = this.zeigErde, x0 = E.x0; himmel(x0, E.w, 0, uhr); g.drawImage(this.zeigHalme, x0, -122, E.w, 130); const [, unten] = welt(0, vh); if (unten > 1090) { g.fillStyle = '#51424a'; g.fillRect(x0, 1080, E.w, unten); } g.drawImage(E, x0, 0, E.w, E.h); g.lineCap = g.lineJoin = 'round';
+    kameraTransform(); const E = this.zeigErde, x0 = E.x0; rand(E, this.zeigHalme); himmel(x0, E.w, 0, uhr); g.drawImage(this.zeigHalme, x0, -122, E.w, 130); const [, unten] = welt(0, vh); if (unten > 1090) { g.fillStyle = '#51424a'; g.fillRect(x0, 1080, E.w, unten); } g.drawImage(E, x0, 0, E.w, E.h); g.lineCap = g.lineJoin = 'round';
     g.save(); g.beginPath(); g.rect(x0, -4, E.w, 2000); g.clip(); this.gang(45, '#3c1d10'); this.gang(36, '#c08a54'); g.restore();
     for (const s of this.steine) { const [c, r] = s.split(',').map(Number), x = this.mx(c), y = this.mx(r); g.fillStyle = 'rgba(30,14,6,.4)'; oval(g, x + 2, y + 4, 22, 18); g.fillStyle = '#8b8794'; oval(g, x, y, 21, 17, c); g.fillStyle = '#b5b1bc'; oval(g, x - 5, y - 6, 10, 5, -.3); }
     /* Baustellen */
