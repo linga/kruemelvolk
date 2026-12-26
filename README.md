@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.9 mit allen 8 Missionen und dem Freien Spiel.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.9.1 mit allen 8 Missionen und dem Freien Spiel.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -35,6 +35,9 @@ Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwac
 
 ## Freies Spiel
 Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, gewinnt. Die Computervölker sammeln echtes Futter, legen Eier und bekämpfen sich auch gegenseitig. Sammeltrupps sind friedlich, bis man sie angreift. Die Roten greifen früh an, die Gelben sammeln lange, die Blauen suchen sich gern das schwächste Volk. Damit Partien nicht ewig dauern, legen die fremden Königinnen ab Minute 10 weniger Eier (nicht auf Meister). Gleiche Karten-Nummer und gleiche Einstellungen ergeben dieselbe Karte.
+
+## Leistung
+Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das Spiel eine einfache Ameise (rund 240 statt 870 Dreiecke). Bildschirme mit 120 Hz bekommen 60 Bilder pro Sekunde, das Menü 30, Pause und Fenster nur 2. Ruckelt es, schaltet das Spiel in bis zu drei Stufen auf sparsamere Grafik und merkt sich das.
 
 ## Dateien
 | Datei | Inhalt |

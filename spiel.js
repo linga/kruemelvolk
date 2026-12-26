@@ -354,17 +354,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sze
 let groesseT = 0; addEventListener('resize', () => { clearTimeout(groesseT); groesseT = setTimeout(groesse, 80); });
 
 /* ================= SCHLEIFE ================= */
+/* Bildgüte anpassen: bei Rucklern eine Stufe sparsamer. Bringt selbst die sparsamste Stufe nichts (etwa im Stromsparmodus mit festen 30 Bildern), zurück zum schönen Bild. Die Stufe wird gemerkt, beim nächsten Start aber wieder eine bessere versucht. */
+let gueteFest = false, gueteStart = 0;
+function guete(zeit) { if (gueteFest || zeit <= .024) return; if (!gueteStart) gueteStart = zeit; if (szene.sparen()) { stand.guete = szene.d3.stufe(); sichern(); } else { gueteFest = true; if (zeit > gueteStart * .9) { szene.d3.setzeStufe(1); stand.guete = 1; sichern(); } } }
 let letzte = 0, rest = 0, anzT = 0, mess = 0, messN = 0;
+/* Strom sparen: Bildschirme mit 120 Hz bekommen 60 Bilder, das Menü 30. In der Pause und hinter Fenstern wird nur gezeichnet, wenn sich etwas tut. */
+let wachBis = 0, ruheBild = 0; const wecke = () => { wachBis = performance.now() + 600; }; for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'resize']) addEventListener(e, wecke, { passive: true, capture: true });
 function bild(t) {
-  requestAnimationFrame(bild); const roh = (t - letzte) / 1000; letzte = t; const dt = Math.min(.1, Math.max(0, roh)); uhr += dt;
+  requestAnimationFrame(bild); const still = szene !== Menue && (pause || fensterOffen) && !zoomZiel && !taste.size && performance.now() > wachBis;
+  if (t - letzte < (szene === Menue ? 30 : 10.5)) return; if (still && t - ruheBild < 500) { letzte = t; mess = messN = 0; return; } ruheBild = t;
+  const roh = (t - letzte) / 1000; letzte = t; const dt = Math.min(.1, Math.max(0, roh)); if (szene === Menue || !(pause || fensterOffen)) uhr += dt;
   if (szene === Menue) { Menue.schritt(dt); Menue.male(); return; }
   if (!pause && !fensterOffen) { rest += dt * tempo * (wahlOffen ? (stand.stufe === 'entdecker' ? 0 : .2) : szene.modus ? .4 : 1); let n = 0; while (rest >= 1 / 60 && n++ < 14) { rest -= 1 / 60; szene.schritt(1 / 60); if (szene.fertig) { rest = 0; break; } } if (n >= 14) rest = 0; }
   if (!fensterOffen) { const v = 520 * dt / cam.z, x = (taste.has('arrowright') || taste.has('d') ? 1 : 0) - (taste.has('arrowleft') || taste.has('a') ? 1 : 0), y = (taste.has('arrowdown') || taste.has('s') ? 1 : 0) - (taste.has('arrowup') || taste.has('w') ? 1 : 0); if (x || y) schiebe(-x * v * cam.z, -y * v * cam.z); if (szene.drehe) { const q = (taste.has('e') ? 1 : 0) - (taste.has('q') ? 1 : 0); if (q) szene.drehe(q * dt * 1.6); }
     if (szene === M2 && M2.maus && M2.entwurf) { const [mx, my] = M2.maus, R = 46, a = mx < R ? -1 : mx > vw - R ? 1 : 0, b = my < R ? -1 : my > vh - R ? 1 : 0; if (a || b) { schiebe(-a * v * .7 * cam.z, -b * v * .7 * cam.z); M2.ziehe(mx, my); } } }
   zoomTakt(dt); szene.male(); if ((anzT += dt) > .15) { anzT = 0; szene.anzeige(); Anzeige.takt(); }
   /* Langsames Gerät: Auflösung senken statt ruckeln */
-  if (roh < .2) { mess += roh; if (++messN >= 90) { if (mess / messN > .024 && szene.sparen) szene.sparen(); else if (mess / messN > .024 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - .5); const c = { ...cam }; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); Object.assign(cam, c); } mess = messN = 0; } }
+  if (roh < .2 && !still) { mess += roh; if (++messN >= 90) { const zeit = mess / messN; if (szene.sparen) guete(zeit); else if (zeit > .024 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - .5); const c = { ...cam }; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); Object.assign(cam, c); } mess = messN = 0; } }
 }
-Bild.lade(); if (typeof Welt3D !== 'undefined') Welt3D.anmelden(M2);
+Bild.lade(); if (typeof Welt3D !== 'undefined') { Welt3D.anmelden(M2); if (M2.d3 && stand.guete) M2.d3.setzeStufe(stand.guete - 1); }
 szene = Menue; vw = innerWidth; vh = innerHeight; groesse(); menue(); requestAnimationFrame(t => { letzte = t; bild(t); });
 if (document.fonts) document.fonts.ready.then(() => { if (szene === Menue) Menue.passe(); });

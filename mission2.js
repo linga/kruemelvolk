@@ -35,7 +35,7 @@ const M2 = {
   },
   /* Spuren */
   schiebeRaus(p, plus = 20) { for (const h of this.hind) { const dx = p[0] - h.x, dy = p[1] - h.y, d = Math.hypot(dx, dy) || 1, R = h.r + plus; if (d < R) { p[0] = h.x + dx / d * R; p[1] = h.y + dy / d * R; } } p[0] = clamp(p[0], 12, this.W - 12); p[1] = clamp(p[1], 12, this.H - 12); return p; },
-  /* Wegsuche: kürzester Weg über Punkte rund um die Hindernisse (Dijkstra) */
+  /* Wegsuche: kürzester Weg über Punkte rund um die Hindernisse (A*) */
   freieSicht(a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], q = dx * dx + dy * dy || 1; for (const h of this.hind) { const k = clamp(((h.x - a[0]) * dx + (h.y - a[1]) * dy) / q, 0, 1), x = a[0] + dx * k - h.x, y = a[1] + dy * k - h.y, R = h.r + 25; if (x * x + y * y < R * R) return false; } return true; },
   knoten() {
     if (this.netz) return this.netz; const p = []; for (const h of this.hind) for (let i = 0; i < 12; i++) { const w = i / 12 * TAU, R = (h.r + 26) / Math.cos(Math.PI / 12) + 1, x = h.x + Math.cos(w) * R, y = h.y + Math.sin(w) * R; if (x > 12 && y > 12 && x < this.W - 12 && y < this.H - 12 && !this.hind.some(o => o !== h && Math.hypot(o.x - x, o.y - y) < o.r + 26)) p.push([x, y]); }
@@ -43,8 +43,8 @@ const M2 = {
   },
   weg(ax, ay, bx, by) {
     const A = [ax, ay], B = [bx, by], a = this.schiebeRaus([ax, ay], 27), b = this.schiebeRaus([bx, by], 27); let ecken = [a, b];
-    if (!this.freieSicht(a, b)) { const { p, n } = this.knoten(), N = p.length, d = p.map(q => this.freieSicht(a, q) ? Math.hypot(a[0] - q[0], a[1] - q[1]) : 1e9), vor = new Array(N).fill(-1), zu = new Array(N).fill(false); let best = 1e9, ende = -1;
-      for (;;) { let i = -1; for (let k = 0; k < N; k++) if (!zu[k] && d[k] < 1e9 && (i < 0 || d[k] < d[i])) i = k; if (i < 0 || d[i] >= best) break; zu[i] = true; if (this.freieSicht(p[i], b)) { const l = d[i] + Math.hypot(p[i][0] - b[0], p[i][1] - b[1]); if (l < best) { best = l; ende = i; } } for (let k = 0; k < N; k++) if (n[i][k] && d[i] + n[i][k] < d[k]) { d[k] = d[i] + n[i][k]; vor[k] = i; } }
+    if (!this.freieSicht(a, b)) { const { p, n } = this.knoten(), N = p.length, d = p.map(q => this.freieSicht(a, q) ? Math.hypot(a[0] - q[0], a[1] - q[1]) : 1e9), vor = new Array(N).fill(-1), zu = new Array(N).fill(false), luft = p.map(q => Math.hypot(q[0] - b[0], q[1] - b[1])); let best = 1e9, ende = -1;
+      for (;;) { let i = -1; for (let k = 0; k < N; k++) if (!zu[k] && d[k] < 1e9 && (i < 0 || d[k] + luft[k] < d[i] + luft[i])) i = k; if (i < 0 || d[i] + luft[i] >= best) break; zu[i] = true; if (this.freieSicht(p[i], b)) { const l = d[i] + Math.hypot(p[i][0] - b[0], p[i][1] - b[1]); if (l < best) { best = l; ende = i; } } for (let k = 0; k < N; k++) if (n[i][k] && d[i] + n[i][k] < d[k]) { d[k] = d[i] + n[i][k]; vor[k] = i; } }
       if (ende >= 0) { const m = []; for (let i = ende; i >= 0; i = vor[i]) m.push(p[i]); ecken = [a, ...m.reverse(), b]; } }
     ecken = [A, ...ecken, B]; const o = [A]; let l = 0; for (let i = 1; i < ecken.length; i++) { const u = ecken[i - 1], v = ecken[i], q = Math.hypot(v[0] - u[0], v[1] - u[1]); l += q; for (let k = 1, c = Math.ceil(q / 12); k <= c; k++) o.push([u[0] + (v[0] - u[0]) * k / c, u[1] + (v[1] - u[1]) * k / c]); } o.lang = l; return o;
   },

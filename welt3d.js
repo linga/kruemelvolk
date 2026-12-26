@@ -39,6 +39,12 @@ const Welt3D = (() => {
     for (const x of [-11, -7.4]) o.push(teil(new T.TorusGeometry(1, .06, 3, 12), '#7a5542', mat4(x, 5.6, 0, 0, Math.PI / 2, 0, x < -9 ? 4.2 : 4.72, x < -9 ? 4 : 4.52, 3)));
     return eins(o);
   }
+  function ameiseGrob() { /* rund 240 statt 870 Dreiecke */
+    const d = '#241410', m = '#3a2119', o = [], st = (a, b, r1, r2, f, bein) => { const v = new T.Vector3(...b).sub(new T.Vector3(...a)), l = v.length(); return teil(new T.CylinderGeometry(r2, r1, l, 3, 1, true), f, new T.Matrix4().compose(new T.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()), new T.Vector3(1, 1, 1)), bein); };
+    [[2.5, [6, 6, 5.5, 4], [10, 0, 10]], [0.5, [0, 6.5, 6.5, 4], [-0.5, 0, 11.5]], [-1.5, [-5, 6.5, 6, 4], [-10, 0, 11]]].forEach(([x, k, f], i) => { for (const s of [-1, 1]) { const b = [i * 2.1 + (s > 0 ? Math.PI : 0), 1.6, 9], K = [k[0], k[1], s * k[2]]; o.push(st([x, k[3], s * 1.6], K, .66, .56, '#4a2b20', b), st(K, [f[0], f[1], s * f[2]], .56, .34, '#4a2b20', b)); } });
+    o.push(teil(kugel(8, 5), d, mat4(-8, 5.6, 0, 0, 0, .12, 6.4, 4.5, 4.7)), teil(kugel(6, 4), m, mat4(.4, 5, 0, 0, 0, 0, 4.4, 2.5, 2.4)), teil(kugel(6, 5), d, mat4(7.4, 5.6, 0, 0, 0, -.15, 3.6, 3, 3.3)));
+    for (const s of [-1, 1]) o.push(st([9.5, 7, s], [16, 7.6, s * 4], .45, .35, m)); return eins(o);
+  }
   function kaefer() {
     const s = '#121a30', o = []; beine(o, [[14, [24, 17, 17, 10], [32, 0, 30]], [2, [2, 18, 20, 10], [-2, 0, 36]], [-10, [-20, 18, 19, 10], [-34, 0, 34]]], s, 1.9, 6, 24);
     o.push(teil(kugel(24, 14), '#27468c', mat4(-11, 13, 0, 0, 0, 0, 27, 12, 16)), teil(kugel(18, 10), '#1b2f61', mat4(20, 12, 0, 0, 0, 0, 10, 8.5, 12)), teil(kugel(14, 10), s, mat4(33, 10.5, 0, 0, 0, 0, 8, 6.4, 7.6)));
@@ -70,15 +76,26 @@ const Welt3D = (() => {
   function lauf(material) { /* Beine bewegen sich in der Grafikkarte */
     material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aBein; attribute float aPh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat sw = sin(aPh + aBein.x) * aBein.y; float hb = max(0., cos(aPh + aBein.x)) * aBein.y; transformed.x += sw * SCHWUNG; transformed.y += hb * SCHWUNG * .7;'.replaceAll('SCHWUNG', material.userData.s.toFixed(1))); }; material.customProgramCacheKey = () => 'lauf' + material.userData.s; return material;
   }
+  /* Aus dem Blick geratene Dinge gar nicht erst an die Grafikkarte schicken */
+  const blickM = new T.Matrix4(), blickF = new T.Frustum(); let blickE = null;
+  function blick() { blickF.setFromProjectionMatrix(blickM.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); blickE = blickF.planes; }
+  const imBlick = (x, y, z, R) => { for (let i = 0; i < 4; i++) { const p = blickE[i], n = p.normal; if (n.x * x + n.y * y + n.z * z + p.constant < -R) return false; } return true; };
+  /* grob = einfache Form mit weniger Dreiecken, für die Ferne und für den Schatten. Beide Formen liegen in einem Speicherblock. */
+  let fern = false;
   class Schwarm {
-    constructor(geo, mat, max, schatten = true) { this.max = max; this.m = new T.InstancedMesh(geo, mat, max); this.m.frustumCulled = false; this.m.castShadow = schatten; this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.ph = new T.InstancedBufferAttribute(new Float32Array(max), 1); this.ph.setUsage(T.DynamicDrawUsage); geo.setAttribute('aPh', this.ph); this.n = 0; sc.add(this.m); }
+    constructor(geo, mat, max, schatten = true, grob = null) { this.max = max; geo.computeBoundingSphere(); this.R = geo.boundingSphere.center.length() + geo.boundingSphere.radius + 40;
+      if (grob) { const a = geo.attributes.position.count, b = grob.attributes.position.count; geo = T.mergeGeometries([geo, grob]); this.fein = [0, a]; this.grob = [a, b]; } this.m = new T.InstancedMesh(geo, mat, max); this.m.frustumCulled = false; this.m.castShadow = schatten; this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.ph = new T.InstancedBufferAttribute(new Float32Array(max), 1); this.ph.setUsage(T.DynamicDrawUsage); geo.setAttribute('aPh', this.ph); this.n = 0; sc.add(this.m);
+      if (grob) { this.m.onBeforeShadow = () => geo.setDrawRange(...this.grob); this.m.onAfterShadow = () => geo.setDrawRange(...(fern ? this.grob : this.fein)); } }
     neu() { this.n = 0; }
     /* Matrix direkt schreiben: Drehung um die Hochachse, Neigung nach vorn */
-    setze(x, y, z, w, s = 1, ph = 0, farbe = null) { if (this.n >= this.max) return; if (farbe) { const c = FARB[farbe] = FARB[farbe] || new T.Color(farbe); this.m.instanceColor.array.set([c.r, c.g, c.b], this.n * 3); } const a = this.m.instanceMatrix.array, i = this.n * 16, c = Math.cos(w) * s, q = Math.sin(w) * s; a[i] = c; a[i + 1] = 0; a[i + 2] = q; a[i + 3] = 0; a[i + 4] = 0; a[i + 5] = s; a[i + 6] = 0; a[i + 7] = 0; a[i + 8] = -q; a[i + 9] = 0; a[i + 10] = c; a[i + 11] = 0; a[i + 12] = x; a[i + 13] = y; a[i + 14] = z; a[i + 15] = 1; this.ph.array[this.n++] = ph; }
-    fertig() { this.m.count = this.n; this.m.visible = this.n > 0; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true; this.m.instanceMatrix.needsUpdate = true; this.ph.needsUpdate = true; }
+    setze(x, y, z, w, s = 1, ph = 0, farbe = null) { if (this.n >= this.max || !imBlick(x, y, z, this.R * s)) return; if (farbe) { const c = FARB[farbe] = FARB[farbe] || new T.Color(farbe), k = this.m.instanceColor.array, j = this.n * 3; k[j] = c.r; k[j + 1] = c.g; k[j + 2] = c.b; } const a = this.m.instanceMatrix.array, i = this.n * 16, c = Math.cos(w) * s, q = Math.sin(w) * s; a[i] = c; a[i + 1] = 0; a[i + 2] = q; a[i + 3] = 0; a[i + 4] = 0; a[i + 5] = s; a[i + 6] = 0; a[i + 7] = 0; a[i + 8] = -q; a[i + 9] = 0; a[i + 10] = c; a[i + 11] = 0; a[i + 12] = x; a[i + 13] = y; a[i + 14] = z; a[i + 15] = 1; this.ph.array[this.n++] = ph; }
+    fertig() { this.m.count = this.n; this.m.visible = this.n > 0; if (!this.n) return; if (this.grob) this.m.geometry.setDrawRange(...(fern ? this.grob : this.fein)); this.lade(this.m.instanceMatrix, 16); this.lade(this.ph, 1); if (this.m.instanceColor) this.lade(this.m.instanceColor, 3); }
+    lade(a, k) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * k); a.needsUpdate = true; }
   }
   const S3 = {}, FARB = {};
-  function streue(geo, mat, liste, { wirft = false, nimmt = true } = {}) { const m = new T.InstancedMesh(geo, mat, liste.length), c = new T.Color(); liste.forEach(([M, f], i) => { m.setMatrixAt(i, M); if (f) m.setColorAt(i, c.set(f)); }); m.castShadow = wirft; m.receiveShadow = nimmt; m.computeBoundingSphere(); land.add(m); return m; }
+  /* Viele Teile: in Kacheln aufteilen, damit nur gezeichnet wird, was im Bild ist */
+  function streue(geo, mat, liste, wie = {}) { if (liste.length < 90) return streueEins(geo, mat, liste, wie); const k = new Map(); for (const q of liste) { const e = q[0].elements, n = Math.floor(e[12] / 620) * 1000 + Math.floor(e[14] / 620); if (!k.has(n)) k.set(n, []); k.get(n).push(q); } for (const l of k.values()) streueEins(geo, mat, l, wie); }
+  function streueEins(geo, mat, liste, { wirft = false, nimmt = true } = {}) { const m = new T.InstancedMesh(geo, mat, liste.length), c = new T.Color(); liste.forEach(([M, f], i) => { m.setMatrixAt(i, M); if (f) m.setColorAt(i, c.set(f)); }); m.castShadow = wirft; m.receiveShadow = nimmt; m.computeBoundingSphere(); land.add(m); return m; }
 
   function koernung(hell, streuung, punkte, seed) { const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'), z = zufall(seed); q.fillStyle = `rgb(${hell},${hell},${hell})`; q.fillRect(0, 0, 256, 256); for (let i = 0; i < punkte; i++) { const v = Math.round(hell + (z() - .5) * streuung * 2), s = 1 + z() * 3; q.fillStyle = `rgba(${v},${v},${v},.7)`; q.fillRect(z() * 256, z() * 256, s, s); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
 
@@ -88,7 +105,7 @@ const Welt3D = (() => {
     const sand = koernung(225, 40, 9000, 1); sand.repeat.set(34, 34); const boden = new T.Mesh(new T.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), L({ color: '#c9a56b', map: sand })); boden.position.set(1500, -7, 660); boden.receiveShadow = true; land.add(boden);
     /* Gehwegplatten */
     const f = new T.Shape(), w = 328, h = 308, q = 14; f.moveTo(q, 0); f.lineTo(w - q, 0); f.quadraticCurveTo(w, 0, w, q); f.lineTo(w, h - q); f.quadraticCurveTo(w, h, w - q, h); f.lineTo(q, h); f.quadraticCurveTo(0, h, 0, h - q); f.lineTo(0, q); f.quadraticCurveTo(0, 0, q, 0);
-    const pg = new T.ExtrudeGeometry(f, { depth: 20, bevelThickness: 4, bevelSize: 4, bevelSegments: 2, curveSegments: 4 }); pg.translate(4, -h - 4, -24).rotateX(-Math.PI / 2).translate(0, 0, 0);
+    const pg = new T.ExtrudeGeometry(f, { depth: 20, bevelThickness: 4, bevelSize: 4, bevelSegments: 1, curveSegments: 3 }); pg.translate(4, -h - 4, -24).rotateX(-Math.PI / 2).translate(0, 0, 0);
     const stein = koernung(238, 34, 7000, 2); stein.repeat.set(1 / 230, 1 / 230); const pl = []; for (let a = -4; a < 9; a++) for (let b = -4; b < 9; b++) if (560 + b * 372 < W + 900 && 560 + b * 372 + 700 > kante(-30 + a * 352) - 200) pl.push([mat4(560 + b * 372 - mod(a, 2) * 170, 0, -30 + a * 352), new T.Color().setHSL(.05 + z() * .04, .10 + z() * .06, .66 + z() * .10)]); streue(pg, L({ map: stein }), pl);
     /* Risse */
     const ri = []; for (let i = 0; i < 9 * W * H / 2.34e6; i++) { let x = z() * W, y = z() * H, a = z() * ZW; for (let k = 0; k < 14; k++) { const l = 8 + z() * 12; a += (z() - .5) * .9; if (hoehe(x, y) === 0 && hoehe(x + Math.cos(a) * l, y + Math.sin(a) * l) === 0) ri.push([mat4(x + Math.cos(a) * l / 2, .25, y + Math.sin(a) * l / 2, 0, -a, 0, l + 1, 1, 1.1 + z())]); x += Math.cos(a) * l; y += Math.sin(a) * l; } } streue(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), L({ color: '#7d6c66' }), ri);
@@ -110,7 +127,7 @@ const Welt3D = (() => {
     const moos = [], kies = [], korn = []; for (let i = 0; i < 400 * W * H / 2.34e6; i++) { const x = -300 + z() * (W + 700), y = -300 + z() * (H + 600); if (hoehe(x, y) !== -6) continue; for (let k = 0; k < 4; k++) { const s = 3 + z() * 5, a = x + (z() - .5) * 26, b = y + (z() - .5) * 26; if (hoehe(a, b) === -6) moos.push([mat4(a, -6, b, 0, z() * 6, 0, s, 2 + z() * 4, s), new T.Color().setHSL(.21 + z() * .06, .5, .24 + z() * .13)]); } }
     for (let i = 0; i < 160 * W * H / 2.34e6; i++) { const x = z() * W, y = z() * H, s = 2 + z() * 5; if (Math.hypot(x - NX, y - NY) > 95) kies.push([mat4(x, hoehe(x, y) + s * .3, y, z() * 3, z() * 3, 0, s, s * .7, s * .8), new T.Color().setHSL(.06, .12, .5 + z() * .3)]); }
     for (let i = 0; i < 1100; i++) { const a = z() * ZW, d = 21 + Math.pow(z(), .75) * 82, s = 2 + z() * 2.6; korn.push([mat4(NX + Math.cos(a) * d, huegel(d) + .4 - (d > 92 ? 1 : 0), NY + Math.sin(a) * d, z() * 3, z() * 3, 0, s), ['#a87a3f', '#dcb878', '#f2dba8', '#8c6331'][i % 4]]); }
-    streue(new T.IcosahedronGeometry(1, 1), L({}), moos); streue(new T.IcosahedronGeometry(1, 0), L({ flatShading: true }), kies, { wirft: true }); streue(new T.IcosahedronGeometry(1, 0), L({ flatShading: true }), korn);
+    { const mg = new T.IcosahedronGeometry(1, 0); mg.setAttribute('normal', mg.attributes.position.clone()); streue(mg, L({}), moos); }; streue(new T.IcosahedronGeometry(1, 0), L({ flatShading: true }), kies, { wirft: true }); streue(new T.IcosahedronGeometry(1, 0), L({ flatShading: true }), korn);
     const profil = []; for (let d = 0; d <= 92; d += 4) profil.push(new T.Vector2(d, huegel(d) - .8)); profil[0].y = -30; for (let i = 1; i < 5; i++) profil[i].y = -28 + i * 3; const nh = new T.Mesh(new T.LatheGeometry(profil, 40), L({ color: '#c39a58', side: T.DoubleSide })); nh.position.set(NX, 0, NY); nh.receiveShadow = nh.castShadow = true; land.add(nh); const loch = new T.Mesh(new T.CircleGeometry(21, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#1d0f08' })); loch.position.set(NX, versatz > 300 || spiel.nr === 8 ? 11 : -9, NY); land.add(loch);
     /* Hindernisse */
     for (const o of spiel.hind) {
@@ -150,8 +167,9 @@ const Welt3D = (() => {
     const abst = folgeAn ? 200 : kamP.distanceTo(kamZ); sc.fog.near = abst + 700; sc.fog.far = abst + 2300; kam.far = abst + 2600; kam.near = folgeAn ? 4 : Math.max(4, abst * .08); kam.updateProjectionMatrix();
     kam.updateMatrixWorld(); kam.matrixWorldInverse.copy(kam.matrixWorld).invert();
   }
+  let bildNr = 0, schX = 0, schY = 0, schZ = 0;
   let neig = 1; const V1 = new T.Vector3(), V2 = new T.Vector3(), strahl = new T.Raycaster();
-  function sonneFolgt() { const R = folgeAn ? 420 : clamp(Math.max(vw * .75, vh * .8) / cam.z, 320, 1300); if (Math.abs(sonne.shadow.camera.right - R) > R * .06) { Object.assign(sonne.shadow.camera, { left: -R, right: R, top: R, bottom: -R }); sonne.shadow.camera.updateProjectionMatrix(); } sonne.target.position.set(cam.x, 0, cam.y); sonne.position.set(cam.x - 520, 1000, cam.y - 420); sonne.target.updateMatrixWorld(); }
+  function sonneFolgt() { const R = folgeAn ? 420 : clamp(Math.max(vw * .75, vh * .8) / cam.z, 320, 1300); if (Math.abs(sonne.shadow.camera.right - R) > R * .06) { Object.assign(sonne.shadow.camera, { left: -R, right: R, top: R, bottom: -R }); sonne.shadow.camera.updateProjectionMatrix(); } const px = sonne.shadow.camera.right * 2 / sonne.shadow.mapSize.x * 4, x = Math.round(cam.x / px) * px, y = Math.round(cam.y / px) * px; sonne.target.position.set(x, 0, y); sonne.position.set(x - 520, 1000, y - 420); sonne.target.updateMatrixWorld(); }
 
   /* ---------- Überschreibt die 2D-Ansicht ---------- */
   const ansicht = {
@@ -162,10 +180,10 @@ const Welt3D = (() => {
     ueberblick() { if (folgeAn) this.d3.folge(); this.d3.gestellt = false; this.passe(); },
     drehe(w) { if (folgeAn) return; dreh += w; stelle(); },
     grenzen() { cam.x = clamp(cam.x, 120, this.W - 120); cam.y = clamp(cam.y, 120, this.H - 120); stelle(); },
-    passe() { cam.min = clamp(Math.min(vw / 1500, vh / 1150) * 1800 / this.W, .2, .6); cam.max = 5; if (!this.d3.gestellt) { cam.z = clamp(Math.min(vw / 640, vh / 640), .55, 1.35); if (this.f.zoom) cam.z = Math.max(cam.min, cam.z * this.f.zoom); [cam.x, cam.y] = this.f.blick || [this.nest.x + 40, this.nest.y + 20]; dreh = 0; this.d3.gestellt = true; } kam.aspect = vw / vh; kam.updateProjectionMatrix(); r.setPixelRatio(Math.min(dpr, [2, 1.5, 1, 1][sparStufe])); r.setSize(vw, vh, false); this.grenzen(); },
-    sparen() { if (sparStufe >= 3) return; sparStufe++; S3.ameise.m.castShadow = false; if (sparStufe === 3) { sonne.castShadow = false; } r.setPixelRatio(Math.min(dpr, [2, 1.5, 1, 1][sparStufe])); r.setSize(vw, vh, false); },
+    passe() { cam.min = clamp(Math.min(vw / 1500, vh / 1150) * 1800 / this.W, .2, .6); cam.max = 5; if (!this.d3.gestellt) { cam.z = clamp(Math.min(vw / 640, vh / 640), .55, 1.35); if (this.f.zoom) cam.z = Math.max(cam.min, cam.z * this.f.zoom); [cam.x, cam.y] = this.f.blick || [this.nest.x + 40, this.nest.y + 20]; dreh = 0; this.d3.gestellt = true; } kam.aspect = vw / vh; kam.updateProjectionMatrix(); this.d3.guete(); this.grenzen(); },
+    sparen() { if (sparStufe >= 3) return false; this.d3.setzeStufe(sparStufe + 1); return true; },
     male() {
-      const jetzt = performance.now(), dt = Math.min(.1, (jetzt - (this.d3.vor || jetzt)) / 1000); this.d3.vor = jetzt; uZeit.value = uhr; stelle(dt); sonneFolgt(); punktBild.offset.x = -uhr * .9;
+      const jetzt = performance.now(), dt = Math.min(.1, (jetzt - (this.d3.vor || jetzt)) / 1000); this.d3.vor = jetzt; uZeit.value = uhr; stelle(dt); sonneFolgt(); blick(); fern = !folgeAn && cam.z < [.95, 1.3, 9, 9][sparStufe]; punktBild.offset.x = -uhr * .9;
       for (const k in S3) S3[k].neu();
       for (const a of this.ameisen) { const h = hoehe(a.x, a.y); a.h3 = a.h3 === undefined ? h : a.h3 + (h - a.h3) * .35; S3.ameise.setze(a.x, a.h3, a.y, a.a, 1, a.ph * 1.05); if (a.last) S3.tropfen.setze(a.x + Math.cos(a.a) * 14, a.h3 + 6, a.y + Math.sin(a.a) * 14, 0, 4.6); }
       for (const p of this.pr || []) S3.koenigin.setze(p.x, Math.max(0, hoehe(p.x, p.y)) + p.h, p.y, p.a, 1, p.ph * 1.05);
@@ -184,6 +202,8 @@ const Welt3D = (() => {
       if (e && e.length > 1) { entwurf = new T.Mesh(bandGeo(e, 1e9, 14, 3), bandMat('#ff2f86')); entwurf.frustumCulled = false; entwurf.renderOrder = 2; sc.add(entwurf); ziel = this.ortBei(...e[e.length - 1]); }
       ring.visible = !!ziel; if (ziel) { ring.position.set(ziel.x, Math.max(0, hoehe(ziel.x, ziel.y)) + 3, ziel.y); ring.scale.setScalar(ziel.d.r + 20 + Math.sin(uhr * 6) * 3); }
       nestRing.visible = false;
+      /* Schatten nur in jedem zweiten Bild neu, beim schnellen Schieben in jedem */
+      const ruck = Math.abs(cam.x - schX) + Math.abs(cam.y - schY) > 40 || cam.z !== schZ; if ((++bildNr & 1) || ruck) { r.shadowMap.needsUpdate = true; schX = cam.x; schY = cam.y; schZ = cam.z; }
       r.render(sc, kam); this.schrift();
     },
     /* Schilder, Balken und Zahlen liegen als 2D-Schicht darüber */
@@ -210,15 +230,15 @@ const Welt3D = (() => {
     for (const z of [-1, 1]) { o.push(teil(kugel(20, 12), c.fluegel, mat4(-34, 164, z * 60, 0, z * -.08, .62, 104, 46, 15)), teil(kugel(16, 8), c.spitze, mat4(-96, 112, z * 52, 0, 0, .7, 52, 20, 10)), stab([14, 104, z * 30], [30, 44, z * 34], 9, 7, c.bein, null, 7), stab([30, 44, z * 34], [16, 4, z * 34], 6, 5, c.bein, null, 7)); if (c.maske) o.push(teil(kugel(14, 10), c.maske, mat4(106, 278, z * 24, 0, 0, 0, 22, 17, 16))); o.push(teil(kugel(14, 10), c.auge, mat4(106, 284, z * 34, 0, 0, 0, 9, 9, 6)), teil(kugel(10, 8), '#0c0c10', mat4(109, 284, z * 38.5, 0, 0, 0, 5, 5, 3))); for (const w of [-.5, 0, .5]) o.push(stab([16, 5, z * 34], [16 + Math.cos(w) * 36, 1, z * 34 + Math.sin(w) * 36], 4, 2, c.bein)); o.push(stab([16, 5, z * 34], [-14, 1, z * 34], 4, 2, c.bein)); }
     o.push(teil(kugel(16, 8), c.spitze, mat4(-138, 86, 0, 0, 0, .75, 72, 9, 24))); return eins(o); }
   function baue() {
-    r = new T.WebGLRenderer({ canvas: document.getElementById('bild3d'), antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
+    r = new T.WebGLRenderer({ canvas: document.getElementById('bild3d'), antialias: true, stencil: false }); r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; r.shadowMap.type = T.PCFShadowMap;
     sc = new T.Scene(); sc.background = new T.Color('#a9dcef'); sc.fog = new T.Fog('#a9dcef', 1300, 3000); kam = new T.PerspectiveCamera(FOV, 1, 4, 4200);
-    sc.add(new T.HemisphereLight('#eaf6ff', '#a98a5c', 1.75)); sonne = new T.DirectionalLight('#fff0d0', 2.5); sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048); sonne.shadow.camera.near = 100; sonne.shadow.camera.far = 2600; sonne.shadow.bias = -.0006; sonne.shadow.normalBias = 1.2; sc.add(sonne, sonne.target);
+    sc.add(new T.HemisphereLight('#eaf6ff', '#a98a5c', 1.75)); sonne = new T.DirectionalLight('#fff0d0', 2.5); sonne.castShadow = sparStufe < 3; sonne.shadow.mapSize.set(sparStufe ? 1024 : 2048, sparStufe ? 1024 : 2048); sonne.shadow.camera.near = 100; sonne.shadow.camera.far = 2600; sonne.shadow.bias = -.0006; sonne.shadow.normalBias = 1.2; sc.add(sonne, sonne.target);
     land = new T.Group();
     const P = (s, glanz, sp = '#8a7466') => { const m = new T.MeshPhongMaterial({ vertexColors: true, specular: sp, shininess: glanz }); m.userData.s = s; return lauf(m); };
-    S3.ameise = new Schwarm(ameise(), P(3.4, 45), 400); S3.g_kaefer = new Schwarm(kaefer(), P(8, 70, '#9ab4ff'), 8); S3.g_spinne = new Schwarm(spinne(), P(7, 12, '#443322'), 4);
+    S3.ameise = new Schwarm(ameise(), P(3.4, 45), 400, true, ameiseGrob()); S3.g_kaefer = new Schwarm(kaefer(), P(8, 70, '#9ab4ff'), 8); S3.g_spinne = new Schwarm(spinne(), P(7, 12, '#443322'), 4);
     for (const k in FUTTER3D) S3[k] = new Schwarm(FUTTER3D[k](), P(0, k === 'eis' || k === 'apfel' ? 60 : 25, k === 'eis' ? '#ffffff' : '#666666'), 40); S3.apfel.m.material.side = T.DoubleSide;
     { const z = zufall(5), o = [teil(new T.CircleGeometry(13, 18).rotateX(-Math.PI / 2), '#1d0f08', mat4(0, 9, 0))]; for (let i = 0; i < 150; i++) { const a = z() * ZW, d = 13 + z() * 34, q = 2.4 + z() * 3; o.push(teil(new T.IcosahedronGeometry(1, 0), ['#a87a3f', '#dcb878', '#f2dba8', '#8c6331'][i % 4], mat4(Math.cos(a) * d, Math.max(0, (47 - d) * .38) * Math.min(1, (d - 6) / 10), Math.sin(a) * d, z() * 3, z() * 3, 0, q))); } o.push(teil(new T.CylinderGeometry(46, 47, .8, 28), '#b98f50')); S3.posten = new Schwarm(eins(o), P(0, 5, '#222222'), 14); }
-    { const alt = ameise(), c = alt.attributes.color; for (let i = 0; i < c.count; i++) { const v = Math.min(1, .5 + (c.getX(i) + c.getY(i) + c.getZ(i)) * 3.4); c.setXYZ(i, v, v, v); } S3.feind = new Schwarm(alt, P(3.4, 45), 460); S3.feind.m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(460 * 3).fill(1), 3); }
+    { const hell = alt => { const c = alt.attributes.color; for (let i = 0; i < c.count; i++) { const v = Math.min(1, .5 + (c.getX(i) + c.getY(i) + c.getZ(i)) * 3.4); c.setXYZ(i, v, v, v); } return alt; }; S3.feind = new Schwarm(hell(ameise()), P(3.4, 45), 460, true, hell(ameiseGrob())); S3.feind.m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(460 * 3).fill(1), 3); }
     S3.g_marienkaefer = new Schwarm(marienkaefer(), P(4, 80, '#ffffff'), 8); S3.koenigin = new Schwarm(jungkoenigin(), P(4, 50), 40); S3.laus = new Schwarm(eins([teil(kugel(10, 7), '#8fcf3c', mat4(0, 4, 0, 0, 0, .1, 6, 4.6, 4.6)), teil(kugel(8, 6), '#a9e055', mat4(5, 3.4, 0, 0, 0, 0, 2.8, 2.5, 3)), stab([-4, 6, 2], [-8, 9, 3], .5, .4, '#5d8f24'), stab([-4, 6, -2], [-8, 9, -3], .5, .4, '#5d8f24')]), P(0, 40), 80);
     S3.specht = new Schwarm(vogel({ ruecken: '#7f9f35', bauch: '#cdd6a4', kopf: '#a7b86c', haube: '#d3261c', maske: '#1d1d20', auge: '#f4f0e4', schnabel: '#6d7078', fluegel: '#6c8c2a', spitze: '#4a5a24', bein: '#8a8d84' }), P(0, 12), 2); S3.amsel = new Schwarm(vogel({ ruecken: '#1d1c20', bauch: '#29272c', kopf: '#1b1a1e', auge: '#f0b429', schnabel: '#f2a01c', fluegel: '#141317', spitze: '#100f12', bein: '#5b4632' }), P(0, 30), 2);
     S3.tropfen = new Schwarm(teil(kugel(8, 6), '#ff8fb2'), P(0, 90, '#ffffff'), 400, false);
@@ -246,7 +266,11 @@ const Welt3D = (() => {
       m.d3 = {
         gestellt: false, zeige(an) { el.hidden = !an; if (!an) folgeAn = false; },
         folge() { folgeAn = !folgeAn; verfolgt = null; if (folgeAn) { kamP.copy(kam.position); Anzeige.meldung('Du läufst mit einer Ameise mit. Tippe ins Bild, um zurückzukehren.', false, 6); } else m.grenzen(); Ton.spiel('tipp'); },
-        info: () => ({ dreiecke: r.info.render.triangles, aufrufe: r.info.render.calls, stufe: sparStufe })
+        /* Bildgüte: 0 = voll, 3 = sparsam. Sehr große Bildschirme bekommen höchstens rund 3 Millionen Bildpunkte. */
+        guete() { r.setPixelRatio(Math.min(dpr, [2, 1.5, 1.15, 1][sparStufe], Math.max(1, Math.sqrt(3.2e6 / (vw * vh))))); r.setSize(vw, vh, false); },
+        stufe: () => sparStufe,
+        setzeStufe(n) { sparStufe = clamp(n, 0, 3); if (!r) return; const g2 = sparStufe ? 1024 : 2048, s = sonne.shadow; if (s.mapSize.x !== g2) { s.mapSize.set(g2, g2); if (s.map) { s.map.dispose(); s.map = null; } } sonne.castShadow = sparStufe < 3; r.shadowMap.needsUpdate = true; this.guete(); },
+        info: () => ({ dreiecke: r.info.render.triangles, aufrufe: r.info.render.calls, formen: r.info.memory.geometries, bilder: r.info.memory.textures, stufe: sparStufe })
       };
     }
   };
