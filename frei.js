@@ -43,6 +43,9 @@ FELD[8] = {
   ziele() { return this.ki.map(k => [k.lebt ? `${k.t}: ${this.t - k.gesehen < 25 || stand.stufe === 'entdecker' ? `ungefähr ${Math.max(5, Math.round(Frei.volk(k) / 5) * 5)} Ameisen` : 'nicht ausgespäht'}` : `${k.t}: besiegt`, !k.lebt]); }, zeit: () => 1e9,
   zeilen() { return [[`Dein Nest: ${Math.ceil(this.nestHp / 11)} %`, this.nestHp > 550]]; },
   takt(dt) {
+    /* Auch die anderen Völker verbessern ihre Kammern: je Stufe 15 % stärker und zäher */
+    const zeiten = { entdecker: [], normal: [110, 300], meister: [110, 300, 540] }[stand.stufe]; for (const k of this.ki) if (k.lebt && this.t > (zeiten[k.kraft || 0] || 1e9) + this.ki.indexOf(k) * 12) { k.kraft = (k.kraft || 0) + 1; if (k.gesehen > 0) Anzeige.meldung(`${k.t} haben ihre Kammern verbessert. Ihre Bisse sind stärker geworden.`, false, 5); }
+
     for (const o of this.orte) if (o.laeuse) o.n = Math.min(o.laeuse * 2.5, o.n + o.laeuse * .06 * dt);
     /* Neues Futter irgendwo auf der Karte */
     if ((this.futterT -= dt) <= 0) { this.futterT = 26 / (1 + this.ki.length * .45); if (this.orte.length < 9 + this.ki.length * 5 || this.orte.filter(o => o.d.need <= 4).length < 5 + this.ki.length * 3) for (let v = 0; v < 40; v++) { const x = 80 + Math.random() * (this.W - 160), y = 80 + Math.random() * (this.H - 160); if (this.hind.some(h => Math.hypot(h.x - x, h.y - y) < h.r + 50) || this.fk.nester.some(q => Math.hypot(q.x - x, q.y - y) < 170) || this.orte.some(o => Math.hypot(o.x - x, o.y - y) < 140) || this.gegner.some(f => f.art === 'spinne' && Math.hypot(f.hx - x, f.hy - y) < 330)) continue; const zz = this.orte.filter(o => o.d.art === 'zucker').length, art = zz < this.orte.length * .45 ? (Math.random() < .5 ? 'eis' : 'krumen') : Math.random() < .85 ? 'fliege' : 'kaefer'; this.orte.push({ art, x, y, n: art === 'eis' ? 55 : 1 + Math.floor(Math.random() * 3), d: FUTTER[art] }); break; } }
