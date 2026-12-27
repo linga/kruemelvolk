@@ -7,7 +7,7 @@ ICON.schwert = svg('<path d="M4 4l11 11M20 4L9 15" stroke="#ffd9a0"/><path d="M1
   const alt = { waehle: M2.waehle, abwaehlen: M2.abwaehlen, befehle: M2.befehle, tu: M2.tu, tipp: M2.tipp, rechts: M2.rechts, info: M2.info, leiste: M2.leiste, beginne: M2.beginne, rahmen: M2.waehleRahmen };
   Object.assign(M2, {
     kampfModus: null, /* null, 'alle', 'kampf' oder 'saeure' */
-    heer(f = 'alle') { return this.ameisen.filter(a => a.k !== 'arb' && !a.tot && (f === 'alle' || (f === 'trupp' ? this.truppSel && this.truppSel.has(a) : a.k === f))); },
+    heer(f = 'alle') { return this.ameisen.filter(a => a.k !== 'arb' && !a.tot && (f === 'alle' || (f === 'trupp' ? this.truppSel && this.truppSel.has(a) : a.k === f || (a.k === 'sonder' && f === (KASTE.sonder.weit > 50 ? 'saeure' : 'kampf'))))); },
     /* Trupps: Auswahl unter einer Nummer merken (Knopf „Trupp“, Strg oder Umschalt + Zahl) und mit Zahl oder Schild zurückholen */
     truppBilden(nr) { const l = [...this.sel]; if (!l.length) return; if (!nr) { nr = 1; while (nr < 9 && this.trupp(nr).length) nr++; } for (const k in this.teams) if (+k !== nr) this.teams[k] = this.teams[k].filter(a => !this.sel.has(a)); this.teams[nr] = l; Ton.spiel('los'); Anzeige.meldung(`Trupp ${nr}: ${l.length} ${l.length === 1 ? 'Ameise' : 'Ameisen'}. Hole ihn mit dem Schild links${zeiger === 'mouse' ? ` oder der Taste ${nr}` : ''} zurück.`, false, 5); this.leiste(); },
     trupp(nr) { return (this.teams[nr] || []).filter(a => !a.tot && a.l > 0); },

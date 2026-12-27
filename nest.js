@@ -8,7 +8,7 @@ const KAMMER = {
   brut: { t: 'Brutkammer', icon: 'brut', je: 12, w: p => `Die Brut braucht ${p} % weniger Zeit.`, x: 'Ammen tragen die Brut immer dorthin, wo es schön warm ist.' },
   kiefer: { t: 'Kieferkammer', icon: 'kiefer', je: 20, w: p => `Bisse und Säure wirken ${p} % stärker.`, x: 'Starke Muskeln im Kopf machen kräftige Bisse.' },
   panzer: { t: 'Panzerkammer', icon: 'schild', je: 15, w: p => `Deine Ameisen verlieren ${p} % weniger Leben.`, x: 'Mit genug Eiweiß wird der Panzer der jungen Ameisen dicker.' },
-  gift: { t: 'Säurekammer', icon: 'spritz', je: 20, w: p => `Schützinnen und Türme treffen ${p} % weiter.`, x: 'Hier füllen sie ihre Säureblase bis zum Rand.' }
+  gift: { t: 'Säurekammer', icon: 'spritz', je: 20, w: p => `Schützinnen und Säurehügel treffen ${p} % weiter.`, x: 'Hier füllen sie ihre Säureblase bis zum Rand.' }
 };
 ICON.duft = svg('<path d="M3 18c4-9 7 3 11-5 2-4 4-5 7-6"/><circle cx="6" cy="8" r="1.600" fill="#ff8fb8"/><circle cx="11" cy="6" r="1.600" fill="#ff8fb8"/><circle cx="17" cy="16" r="1.600" fill="#ff8fb8"/>');
 ICON.schild = svg('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="#8fc7e8"/><path d="M12 3v18"/>');

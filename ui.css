@@ -82,3 +82,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .raum b i{display:none}
 #innen .detail button.haupt{font-size:18px;padding-left:16px;padding-right:16px}
 @media(max-width:560px){#freiKnopf{gap:5px}#freiKnopf button.haupt{font-size:14.5px;padding:8px 9px 9px;min-height:44px}#fuss{gap:5px}#fuss button{width:44px;min-height:44px}#fuss button:nth-child(2){display:none}}
+
+/* Volk wählen */
+.voelker{margin:4px 0 16px}.voelker>b{font:400 18px/1.2 var(--zahl);color:#5a2a10;display:block;margin-bottom:8px}.voelker>div{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.voelker .volk{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;text-align:left;padding:9px 12px;background:linear-gradient(180deg,#fffdf7,#eeddb9);box-shadow:inset 0 0 0 1.5px rgba(140,88,40,.42);font-weight:400}.voelker .volk svg{width:62px;height:40px;fill:initial;stroke:initial}.voelker strong{font:400 19px/1.2 var(--zahl);color:#7a2f0c;display:block}.voelker small{display:block;font-size:14px;line-height:1.35;color:#4a2c1a;margin-top:2px}.voelker em{font-style:normal;font-weight:700}
+.voelker .volk[aria-pressed=true]{background:linear-gradient(180deg,#5d3522,#33190f);box-shadow:inset 0 0 0 2.5px #ffc94a,0 0 16px rgba(255,184,50,.4)}.voelker .volk[aria-pressed=true] strong{color:#ffdc8a}.voelker .volk[aria-pressed=true] small{color:#f3dcb4}.voelker .volk[aria-pressed=true] svg{background:#f6e3bd;border-radius:8px}

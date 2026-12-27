@@ -75,6 +75,12 @@ Object.assign(KARTEN, {
     regel: 'Honigtau wächst nach. Je mehr Läuse leben, desto mehr Tropfen gibt es. Schicke Wachen neben die Herden!',
     mehr: 'Wenn beide Seiten einen Vorteil haben, heißt das Symbiose. Die Läuse werden bewacht, die Ameisen bekommen Zucker. Manche Ameisen tragen Läuse sogar auf bessere Pflanzen.'
   },
+  boden: {
+    t: 'Jeder Ort hat seine Schätze',
+    x: 'Wo Menschen gehen, liegen Eis, Kuchenkrümel und Bonbons. In der Wiese gibt es Kirschen, Beeren und Raupen. Blattläuse brauchen Pflanzen. Darum wohnen sie oben am Stängel, und die Ameisen klettern hinauf.',
+    regel: 'Schau auf den Boden: Süßes von Menschen findest du auf dem Gehweg, Läuse und Beeren in der Wiese.',
+    mehr: 'Selbst in den Fugen zwischen Gehwegplatten wachsen Pflanzen, zum Beispiel Löwenzahn. Dort nisten auch gern Schwarze Wegameisen. Daher haben sie ihren Namen.'
+  },
   marienkaefer: {
     t: 'Ein hübscher Räuber',
     x: 'Marienkäfer fressen Blattläuse. Gärtner freuen sich darüber. Ameisen nicht, denn es sind ihre Läuse! Sie beißen und spritzen Säure, bis der Käfer wegfliegt.',
@@ -152,14 +158,14 @@ KARTEN.kampfameisen = {
 KARTEN.saeure = {
   t: 'Säure als Waffe',
   x: 'Waldameisen haben keinen Stachel. Sie spritzen Ameisensäure aus dem Hinterleib. Das brennt Feinden in Augen und Wunden. Greift ein großes Tier das Nest an, spritzen viele Ameisen gleichzeitig.',
-  regel: 'Säureschützinnen treffen aus der Entfernung. Gegen große Tiere und Nester sind sie am stärksten. Ein Säureturm schützt eine Stelle auch ohne Truppe.',
+  regel: 'Säureschützinnen treffen aus der Entfernung. Gegen große Tiere und Nester sind sie am stärksten. Ein Säurehügel schützt eine Stelle auch ohne Truppe.',
   mehr: 'Manche Vögel setzen sich absichtlich in einen Ameisenhaufen. Forscher vermuten, dass die Säure Milben und andere Plagegeister im Gefieder vertreibt. Man nennt das „Einemsen“.'
 };
 KARTEN.bauten = {
   t: 'Bauten für jeden Zweck',
   x: 'Ameisen bauen mehr als nur ein Nest. Wegameisen errichten kleine Ställe aus Erde über ihren Blattläusen. So sind die Läuse vor Regen und Räubern geschützt. Im Nest gibt es Kammern für Brut und Vorräte.',
   regel: 'Tippe auf „Bauen“. Mit mehr Arbeiterinnen geht es schneller: Doppelt so viele brauchen nur die halbe Zeit.',
-  mehr: 'Kampfkammern und Türme gibt es in echten Nestern nicht, die haben wir für das Spiel erfunden. Dass Ameisen Brut dorthin tragen, wo es gerade warm genug ist, stimmt aber wirklich.'
+  mehr: 'Kampfkammern und Säurehügel gibt es in echten Nestern nicht, die haben wir für das Spiel erfunden. Dass Ameisen Brut dorthin tragen, wo es gerade warm genug ist, stimmt aber wirklich.'
 };
 
 const MISSIONEN = [

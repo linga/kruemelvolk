@@ -9,9 +9,9 @@ Das Spiel selbst ist auf Deutsch. Der englische Eintrag sagt das deutlich dazu. 
 ## Deutsch
 
 ### Beschreibung
-Aus einer Königin wird ein ganzes Volk. In Krümelvolk führst du Ameisen durch ein Jahr voller Futter, Regen und Gefahren. Lege Duftstraßen, melke Blattläuse, baue Kammern und Türme und verteidige dein Nest.
+Aus einer Königin wird ein ganzes Volk. In Krümelvolk führst du Ameisen durch ein Jahr voller Futter, Regen und Gefahren. Lege Duftstraßen, melke Blattläuse, baue Kammern und Hügel und verteidige dein Nest.
 
-Acht Missionen führen dich Schritt für Schritt durchs Ameisenjahr. Im Freien Spiel trittst du auf Zufallskarten gegen bis zu drei Computervölker an. In der Ameisenstadt baust du in Ruhe, so lange du willst: von der Erdzeit bis zur Burgzeit, mit Wetter, Jahreszeiten und einem hungrigen Ameisenbären. Welche Gefahren kommen, bestimmst du.
+Acht Missionen führen dich Schritt für Schritt durchs Ameisenjahr. Im Freien Spiel trittst du auf Zufallskarten gegen bis zu drei Computervölker an. In der Ameisenstadt baust du in Ruhe, so lange du willst: von der Erdzeit bis zur Bergzeit, mit Wetter, Jahreszeiten und einem hungrigen Ameisenbären. Welche Gefahren kommen, bestimmst du.
 
 Nebenbei lernst du viel über echte Ameisen. Kurze Lesekarten erklären, warum Duftspuren verfliegen, wozu Ameisen zwei Mägen haben und wie sie Verletzte pflegen. Teilen, Schätzen und Einteilen gehören zum Spiel. Für Kinder ab etwa 8 Jahren, knifflig genug für Erwachsene.
 
@@ -24,7 +24,8 @@ Jede Zeile ist ein eigenes Feld. Im Partner Center pro Zeile auf „Mehr hinzuf�
 Acht Missionen durch ein ganzes Ameisenjahr, mit Einführung zum Mitmachen
 Freies Spiel auf Zufallskarten gegen bis zu drei Computervölker
 Ameisenstadt: endlos bauen mit Wetter, Jahreszeiten und Gefahren, die du einzeln an- und ausschaltest
-Fünf Zeitalter von der Erdzeit bis zur Burgzeit, jedes mit eigenem Aussehen und neuen Möglichkeiten
+Fünf Völker nach echten Arten, jedes mit eigener Einheit
+Fünf Zeitalter von der Erdzeit bis zur Bergzeit, jedes mit eigenem Aussehen und neuen Möglichkeiten
 Bis zu 620 Ameisen mit eigenen Aufgaben: sammeln, tragen, bauen, pflegen und verteidigen
 Kampfameisen und Säureschützinnen, die sich bis zur Supersoldatin und Säurekanone entwickeln
 Duftspuren wie in der Natur: Belebte Straßen werden kräftig, verlassene verfliegen

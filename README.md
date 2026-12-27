@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.2.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.3.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -42,12 +42,12 @@ Erst auswählen, dann Ziel antippen. Im Spiel steht alles unter Menü, „Steuer
 Ist nichts ausgewählt, öffnet ein Tipp auf Futter oder Feinde weiter das Rechenfenster mit Vierteln und Hälften.
 
 ## Gebäude und Einheiten
-Zweignest, Kinderstube, Vorratskammer, Läusestall, Soldatenkammer und Säureturm, dazu Kampfameisen und Säureschützinnen. Kosten, Wirkung und die erlaubten Gebäude je Mission stehen oben in `bauten.js`.
+Zweignest, Kinderstube, Vorratskammer, Läusegarten, Soldatenkammer und Säurehügel, dazu Kampfameisen und Säureschützinnen. Kosten, Wirkung und die erlaubten Gebäude je Mission stehen oben in `bauten.js`.
 
 Zum Bauen muss niemand ausgewählt sein. Freie Arbeiterinnen in der Nähe übernehmen. Ist niemand frei, zieht das Spiel eine ab, die am wenigsten fehlt: nicht aus Kämpfen, nicht vom Tragen und möglichst nicht von knappem Futter.
 
 ## Zeitalter und stärkere Einheiten
-Im Freien Spiel und in der Ameisenstadt hat das Nest fünf Stufen: Erdzeit, Hügelzeit, Kuppelzeit, Pilzzeit und Burgzeit. Jede sieht anders aus und bringt Neues. In den Missionen bleibt es bei drei Stufen. Kampfschule und Säureschule (im Nest) entwickeln alle Kämpferinnen weiter, bis zur Supersoldatin und Säurekanone. Jedes Zeitalter macht außerdem das ganze Volk 8 % stärker, etwas zäher und schneller, und die Arbeiterinnen sehen anders aus. Säureturm und Säurefestung lassen sich nach dem Bauen antippen und zweimal ausbauen. Namen, Preise und Wirkung stehen oben in `zeit.js`.
+Im Freien Spiel und in der Ameisenstadt hat das Nest fünf Stufen: Erdzeit, Hügelzeit, Kuppelzeit, Pilzzeit und Bergzeit. Jede sieht anders aus und bringt Neues. In den Missionen bleibt es bei drei Stufen. Kampfschule und Säureschule (im Nest) entwickeln alle Kämpferinnen weiter, bis zur Supersoldatin und Säurekanone. Jedes Zeitalter macht außerdem das ganze Volk 8 % stärker, etwas zäher und schneller, und die Arbeiterinnen sehen anders aus. Säurehügel und Säureberg lassen sich nach dem Bauen antippen und zweimal ausbauen. Namen, Preise und Wirkung stehen oben in `zeit.js`.
 
 Verletzte heilen beim Nest, bei jedem Zweignest und am schnellsten bei der Heilkammer, solange Zucker da ist. Schwer Verletzte laufen von allein heim. Ausgewählte Ameisen lassen sich mit „Auflösen“ oder Entf aus dem Volk nehmen (zweimal drücken, mindestens drei Arbeiterinnen bleiben).
 
@@ -87,7 +87,9 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `felder.js` | Karten, Ziele und Gegner der Missionen 2, 4, 6, 7 und 8 (zum Anpassen der Schwierigkeit) |
 | `steuer.js` | Auswahl, Befehle, Gesten, Maus, Tasten und die Leiste unten |
 | `bauten.js` | Gebäude und Einheiten |
-| `zeit.js` | Zeitalter, Einheiten-Stufen, Heilkammer, Säurefestung |
+| `zeit.js` | Zeitalter, Einheiten-Stufen, Heilkammer, Säureberg |
+| `volk.js` | Fünf Völker mit Vorteilen und besonderen Einheiten |
+| `boden.js` | Was auf welchem Untergrund vorkommt, Läusepflanzen und Klettern |
 | `kampf.js` | Kampfmodus |
 | `jagd.js` | Tiere zum Jagen, Beute heimtragen |
 | `rundgang.js` | Einführung in der Ameisenstadt |
