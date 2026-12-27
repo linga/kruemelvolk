@@ -1,0 +1,13 @@
+/* Krümelvolk – Offline-Speicher. Alle Dateien gehören zu genau einer Version (version.js), nie gemischt. */
+importScripts('version.js');
+const LAGER = 'kruemelvolk-' + self.KV_VERSION;
+const DATEIEN = ['./', 'index.html', 'style.css', 'version.js', 'texte.js', 'ton.js', 'bild.js', 'three.js', 'welt3d.js', 'felder.js', 'mission2.js', 'bauten.js', 'steuer.js', 'mission3.js', 'frei.js', 'mission5.js', 'spiel.js', 'nest.js', 'stadt.js', 'selbsttest.js', 'app.js',
+  'manifest.webmanifest', 'privacy.html', 'LIZENZ-three.txt', 'fonts/LIZENZ-Andika.txt', 'fonts/LIZENZ-LilitaOne.txt', 'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2', 'fonts/lilita-one-latin-400-normal.woff2',
+  'icons/icon-48.png', 'icons/icon-96.png', 'icons/icon-144.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('kruemelvolk-') && k !== LAGER).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+/* Zuerst aus dem Speicher: schnell und offline. Neues kommt nur über eine neue Version. */
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(LAGER).then(async c => (await c.match(e.request, { ignoreSearch: true })) || fetch(e.request).catch(async () => (e.request.mode === 'navigate' && await c.match('index.html')) || Response.error())));
+});

@@ -31,9 +31,9 @@ const KARTEN = {
   },
   duft: {
     t: 'Straßen aus Duft',
-    x: 'Ameisen sehen schlecht, aber sie riechen sehr gut. Findet eine Ameise Futter, legt sie auf dem Heimweg eine Duftspur. Andere Ameisen folgen dem Duft. Ist das Futter weg, verfliegt die Spur.',
+    x: 'Ameisen sehen schlecht, aber sie riechen sehr gut. Findet eine Ameise Futter, legt sie auf dem Heimweg eine Duftspur. Andere folgen ihr und legen neuen Duft dazu. Laufen viele Ameisen, wird die Straße kräftig. Läuft niemand mehr, verfliegt sie.',
     regel: 'Tippe auf ein Futter und schicke Ameisen los. Sie legen die Spur selbst.',
-    mehr: 'Auf dem kürzeren Weg laufen in der gleichen Zeit mehr Ameisen hin und her. Dadurch riecht er stärker und lockt noch mehr an. Informatiker haben daraus ein Verfahren gemacht, das gute Wege findet: den Ameisenalgorithmus.'
+    mehr: 'Auf dem kürzeren Weg laufen in der gleichen Zeit mehr Ameisen hin und her. Dadurch riecht er stärker und lockt noch mehr an. Der Duft verfliegt langsam, bei der Schwarzen Wegameise in ungefähr einer Stunde. Im Spiel geht das viel schneller. Hitze und Regen lassen ihn noch eher verschwinden. Informatiker haben daraus ein Verfahren gemacht, das gute Wege findet: den Ameisenalgorithmus.'
   },
   futter: {
     t: 'Zucker und Eiweiß',

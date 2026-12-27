@@ -2,10 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Krümelvolk 3D</title>
-<meta name="claude:search" content="Krümelvolk ist ein deutsches Echtzeit-Strategiespiel über ein Ameisenvolk für Kinder ab Klasse 3 und Erwachsene. Man gräbt als Königin ein Nest, zieht Duftspuren zum Futter, teilt Ameisen in Hälften und Viertel ein und liest kurze Biologie-Karten im Forscherbuch. Kampagne mit Ameisenbau als Landkarte, acht Missionen durch ein Ameisenjahr, mit Blattläusen, Regen, Nachbarvolk, Hochzeitsflug und Grünspecht, fünf davon in einer 3D-Welt mit drehbarer Kamera, dazu ein freies Spiel gegen Computervölker auf Zufallskarten.">
+<title>Krümelvolk</title>
+<meta name="description" content="Krümelvolk: Echtzeit-Strategie mit einem Ameisenvolk für Kinder ab 8 und Erwachsene. Acht Missionen, freies Spiel und Ameisenstadt in 3D. Kostenlos, ohne Werbung, offline spielbar.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#8ed0ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +16,7 @@
 <canvas id="bild" aria-label="Spielfeld"></canvas>
 
 <div id="menue">
-  <h1>Krümelvolk 3D</h1>
+  <h1>Krümelvolk</h1>
   <p>Aus einer Königin wird ein ganzes Volk.</p>
   <div id="stufen" role="group" aria-label="Schwierigkeit"></div>
   <div id="raeume"></div>
@@ -35,6 +38,7 @@
 <div id="innen" role="dialog" aria-label="Im Nest" hidden></div>
 <div id="fenster" class="fenster" hidden><div class="blatt" role="dialog" aria-modal="true"></div></div>
 
+<script src="version.js"></script>
 <script src="texte.js"></script>
 <script src="ton.js"></script>
 <script src="bild.js"></script>
@@ -51,5 +55,6 @@
 <script src="nest.js"></script>
 <script src="stadt.js"></script>
 <script src="selbsttest.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

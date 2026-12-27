@@ -202,3 +202,17 @@ button{box-shadow:0 2px 0 rgba(43,26,23,.3)}button:active{transform:translateY(1
 .nachrichten{list-style:none;margin:0 0 14px;padding:0}.nachrichten li{padding:7px 0;border-bottom:1px solid #d9cfc0;line-height:1.35}.nachrichten small{display:block;opacity:.75}
 #oben{z-index:12}#ziele{z-index:1}
 #fenster{z-index:40}
+
+/* ---------- Uhr und Platz je nach Bildschirm ---------- */
+#uhr{height:44px;display:grid;align-content:center;justify-items:center;padding:0 10px;border-radius:12px;background:rgba(58,33,25,.82);color:#fff;line-height:1.1;font-variant-numeric:tabular-nums}#uhr b{font-size:17px}#uhr small{display:none;font-size:12px;white-space:nowrap}
+#werte.schlank .zusatz{display:none}
+@media(min-width:1100px) and (min-height:481px){#uhr b{font-size:19px}#uhr small{display:block}#werte{max-width:calc(100vw - 300px)}.wert{padding:4px 10px;font-size:17px}#spiel:not(.schnitt) #gruppen{flex-wrap:wrap;overflow:auto;max-height:142px}}
+@media(min-width:1500px) and (min-height:700px){#mini{width:248px;height:179px}.wert{font-size:19px;padding:5px 13px}#ziele{font-size:17px;max-width:380px}}
+
+/* Kräftige Farben: Farbfilter und zarte Randabdunklung, macht der Browser selbst */
+body.farbig #bild3d{filter:saturate(1.14) contrast(1.05)}
+body.farbig #spiel::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(30,14,40,.26) 100%)}
+
+.liste{display:grid;gap:8px;margin:0 0 14px}.liste button{width:100%;text-align:left}
+#fuss .neu{background:var(--gelb)}
+.blatt a{color:#1c5f7c}

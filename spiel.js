@@ -9,9 +9,23 @@ let szene = null, uhr = 0, pause = false, tempo = 1, wahlOffen = null;
 /* ---------- Speichern ---------- */
 const SCHLUESSEL = 'kruemelvolk3d.v1';
 let stand = { sterne: {}, stufe: 'normal', ton: true, gelesen: {} };
-try { stand = Object.assign(stand, JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}')); } catch (e) { /* ohne Speicher spielbar */ }
-if (!STUFEN[stand.stufe]) stand.stufe = 'normal';
-const sichern = () => { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); return true; } catch (e) { return false; } };
+/* Gespeichertes prüfen: Kaputte Teile fliegen raus, der Rest bleibt. So startet das Spiel auch mit einem beschädigten Spielstand. */
+const istObj = o => !!o && typeof o === 'object' && !Array.isArray(o), zahlIn = (v, a, b) => typeof v === 'number' && v >= a && v <= b, hat = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+function gutesSpiel(s, frei) {
+  return istObj(s) && zahlIn(s.t, 0, 1e8) && ['arb', 'kampf', 'saeure'].every(k => zahlIn(s[k], 0, 400)) && zahlIn(s.arb + s.kampf + s.saeure, 1, 900) && zahlIn(s.volk, 1, 900) && zahlIn(s.brut, 0, 900) && zahlIn(s.zucker, 0, 1e6) && zahlIn(s.eiweiss, 0, 1e6) && zahlIn(s.verloren, 0, 1e7) && [1, 2, 3].includes(s.stufe) && istObj(s.karte) && hat(GROESSEN, s.karte.groesse) && hat(LAND, s.karte.land) && zahlIn(s.karte.karte, 1, 9999)
+    && Object.values(s.kammer || {}).every(v => zahlIn(v, 0, 9)) && (!s.schlange || Array.isArray(s.schlange)) && Array.isArray(s.posten) && s.posten.every(p => Array.isArray(p) && zahlIn(p[1], -500, 2e4) && zahlIn(p[2], -500, 2e4) && (p[3] === undefined || zahlIn(p[3], 0, 1.5))) && Array.isArray(s.orte) && s.orte.every(p => Array.isArray(p) && zahlIn(p[1], -500, 2e4) && zahlIn(p[2], -500, 2e4) && zahlIn(p[3], -1, 1e5))
+    && (frei ? hat(STUFEN, s.schwer) && zahlIn(s.karte.gegner, 1, 3) && zahlIn(s.nestHp, 0, 5000) && Array.isArray(s.spinnen) && s.spinnen.every(p => Array.isArray(p) && zahlIn(p[0], -999, 2e4) && zahlIn(p[1], -999, 2e4)) && Array.isArray(s.ki) && s.ki.length > 0 && s.ki.every(k => istObj(k) && zahlIn(k.x, 0, 2e4) && zahlIn(k.y, 0, 2e4) && zahlIn(k.volk, 0, 9999) && Array.isArray(k.brut)) : Array.isArray(s.verlauf) && s.verlauf.every(v => zahlIn(v, 0, 1e4)) && zahlIn(s.rang, 0, RANG_MAX));
+}
+const RANG_MAX = 7;
+function guterStand(o) {
+  if (!istObj(o)) o = {}; for (const k of ['sterne', 'gelesen']) if (!istObj(o[k])) o[k] = {}; for (const k in o.sterne) if (!zahlIn(o.sterne[k], 0, 3)) delete o.sterne[k]; for (const k in o.gelesen) if (!hat(KARTEN, k)) delete o.gelesen[k];
+  if (!hat(STUFEN, o.stufe)) o.stufe = 'normal'; if (typeof o.ton !== 'boolean') o.ton = true; if (!zahlIn(o.guete, 0, 3)) delete o.guete; if (!Array.isArray(o.fehler)) delete o.fehler; for (const k of ['frei', 'stadtOpt', 'grafik']) if (k in o && !istObj(o[k])) delete o[k];
+  for (const k of ['frei', 'stadtOpt']) if (o[k]) { const q = o[k]; if (!hat(GROESSEN, q.groesse)) delete q.groesse; if (!hat(LAND, q.land)) delete q.land; if (!zahlIn(q.karte, 1, 9999)) delete q.karte; if (!zahlIn(q.gegner, 1, 3)) delete q.gegner; if (!['selten', 'normal', 'oft'].includes(q.oft)) delete q.oft; if (!istObj(q.an)) delete q.an; }
+  if (o.grafik && !['auto', 'ultra', 'schoen', 'mittel', 'spar'].includes(o.grafik.q)) o.grafik.q = 'auto'; if (o.stadt && !gutesSpiel(o.stadt, false)) delete o.stadt; if (o.freiStand && !gutesSpiel(o.freiStand, true)) delete o.freiStand; return o;
+}
+{ const lade = k => { try { const t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } }; let a = lade(SCHLUESSEL); if (!istObj(a)) a = lade(SCHLUESSEL + '.alt'); /* Hauptdatei beschädigt: Sicherung nehmen */ stand = guterStand(Object.assign(stand, a || {})); }
+/* Alle fünf Minuten bleibt eine zweite Fassung liegen */
+let altT = -1e9; const sichern = () => { if (typeof App !== 'undefined' && App.geloescht) return false; try { const t = JSON.stringify(stand); if (performance.now() - altT > 3e5) { altT = performance.now(); try { localStorage.setItem(SCHLUESSEL + '.alt', t); } catch (e) { /* kein Platz für die zweite Fassung */ } } localStorage.setItem(SCHLUESSEL, t); return true; } catch (e) { return false; } };
 const S = () => STUFEN[stand.stufe];
 Ton.an = stand.ton;
 
@@ -61,17 +75,25 @@ const Anzeige = {
   takt() { if (!this.bis && (szene === M2 || szene === M3 || szene === M5) && !pause && performance.now() - this.seit > 9000) $('#hinweis').hidden = true; if (this.bis && performance.now() > this.bis) { this.bis = 0; if (szene === M2 && M2.nr >= 8 && !pause) $('#hinweis').hidden = true; else this.zeige(this.grund, false); } }
 };
 function nachrichten() { fenster('<h2>Nachrichten</h2>' + (Anzeige.log.length ? `<ul class="nachrichten">${Anzeige.log.map(([t, x]) => `<li><small>${M2.nr === 9 ? 'Tag ' + Stadt.datum(t).tag : minuten(t)}</small>${x}</li>`).join('')}</ul>` : '<p>Noch ist nichts passiert.</p>'), [['Weiterspielen', null, 'haupt']]); }
+/* Genug Platz für zusätzliche Werte? */
+const gross = () => vw >= 1100 && vh > 480;
+/* Echte Uhrzeit, auf großen Bildschirmen auch die Spieldauer seit dem Öffnen */
+const Uhr = {
+  sek: 0, takt() { if (!document.hidden && szene !== Menue) this.sek++; this.zeige(); },
+  zeige() { const u = $('#uhr'); if (!u) return; const d = new Date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, m = Math.floor(this.sek / 60), s = m < 60 ? `seit ${m} min` : `seit ${Math.floor(m / 60)} h ${m % 60} min`; if (u.firstChild.textContent !== t) u.firstChild.textContent = t; if (u.lastChild.textContent !== s) u.lastChild.textContent = s; }
+};
+setInterval(() => Uhr.takt(), 1000);
 function tastenleiste() {
-  const t = $('#tasten'); t.innerHTML = '';
+  const t = $('#tasten'); t.innerHTML = '<div id="uhr" role="timer" aria-label="Uhrzeit"><b></b><small></small></div>'; Uhr.zeige();
   const ps = knopf(t, ICON.pause, () => setzePause(!pause), '', 'Pause'); ps.id = 'bPause';
   const tp = knopf(t, '1×', () => { tempo = tempo === 1 ? 2 : 1; tp.textContent = tempo + '×'; }, '', 'Spieltempo'); tempo = 1;
   const m = document.createElement('div'); m.id = 'mehr'; m.hidden = true; const zu = f => (...a) => { m.hidden = true; f(...a); }, reihe = (icon, text, f) => { const b = knopf(m, `${icon}<span>${text}</span>`, f); return b; };
   const mk = knopf(t, ICON.mehr, () => { m.hidden = !m.hidden; }, '', 'Menü: Buch, Ton, Beenden'); mk.id = 'bMehr'; t.append(m); if (szene === M2 && M2.d3) reihe(ICON.auge, 'Ameise folgen', zu(() => M2.d3.folge())); reihe(ICON.buch, 'Forscherbuch', zu(() => buch()));
-  if (szene === M2) { if (M2.nr >= 8) { reihe(ICON.haken, 'Speichern', zu(() => { const ok = (M2.nr === 9 ? Stadt : Frei).sichere(); Ton.spiel(ok ? 'sieg' : 'nein'); Anzeige.meldung(ok ? 'Gespeichert! Du kannst das Spiel jetzt schließen.' : 'Speichern geht hier nicht. Vielleicht ist der Browser im privaten Modus.', !ok, 4); })); reihe(ICON.liste, 'Nachrichten', zu(nachrichten)); } reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); } const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
-  reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Zurück zum Bau?</h2><p>${szene.nr === 9 ? 'Deine Stadt wird gespeichert.' : szene.nr === 8 ? 'Dein Spiel wird gespeichert.' : 'Diese Mission fängt dann von vorne an.'}</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Bau', menue]])));
+  if (szene === M2) { if (M2.nr >= 8) { reihe(ICON.haken, 'Speichern', zu(() => { const ok = (M2.nr === 9 ? Stadt : Frei).sichere(); Ton.spiel(ok ? 'sieg' : 'nein'); Anzeige.meldung(ok ? 'Gespeichert! Du kannst das Spiel jetzt schließen.' : 'Speichern geht hier nicht. Vielleicht ist der Browser im privaten Modus.', !ok, 4); })); reihe(ICON.liste, 'Nachrichten', zu(nachrichten)); } if (M2.d3) reihe(ICON.auge, 'Grafik', zu(grafikFenster)); reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); } const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
+  if (document.fullscreenEnabled) reihe(ICON.rahmen, 'Vollbild', zu(() => App.vollbild())); reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Zurück zum Bau?</h2><p>${szene.nr === 9 ? 'Deine Stadt wird gespeichert.' : szene.nr === 8 ? 'Dein Spiel wird gespeichert.' : 'Diese Mission fängt dann von vorne an.'}</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Bau', menue]])));
 }
 function steuerHilfe() {
-  const f = [['Tippen', 'Ameisen auswählen, dann Ziel antippen'], ['Doppelt tippen', 'alle gleichen im Bild auswählen'], ['Nest doppelt tippen', 'hinein: Kammern verbessern'], ['Kurz halten und ziehen', 'Rahmen um Ameisen aufziehen'], ['Tippen, gleich nochmal aufsetzen und ziehen', 'Rahmen, ganz schnell'], ['1 Finger ziehen', 'Karte schieben'], ['2 Finger auf und zu', 'näher heran oder weiter weg'], ['2 Finger drehen', 'Karte drehen'], ['2 Finger hoch oder runter', 'Karte neigen']], m = [['Linksklick', 'auswählen, doppelt: alle gleichen'], ['Links ziehen', 'Rahmen um Ameisen'], ['Rechtsklick', 'Befehl: gehen, sammeln, angreifen'], ['Umschalt + Rechtsklick', 'Aufgabe hinten anhängen'], ['Mausrad', 'zoomen'], ['Rechts ziehen, Bildrand, WASD', 'Karte schieben'], ['Mitte ziehen, Q E, R F', 'drehen und neigen'], ['Strg + 1 bis 9', 'Auswahl speichern, 1 bis 9 holt sie'], ['Nest doppelt anklicken oder K', 'hinein: Kammern verbessern'], ['B, H, Punkt', 'Bauen, Nest, freie Ameisen'], ['Leertaste', 'Pause']], t = l => `<table class="hilfe">${l.map(q => `<tr><th>${q[0]}</th><td>${q[1]}</td></tr>`).join('')}</table>`;
+  const f = [['Tippen', 'Ameisen auswählen, dann Ziel antippen'], ['Doppelt tippen', 'alle gleichen im Bild auswählen'], ['Nest doppelt tippen', 'hinein: Kammern verbessern'], ['Kurz halten und ziehen', 'Rahmen um Ameisen aufziehen'], ['Tippen, gleich nochmal aufsetzen und ziehen', 'Rahmen, ganz schnell'], ['1 Finger ziehen', 'Karte schieben'], ['2 Finger auf und zu', 'näher heran oder weiter weg'], ['2 Finger drehen', 'Karte drehen'], ['2 Finger hoch oder runter', 'Karte neigen']], m = [['Linksklick', 'auswählen, doppelt: alle gleichen'], ['Links ziehen', 'Rahmen um Ameisen'], ['Rechtsklick', 'Befehl: gehen, sammeln, angreifen'], ['Umschalt + Rechtsklick', 'Aufgabe hinten anhängen'], ['Umschalt beim Bauen', 'gleich mehrere vom selben Gebäude'], ['Mausrad', 'zoomen'], ['Rechts ziehen, Bildrand, WASD', 'Karte schieben'], ['Mitte ziehen, Q E, R F', 'drehen und neigen'], ['Strg + 1 bis 9', 'Auswahl speichern, 1 bis 9 holt sie'], ['Nest doppelt anklicken oder K', 'hinein: Kammern verbessern'], ['B, H, Punkt', 'Bauen, Nest, freie Ameisen'], ['Leertaste', 'Pause']], t = l => `<table class="hilfe">${l.map(q => `<tr><th>${q[0]}</th><td>${q[1]}</td></tr>`).join('')}</table>`;
   fenster(`<h2>Steuerung</h2>${zeiger === 'mouse' ? t(m) + '<details><summary>Mit den Fingern</summary>' + t(f) : t(f) + '<details><summary>Mit Maus und Tastatur</summary>' + t(m)}</details>`, [['Weiterspielen', null, 'haupt']]);
 }
 function tonKnopf(e) { const b = knopf(e, stand.ton ? ICON.an : ICON.aus, () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); b.innerHTML = stand.ton ? ICON.an : ICON.aus; sichern(); }, '', 'Ton an oder aus'); }
@@ -165,7 +187,7 @@ function menue() {
   const s = $('#stufen'); s.innerHTML = ''; for (const k in STUFEN) { const b = knopf(s, STUFEN[k].t, () => { stand.stufe = k; sichern(); s.querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e === b)); }, '', `${STUFEN[k].t}: ${STUFEN[k].x}`); b.setAttribute('aria-pressed', k === stand.stufe); }
   if (typeof Welt3D !== 'undefined') $('#menue>p').textContent = M2.d3 ? 'Acht Missionen, ein Ameisenjahr.' : 'Hier geht nur 2D. ' + Welt3D.status.grund;
   const fk = $('#freiKnopf'); fk.innerHTML = ''; knopf(fk, 'Freies Spiel', () => Frei.wahl(), 'haupt'); knopf(fk, 'Ameisenstadt', () => Stadt.wahl(), 'haupt');
-  const f = $('#fuss'); f.innerHTML = ''; knopf(f, ICON.buch, () => buch(), '', 'Forscherbuch'); tonKnopf(f); Menue.passe();
+  const f = $('#fuss'); f.innerHTML = ''; knopf(f, ICON.buch, () => buch(), '', 'Forscherbuch'); tonKnopf(f); knopf(f, ICON.mehr, () => App.mehr(), '', 'Mehr: Grafik, Spielstand, Über das Spiel'); if (typeof App !== 'undefined' && App.neu) knopf(f, 'Neue Version laden', () => location.reload(), 'neu'); Menue.passe();
 }
 function einleitung(i) { const m = MISSIONEN[i]; fenster(`<h2>${i + 1}. ${m.t}</h2><p>${m.x}</p><p class="regel">Schwierigkeit: ${S().t}. ${S().x}.${FELD[i] && typeof Welt3D !== 'undefined' ? (M2.d3 ? '<br>Ansicht: 3D' : '<br>Ansicht: 2D. ' + Welt3D.status.grund) : ''}</p>`, [['Los gehts', () => lies(m.neu, () => starte(i, i === 1 && !stand.lehre), i === 1 && !stand.lehre ? 'Einführung starten' : 'Mission starten'), 'haupt'], ...(i === 1 && stand.lehre ? [['Mit Einführung', () => starte(1, true)]] : []), ['Zurück', null]]); }
 function starte(i, lehre) {
@@ -380,8 +402,15 @@ let groesseT = 0; addEventListener('resize', () => { clearTimeout(groesseT); gro
 
 /* ================= SCHLEIFE ================= */
 /* Bildgüte anpassen: bei Rucklern eine Stufe sparsamer. Bringt selbst die sparsamste Stufe nichts (etwa im Stromsparmodus mit festen 30 Bildern), zurück zum schönen Bild. Die Stufe wird gemerkt, beim nächsten Start aber wieder eine bessere versucht. */
+/* Grafikstufe beim Start: feste Wahl aus dem Menü oder passend zum Gerät. War das Gerät neulich zu langsam, bleibt es sparsamer. */
+const GRAFIK = { auto: 'Automatisch', ultra: 'Ultra', schoen: 'Schön', mittel: 'Mittel', spar: 'Sparsam' };
+function grafikStufe() { const q = stand.grafik && stand.grafik.q; if (q && q !== 'auto') return { ultra: -1, schoen: 0, mittel: 1, spar: 3 }[q]; const e = M2.d3.empfehlung(); return stand.guete ? Math.max(e, stand.guete - 1) : e; }
+function grafikFenster() {
+  const o = stand.grafik = Object.assign({ q: 'auto' }, stand.grafik || {}), d3 = M2.d3, vor = JSON.stringify(o), name = () => ['Ultra', 'Schön', 'Mittel', 'Sparsam', 'Sehr sparsam'][d3.ultra() ? 0 : d3.stufe() + 1], chip = d3.geraet().replace(/^ANGLE \(([^,]*, )?/, '').replace(/ ?(\(0x|Direct3D|OpenGL|Vulkan).*$/, '').replace(/[,)]+$/, '').slice(0, 60), b = fenster(`<h2>Grafik</h2><p id="grafikInfo"></p><div id="grafikopt"></div>`, [['Fertig', () => { if (JSON.stringify(o) !== vor) d3.neuesLand(); }, 'haupt']]), e = b.querySelector('#grafikopt'), info = () => { b.querySelector('#grafikInfo').textContent = `Gerade: ${name()}.${chip ? ` Dein Grafikchip: ${chip}.` : ''}`; };
+  Stadt.reihe(e, 'Qualität', Object.entries(GRAFIK), o.q, k => { o.q = k; if (k === 'auto') { delete stand.guete; gueteFest = false; gueteStart = 0; } d3.setzeStufe(grafikStufe()); info(); }); const d = document.createElement('div'); d.className = 'optreihe'; d.innerHTML = '<b>Effekte</b>'; for (const [k, t] of [['schatten', 'Schatten'], ['wolken', 'Wolkenschatten'], ['wasser', 'Glitzerndes Wasser'], ['leben', 'Schmetterlinge und Pollen'], ['gras', 'Dichte Wiese'], ['farben', 'Kräftige Farben']]) { const q = knopf(d, t, () => { o[k] = o[k] === false; q.setAttribute('aria-pressed', o[k] !== false); d3.effekte(); sichern(); }); q.setAttribute('aria-pressed', o[k] !== false); } e.append(d); info();
+}
 let gueteFest = false, gueteStart = 0;
-function guete(zeit) { if (gueteFest || zeit <= .024) return; if (!gueteStart) gueteStart = zeit; if (szene.sparen()) { stand.guete = szene.d3.stufe(); sichern(); } else { gueteFest = true; if (zeit > gueteStart * .9) { szene.d3.setzeStufe(1); stand.guete = 1; sichern(); } } }
+function guete(zeit) { if (gueteFest || zeit <= .024 || (stand.grafik && stand.grafik.q && stand.grafik.q !== 'auto')) return; if (!gueteStart) gueteStart = zeit; if (szene.sparen()) { stand.guete = szene.d3.stufe(); sichern(); } else { gueteFest = true; if (zeit > gueteStart * .9) { szene.d3.setzeStufe(1); stand.guete = 1; sichern(); } } }
 let letzte = 0, rest = 0, anzT = 0, mess = 0, messN = 0;
 /* Strom sparen: Bildschirme mit 120 Hz bekommen 60 Bilder, das Menü 30. In der Pause und hinter Fenstern wird nur gezeichnet, wenn sich etwas tut. */
 let wachBis = 0, ruheBild = 0; const wecke = () => { wachBis = performance.now() + 600; }; for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'resize']) addEventListener(e, wecke, { passive: true, capture: true });
@@ -397,6 +426,6 @@ function bild(t) {
   /* Langsames Gerät: Auflösung senken statt ruckeln */
   if (roh < .2 && !still) { mess += roh; if (++messN >= 90) { const zeit = mess / messN; if (szene.sparen) guete(zeit); else if (zeit > .024 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - .5); const c = { ...cam }; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); Object.assign(cam, c); } mess = messN = 0; } }
 }
-Bild.lade(); if (typeof Welt3D !== 'undefined') { Welt3D.anmelden(M2); if (M2.d3 && stand.guete) M2.d3.setzeStufe(stand.guete - 1); }
-szene = Menue; vw = innerWidth; vh = innerHeight; groesse(); menue(); requestAnimationFrame(t => { letzte = t; bild(t); });
+Bild.lade(); if (typeof Welt3D !== 'undefined') { Welt3D.anmelden(M2); }
+szene = Menue; vw = innerWidth; vh = innerHeight; groesse(); if (M2.d3) M2.d3.setzeStufe(grafikStufe()); menue(); requestAnimationFrame(t => { letzte = t; bild(t); });
 if (document.fonts) document.fonts.ready.then(() => { if (szene === Menue) Menue.passe(); });

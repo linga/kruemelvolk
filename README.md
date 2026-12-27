@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.13 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.14.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -57,7 +57,7 @@ Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das 
 ## Ameisenstadt
 Endlos bauen ohne andere Völker, vom Lager bis zum Ameisenreich (350 Ameisen). Man kann nicht verlieren. Ein Tag dauert 80 Sekunden, ein Jahr 12 Tage. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz, „Speichern“ steht auch im Menü. Das Freie Spiel speichert genauso.
 
-Karten: klein 2400 × 1760, mittel 3000 × 2200, groß 3700 × 2700. Ältere Städte behalten alles und rücken in die Mitte der größeren Karte.
+Karten: klein 4600 × 3340, mittel 6900 × 5000, groß 10000 × 7250. Ältere Städte behalten alles und rücken in die Mitte der größeren Karte.
 
 Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht geschützten Nestern und werden stärker, wenn die Stadt gut damit fertig wird. Kleine Völker werden geschont. Unter „Nachrichten“ im Menü steht, was in der Stadt passiert ist, im Bild erscheinen nur die wichtigen Meldungen.
 

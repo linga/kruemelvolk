@@ -57,7 +57,7 @@ Object.assign(M2, {
   tipp(px, py, doppelt = false, maus = false, dazu = false) {
     const [x, y] = welt(px, py), drin = x > 0 && y > 0 && x < this.W && y < this.H, boden = () => { const p = this.schiebeRaus([x, y], 30); return { x: p[0], y: p[1] }; }, m = this.modus; if (!drin) { if (!m) this.abwaehlen(); return; } const z = this.zielUnter(x, y, px, py);
     if (m === 'danach') { this.ordne([...this.sel], z || boden(), true); const t = this.selTr(); if (t) this.modusText(`Aufgabe ${t.plan.length + 1}: ${this.name(z || boden())}. Noch ein Ziel?`); return; }
-    if (m === 'bauen') return this.gruende(x, y); if (m === 'treff') { this.setzeModus(null); return this.setzeTreff(z || boden()); }
+    if (m === 'bauen') return this.gruende(x, y, dazu || this.bauMehr); if (m === 'treff') { this.setzeModus(null); return this.setzeTreff(z || boden()); }
     const pl = this.plaetze && this.plaetze.find(p => Math.hypot(p.x - x, p.y - y) < 72), a = this.ameiseBei(px, py, zeiger === 'mouse' ? 15 : 22), nd = Math.hypot(x - this.nest.x, y - this.nest.y), amNest = nd < Math.max(62, 26 / cam.z), kern = nd < Math.max(42, 20 / cam.z);
     if (this.sel.size && !dazu) {
       if (z) return void this.ordne([...this.sel], z); if (this.bauListe && !amNest) { this.bauListe = false; return this.leiste(); } if (amNest) return doppelt ? Innen.auf() : this.waehleNest(); const b = this.bauBei(x, y); if (b) return this.waehleBau(b); if (a) return this.waehle(doppelt ? this.sichtbareWie(a) : this.mitGruppe(a)); if (maus) return this.abwaehlen(); if (pl) return this.f.platzBlatt.call(this, pl); return void this.ordne([...this.sel], boden());
@@ -81,7 +81,7 @@ Object.assign(M2, {
 
   /* ---------- Leiste: zeigt nur, was zur Auswahl passt ---------- */
   befehle() {
-    const b = [], arm = (z, e) => this.zucker < z || this.eiweiss < e, pr = (z, e) => `${z ? z + ICON.zucker : ''}${e ? e + ICON.eiweiss : ''}`; if (this.modus) return [['fertig', ICON.haken, 'Fertig', '', '']];
+    const b = [], arm = (z, e) => this.zucker < z || this.eiweiss < e, pr = (z, e) => `${z ? z + ICON.zucker : ''}${e ? e + ICON.eiweiss : ''}`; if (this.modus) return [...(this.modus === 'bauen' && this.bauMax(this.bauArt) - this.zahlBau(this.bauArt) > 1 ? [['mehrere', ICON.liste, 'Mehrere', '', this.bauMehr ? 'an' : '']] : []), ['fertig', ICON.haken, 'Fertig', '', '']];
     const X = this.f.extra, extra = () => { if (X) { const an = X.bereit.call(this); b.push(['extra', ICON[X.icon], X.name, typeof X.preis === 'function' ? X.preis() : X.preis, an === null ? '' : an ? 'bereit' : 'arm']); } }, ei = n => ['ei' + (n > 1 ? n : ''), ICON.brut, n > 1 ? n + ' Eier' : 'Ei', pr(0, n * 2), this.eiweiss < n * 2 ? 'arm' : ''];
     if (this.bauListe) { for (const art of BAUBAR[this.nr] || []) { const q = BAU[art]; b.push(['bau_' + art, ICON[q.icon], q.kurz, this.stufe < q.stufe ? 'Stufe ' + q.stufe : this.zahlBau(art) >= this.bauMax(art) ? 'gebaut' : pr(q.z, q.e), this.bauGrund(art) ? 'arm' : '']); } b.push(['zurueck', ICON.weg, 'Zurück', '', '']); return b; }
     if (this.sel.size) { const arb = [...this.sel].some(a => a.k === 'arb'); if (this.sel.size > 1) b.push(['halb', torte(.5), 'Hälfte', '', '']); b.push(['danach', ICON.liste, 'Danach', '', this.selTr() ? '' : 'arm']); if (arb) b.push(['bauen', ICON.schaufel, 'Bauen', '', '']); b.push(['heim', ICON.heim, 'Ins Nest', '', ''], ['ab', ICON.weg, 'Fertig', '', '']); return b; }
@@ -95,7 +95,7 @@ Object.assign(M2, {
   tu(id) {
     Ton.start(); const l = [...this.sel]; if (id.startsWith('bau_')) { const art = id.slice(4), g2 = this.bauGrund(art); if (g2) { Ton.spiel('nein'); return Anzeige.meldung(g2, true, 6); } this.bauArt = art; this.setzeModus('bauen'); return Anzeige.meldung(BAU[art].x, false, 6); }
     switch (id) {
-      case 'fertig': return this.setzeModus(null); case 'ei': return this.eier(1); case 'ei5': return this.eier(5); case 'kampf': case 'saeure': return this.zuechte(id); case 'stufe': return this.ausbau(); case 'innen': return Innen.auf(); case 'abbruch': return this.selBau && this.abbruch(this.selBau); case 'treff': return this.setzeModus('treff'); case 'extra': return this.f.extra.tun.call(this);
+      case 'fertig': this.bauMehr = false; return this.setzeModus(null); case 'mehrere': this.bauMehr = !this.bauMehr; Ton.spiel('tipp'); return this.leiste(); case 'ei': return this.eier(1); case 'ei5': return this.eier(5); case 'kampf': case 'saeure': return this.zuechte(id); case 'stufe': return this.ausbau(); case 'innen': return Innen.auf(); case 'abbruch': return this.selBau && this.abbruch(this.selBau); case 'treff': return this.setzeModus('treff'); case 'extra': return this.f.extra.tun.call(this);
       case 'bauen': this.bauListe = true; Ton.spiel('tipp'); return this.leiste(); case 'zurueck': this.bauListe = false; return this.leiste(); case 'halb': return this.haelfte(); case 'danach': return this.setzeModus('danach'); case 'heim': this.heimRufen(l); return this.abwaehlen(); case 'ab': return this.abwaehlen();
       case 'freie': return this.waehleFreie(); case 'nest': return this.waehleNest();
     }

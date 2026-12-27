@@ -1,6 +1,10 @@
 'use strict';
 /* ================= MISSION 2: Erste Arbeiterinnen (Blick von oben) ================= */
 const FARBE = { zucker: '#e0186b', eiweiss: '#00827c', wache: '#d96a00' };
+/* Sekunden, die eine Ameise an der Futterstelle beschäftigt ist */
+const ERNTE = { laeuse: 1.8, eis: 1.1, apfel: 1.6 };
+/* Platz des i-ten Stücks in einem Haufen: So sieht man, wie viel noch da ist */
+const haufen = (o, i) => { if (!i) return [o.x, o.y, 0]; const w = -1.35 + i * 2.05 + (o.x % 7) * .1, q = o.d.r * (.95 + Math.floor((i - 1) / 4) * .7); return [o.x + Math.cos(w) * q * 1.15, o.y + Math.sin(w) * q * .85, (i * 1.7 + o.y % 3) % 3.1 - 1.5]; };
 const M2 = {
   nr: 1, W: 1800, H: 1300, nest: { x: 900, y: 660 }, zielVolk: 45, zielZucker: 80,
   hind: [], f: null, bgs: {},
@@ -39,12 +43,14 @@ const M2 = {
   freieSicht(a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], q = dx * dx + dy * dy || 1; for (const h of this.hind) { const k = clamp(((h.x - a[0]) * dx + (h.y - a[1]) * dy) / q, 0, 1), x = a[0] + dx * k - h.x, y = a[1] + dy * k - h.y, R = h.r + 25; if (x * x + y * y < R * R) return false; } return true; },
   knoten() {
     if (this.netz) return this.netz; const p = []; for (const h of this.hind) for (let i = 0; i < 12; i++) { const w = i / 12 * TAU, R = (h.r + 26) / Math.cos(Math.PI / 12) + 1, x = h.x + Math.cos(w) * R, y = h.y + Math.sin(w) * R; if (x > 12 && y > 12 && x < this.W - 12 && y < this.H - 12 && !this.hind.some(o => o !== h && Math.hypot(o.x - x, o.y - y) < o.r + 26)) p.push([x, y]); }
-    return this.netz = { p, n: p.map(a => p.map(b => a !== b && this.freieSicht(a, b) ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0)) };
+    /* Nachbarn erst ausrechnen, wenn die Suche dort vorbeikommt. Auf großen Karten zählen nur Nachbarn in der Nähe. */
+    const zeilen = [], weit = this.hind.length > 40 ? 950 : 1e9, n = i => zeilen[i] || (zeilen[i] = p.map(b => { const a = p[i], d = Math.hypot(a[0] - b[0], a[1] - b[1]); return a !== b && d < weit && this.freieSicht(a, b) ? d : 0; }));
+    return this.netz = { p, n };
   },
   weg(ax, ay, bx, by) {
     const A = [ax, ay], B = [bx, by], a = this.schiebeRaus([ax, ay], 27), b = this.schiebeRaus([bx, by], 27); let ecken = [a, b];
     if (!this.freieSicht(a, b)) { const { p, n } = this.knoten(), N = p.length, d = p.map(q => this.freieSicht(a, q) ? Math.hypot(a[0] - q[0], a[1] - q[1]) : 1e9), vor = new Array(N).fill(-1), zu = new Array(N).fill(false), luft = p.map(q => Math.hypot(q[0] - b[0], q[1] - b[1])); let best = 1e9, ende = -1;
-      for (;;) { let i = -1; for (let k = 0; k < N; k++) if (!zu[k] && d[k] < 1e9 && (i < 0 || d[k] + luft[k] < d[i] + luft[i])) i = k; if (i < 0 || d[i] + luft[i] >= best) break; zu[i] = true; if (this.freieSicht(p[i], b)) { const l = d[i] + Math.hypot(p[i][0] - b[0], p[i][1] - b[1]); if (l < best) { best = l; ende = i; } } for (let k = 0; k < N; k++) if (n[i][k] && d[i] + n[i][k] < d[k]) { d[k] = d[i] + n[i][k]; vor[k] = i; } }
+      for (;;) { let i = -1; for (let k = 0; k < N; k++) if (!zu[k] && d[k] < 1e9 && (i < 0 || d[k] + luft[k] < d[i] + luft[i])) i = k; if (i < 0 || d[i] + luft[i] >= best) break; zu[i] = true; if (this.freieSicht(p[i], b)) { const l = d[i] + Math.hypot(p[i][0] - b[0], p[i][1] - b[1]); if (l < best) { best = l; ende = i; } } const z = n(i); for (let k = 0; k < N; k++) if (z[k] && d[i] + z[k] < d[k]) { d[k] = d[i] + z[k]; vor[k] = i; } }
       if (ende >= 0) { const m = []; for (let i = ende; i >= 0; i = vor[i]) m.push(p[i]); ecken = [a, ...m.reverse(), b]; } }
     ecken = [A, ...ecken, B]; const o = [A]; let l = 0; for (let i = 1; i < ecken.length; i++) { const u = ecken[i - 1], v = ecken[i], q = Math.hypot(v[0] - u[0], v[1] - u[1]); l += q; for (let k = 1, c = Math.ceil(q / 12); k <= c; k++) o.push([u[0] + (v[0] - u[0]) * k / c, u[1] + (v[1] - u[1]) * k / c]); } o.lang = l; return o;
   },
@@ -80,7 +86,7 @@ const M2 = {
   bei(tr, s) { const f = clamp(s, 0, tr.L) / 8, i = Math.min(tr.pts.length - 1, Math.floor(f)), j = Math.min(tr.pts.length - 1, i + 1), a = tr.pts[i], b = tr.pts[j], k = f - i; P[0] = a[0] + (b[0] - a[0]) * k; P[1] = a[1] + (b[1] - a[1]) * k; P[2] = b[0] - a[0]; P[3] = b[1] - a[1]; return P; },
   gehe(a, x, y, v, dt) {
     const dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy); if (d < .5) return d; const w = Math.atan2(dy, dx); let dw = w - a.a; dw = Math.atan2(Math.sin(dw), Math.cos(dw)); a.a += dw * Math.min(1, dt * 12); const s = Math.min(d, v * dt); a.x += dx / d * s; a.y += dy / d * s; a.ph += s * .16;
-    for (const h of this.hind) { const nx = a.x - h.x, ny = a.y - h.y, q = Math.hypot(nx, ny) || 1, R = h.r + 7; if (q < R) { /* am Hindernis entlanggleiten, zur Zielseite hin */ const k = (dy * nx - dx * ny >= 0 ? 1 : -1) * s; a.x = h.x + nx / q * R - ny / q * k; a.y = h.y + ny / q * R + nx / q * k; } } return d;
+    for (const h of this.hind) { const nx = a.x - h.x, ny = a.y - h.y, R = h.r + 7; if (nx > R || nx < -R || ny > R || ny < -R) continue; const q = Math.hypot(nx, ny) || 1; if (q < R) { /* am Hindernis entlanggleiten, zur Zielseite hin */ const k = (dy * nx - dx * ny >= 0 ? 1 : -1) * s; a.x = h.x + nx / q * R - ny / q * k; a.y = h.y + ny / q * R + nx / q * k; } } return d;
   },
   folge(a, dir, v, dt) { const p = this.bei(a.tr, a.s), l = Math.hypot(p[2], p[3]) || 1, x = p[0] - p[3] / l * a.off, y = p[1] + p[2] / l * a.off; if (this.gehe(a, x, y, v * 1.5, dt) < 22) a.s = clamp(a.s + dir * v * dt, 0, a.tr.L); },
   lagere(art, n, x, y) { this[art] += n; Ton.spiel('futter'); this.texte.push({ x, y: y - 24, t: 1.3, s: '+' + n, f: FARBE[art] }); },
@@ -98,9 +104,10 @@ const M2 = {
         case 'bereit': if ((a.t -= dt) <= 0) a.st = Math.hypot(a.x - a.tr.b.x, a.y - a.tr.b.y) > 110 ? 'anreise' : 'hin'; break;
         case 'anreise': if (this.gehe(a, a.tr.b.x, a.tr.b.y, v, dt) < 40) { a.st = 'hin'; a.s = 0; } break;
         case 'marsch': this.marschiere(a, v, dt); break;
-        case 'hin': this.folge(a, 1, v, dt); if (a.s >= a.tr.L) { const o = a.tr.ort; if (a.tr.foe) { a.st = 'kampf'; a.foe = a.tr.foe; a.befehl = true; } else if (!o) { a.st = 'wache'; a.t = 0; } else if (!lebt(o)) { this.leer(a.tr); if (a.st === 'hin') this.geheWeiter(a); } else if (o.n < 1) { a.st = 'melk'; } else if (o.d.need === 1) { o.n--; a.last = o.d; a.st = 'zurueck'; if (!lebt(o)) this.leer(a.tr); } else { a.st = 'warte'; a.t = 0; } } break;
-        case 'warte': { const o = a.tr.ort, w = a.ph0 = a.ph0 || Math.random() * TAU; if (o.n <= 0) { this.leer(a.tr); if (a.st === 'warte') this.geheWeiter(a); break; } this.gehe(a, o.x + Math.cos(w) * o.d.r, o.y + Math.sin(w) * o.d.r, 60, dt); break; }
-        case 'melk': { const o = a.tr.ort, w = a.ph0 = a.ph0 || Math.random() * TAU; if (!lebt(o)) { this.leer(a.tr); if (a.st === 'melk') this.geheWeiter(a); } else if (o.n >= 1) { o.n--; a.last = o.d; a.st = 'zurueck'; } else this.gehe(a, o.x + Math.cos(w) * o.d.r * .8, o.y + Math.sin(w) * o.d.r * .8, 40, dt); break; }
+        case 'hin': this.folge(a, 1, v, dt); if (a.s >= a.tr.L) { const o = a.tr.ort; if (a.tr.foe) { a.st = 'kampf'; a.foe = a.tr.foe; a.befehl = true; } else if (!o) { a.st = 'wache'; a.t = 0; } else if (!lebt(o)) { this.leer(a.tr); if (a.st === 'hin') this.geheWeiter(a); } else if (o.d.need === 1) { a.st = 'melk'; a.t = ERNTE[o.art] || 1.2; a.ph0 = Math.atan2(a.y - o.y, a.x - o.x) + (Math.random() - .5) * 1.5; } else { a.st = 'warte'; a.t = 0; } } break;
+        case 'warte': { const o = a.tr.ort, w = a.ph0 = a.ph0 || Math.random() * TAU; if (o.n <= 0) { this.leer(a.tr); if (a.st === 'warte') this.geheWeiter(a); break; } if (this.gehe(a, o.x + Math.cos(w) * o.d.r, o.y + Math.sin(w) * o.d.r, 60, dt) < 12) a.t += dt; break; }
+/* Ernten dauert: Läuse mit den Fühlern streicheln, Eis lecken, Apfel abbeißen */
+        case 'melk': { const o = a.tr.ort, w = a.ph0 = a.ph0 || Math.random() * TAU; if (!lebt(o)) { this.leer(a.tr); if (a.st === 'melk') this.geheWeiter(a); break; } const q = o.d.r * (o.laeuse !== undefined ? .7 : .85), x = o.x + Math.cos(w) * q, y = o.y + Math.sin(w) * q * .8; if (this.gehe(a, x, y, 60, dt) > 9) break; a.dran = true; const z = w + Math.PI; a.a += Math.atan2(Math.sin(z - a.a), Math.cos(z - a.a)) * Math.min(1, dt * 9); if ((a.t -= dt) <= 0 && o.n >= 1) { o.n--; a.last = o.d; a.dran = false; a.st = 'zurueck'; if (!lebt(o)) this.leer(a.tr); } break; }
         case 'wache': if ((a.t -= dt) <= 0) { const p = this.bei(a.tr, a.tr.L), w = Math.random() * TAU, q = Math.random() * 60; a.zx = p[0] + Math.cos(w) * q; a.zy = p[1] + Math.sin(w) * q; a.t = 1 + Math.random() * 2; } this.gehe(a, a.zx, a.zy, 44, dt); break;
         case 'zurueck': this.folge(a, -1, a.last ? v * .8 : v, dt); if (a.s <= 4) this.daheim(a); break;
         case 'heim': if (this.gehe(a, a.b.x, a.b.y, v, dt) < 24) this.daheim(a); break;
@@ -110,7 +117,7 @@ const M2 = {
     /* Gruppen packen an */
     for (const tr of this.spuren) {
       const o = tr.ort; if (!o || o.d.need === 1) continue; let w = this.ameisen.filter(a => a.tr === tr && a.st === 'warte');
-      if (w.length >= o.d.need && o.n > 0) { w = w.slice(0, o.d.need); o.n--; const l = { tr, d: o.d, art: o.art, s: tr.L, x: o.x, y: o.y, a: w, sw: 0 }; for (const a of w) a.st = 'trag'; this.lasten.push(l); if (o.n <= 0) this.leer(tr); tr.warteSeit = 0; }
+      const griff = w.filter(a => a.t > 1); /* erst eine Sekunde zupacken */ if (griff.length >= o.d.need && o.n > 0) { w = griff.slice(0, o.d.need); o.n--; const l = { tr, d: o.d, art: o.art, s: tr.L, x: o.x, y: o.y, a: w, sw: 0 }; for (const a of w) a.st = 'trag'; this.lasten.push(l); if (o.n <= 0) this.leer(tr); tr.warteSeit = 0; }
       else if (w.length && !tr.tot) { let alle = 0; for (const a of this.ameisen) if (a.tr === tr) alle++; if (alle < o.d.need && (tr.warteSeit += dt) > 3) { tr.warteSeit = -9; Ton.spiel('nein'); Anzeige.meldung(`Hier sind ${alle}. Zum Tragen braucht ihr ${o.d.need}. Wie viele fehlen? Tippe auf Gruppe ${tr.nr} und verstärke sie.`, true, 7); } }
     }
     for (const l of this.lasten) {
@@ -126,12 +133,12 @@ const M2 = {
       if (!tr.ort && !tr.foe && tr.plan.length && this.ameisen.some(a => a.tr === tr && a.st === 'wache') && (tr.wz += dt) > 20) this.weiter(tr);
     }
     if ((this.bauUhr -= dt) <= 0) { this.bauUhr = 1; this.verteile(); }
-    for (const tr of this.spuren) if (tr.tot && !this.ameisen.some(a => a.tr === tr) && !this.lasten.some(l => l.tr === tr)) tr.alpha -= dt * .8; this.spuren = this.spuren.filter(t => t.alpha > 0); this.orte = this.orte.filter(lebt);
+    for (const tr of this.spuren) if (tr.tot && !this.ameisen.some(a => a.tr === tr) && !this.lasten.some(l => l.tr === tr)) tr.alpha -= dt * .13; this.duften(dt); this.spuren = this.spuren.filter(t => t.alpha > 0); this.orte = this.orte.filter(lebt);
     this.kaempfe(dt); this.bautenTakt(dt); this.kammerTakt(dt);
     /* Neues Futter und Überfälle */
     if (!T && this.f.nachschub && (this.naechstesFutter -= dt) <= 0) { this.naechstesFutter = 32; if (this.orte.length < 10) for (let i = 0; i < 30; i++) { const w = Math.random() * TAU, q = 260 + Math.random() * 330, x = N.x + Math.cos(w) * q, y = N.y + Math.sin(w) * q; if (x < 60 || y < 60 || x > this.W - 60 || y > this.H - 60 || this.hind.some(h => Math.hypot(h.x - x, h.y - y) < h.r + 45) || this.orte.some(o => Math.hypot(o.x - x, o.y - y) < 140) || (this.plaetze && this.plaetze.some(p => Math.hypot(p.x - x, p.y - y) < 130)) || this.gegner.some(f => f.art === 'spinne' && Math.hypot(f.hx - x, f.hy - y) < 380)) continue; /* nie im Revier der Spinne */ let suess = 0; for (const o of this.orte) if (o.d.art === 'zucker' && !o.laeuse) suess += o.n * o.d.wert; const art = suess < 60 && this.nr !== 3 ? 'eis' : Math.random() < .62 ? 'fliege' : 'krumen'; /* Zucker geht nie ganz aus */ this.orte.push({ art, x, y, n: art === 'eis' ? 70 : 1 + Math.floor(Math.random() * 3), d: FUTTER[art] }); if (art === 'eis') Anzeige.meldung('Platsch! Jemand hat wieder Eis verkleckert. Sieh dich um!'); break; } }
     if (!T && this.f.raub && (this.naechsterRaub -= dt) <= 0) { this.naechsterRaub = st.raubAlle; const links = Math.random() < .5, k = this.neuerGegner('kaefer', links ? -60 : this.W + 60, 300 + Math.random() * 700); this.gegner.push(k); Ton.spiel('alarm'); Anzeige.meldung('Ein Laufkäfer kommt zum Nest! Tippe ihn an, um anzugreifen.', true, 5); }
-    Ton.gefahr = this.gegner.some(f => f.art !== 'spinne' && f.art !== 'feindnest' && f.st !== 'weg' && (!f.ki || (f.spieler && f.st === 'hin')) || f.n > 0);
+    Ton.spannung = this.gegner.some(f => f.art === 'marienkaefer') || (this.nr === 9 && (this.plaene.length > 0 || this.wetter.art !== 'sonne')); Ton.gefahr = !!this.stoss || (this.nr === 9 && this.schritte.length > 0) || this.gegner.some(f => f.art !== 'spinne' && f.art !== 'feindnest' && f.art !== 'marienkaefer' && f.st !== 'weg' && (!f.ki || (f.spieler && f.st === 'hin')) || f.n > 0);
     for (const x of this.texte) { x.t -= dt; x.y -= 26 * dt; } this.texte = this.texte.filter(x => x.t > 0);
     if (T) return; if (this.f.takt) this.f.takt.call(this, dt); this.stossTakt(dt);
     const zl = this.f.ziele.call(this); if (this.f.fertig ? this.f.fertig.call(this) : zl.every(z => z[1])) { this.fertig = true; this.anzeige(); if (this.f.ende) return this.f.ende.call(this, true); const [ti, tx, st3] = this.f.sieg.call(this), z = this.f.zeit(); return ergebnis(this.nr, ti, tx, [['Mission geschafft', true], [`Schneller als ${minuten(z)} (${minuten(this.t)})`, this.t < z], st3]); }
@@ -141,7 +148,7 @@ const M2 = {
   neuerStoss(x, y, r, von, t) { this.stoss = { x, y, r, von, t, t0: t, weg: false }; Ton.spiel('alarm'); },
   ducke() { const s = this.stoss; if (!s || s.weg) return; s.weg = true; Ton.spiel('tipp'); for (const a of [...this.ameisen, ...(this.pr || [])]) { const dx = a.x - s.x, dy = a.y - s.y, d = Math.hypot(dx, dy) || 1; if (d < s.r + 14 && a.st !== 'trag') { a.scheu = .75; a.sx = dx / d; a.sy = dy / d; } } this.texte.push({ x: s.x, y: s.y - 20, t: 1.2, s: 'Weg hier!', f: '#2e6b12' }); },
   stossTakt(dt) { const s = this.stoss; if (!s) return; for (const p of this.pr || []) if (p.scheu > 0) { p.scheu -= dt; p.x += p.sx * 150 * dt; p.y += p.sy * 150 * dt; } if ((s.t -= dt) > 0) return; Ton.spiel('biss'); if (!s.weg) { let n = 0; const max = { specht: 5, baer: 7, schuh: 8 }[s.von] || 3; for (const a of this.ameisen) if (n < max && a.st !== 'trag' && Math.hypot(a.x - s.x, a.y - s.y) < s.r) { a.tot = true; n++; this.verloren++; } let m = 0; if (this.pr) for (const p of this.pr) if (m < 3 && p.st !== 'fliegt' && p.st !== 'nest' && Math.hypot(p.x - s.x, p.y - s.y) < s.r) { p.weg = true; m++; this.prWeg++; } if (m) this.pr = this.pr.filter(p => !p.weg); if (n + m) { this.texte.push({ x: s.x, y: s.y, t: 1.3, s: '−' + (n + m), f: '#b3261e' }); if (!this.erst.stoss) { this.erst.stoss = 1; Anzeige.meldung('Tippe auf den Schatten, bevor der Schnabel kommt!', true, 6); } } this.ameisen = this.ameisen.filter(a => !a.tot); } s.fertig = (s.fertig || 0) + 1; this.stoss = null; this.schnabel = { x: s.x, y: s.y, von: s.von, t: s.von === 'schuh' ? .9 : .45 }; },
-  schiebeA(a) { for (const h of this.hind) { const nx = a.x - h.x, ny = a.y - h.y, q = Math.hypot(nx, ny) || 1, R = h.r + 7; if (q < R) { a.x = h.x + nx / q * R; a.y = h.y + ny / q * R; } } },
+  schiebeA(a) { for (const h of this.hind) { const nx = a.x - h.x, ny = a.y - h.y, R = h.r + 7; if (nx > R || nx < -R || ny > R || ny < -R) continue; const q = Math.hypot(nx, ny) || 1; if (q < R) { a.x = h.x + nx / q * R; a.y = h.y + ny / q * R; } } },
   /* Zucker ist die Energie des Volks. Leer: erst langsam, nach 15 Sekunden verlieren alle Leben. Mit Zucker erholen sie sich, im Nest am schnellsten. */
   reicht() { return this.zucker / Math.max(.001, this.ameisen.length * S().zucker * this.spar() * (this.klima ? this.klima.zucker : 1)); },
   versorge(dt, T) {
@@ -156,6 +163,15 @@ const M2 = {
   lebensbalken() {
     for (const a of this.ameisen) { if (a.l > (this.nr === 9 ? 55 : 96) && !(this.sel.has(a) && a.l < 100)) continue; const p = schirm(a.x, a.y, 15); if (p[2] >= 1 || p[0] < 0 || p[1] < 0 || p[0] > vw || p[1] > vh) continue; const b = clamp(24 * cam.z, 16, 34), y = p[1] - clamp(9 * cam.z, 7, 14); g.fillStyle = '#2b1a17'; g.fillRect(p[0] - b / 2 - 1, y - 1, b + 2, 6); g.fillStyle = a.l > 60 ? '#7ddc4a' : a.l > 30 ? '#ffcf3f' : '#ff4d3d'; g.fillRect(p[0] - b / 2, y, b * a.l / 100, 4); }
   },
+  /* Duftspuren wie in der Natur: Jede Ameise legt Duftstoff ab, mit Futter viel mehr. Er verfliegt ständig, bei Hitze schneller, und Regen wäscht ihn weg.
+     So werden belebte Straßen kräftig, und verlassene verblassen (hier im Zeitraffer, in echt dauert es eher eine Stunde). Je Straße ein Wert alle 48 Punkte. */
+  duften(dt) {
+    if ((this.duftT = (this.duftT || 0) + dt) < .25) return; const t = this.duftT; this.duftT = 0; const W = this.wetter ? this.wetter.art : '', rest = Math.exp(-t / (W === 'regen' ? 11 : W === 'hitze' ? 17 : 28));
+    for (const tr of this.spuren) { if (!tr.d) tr.d = new Float32Array(Math.ceil(tr.L / 48) + 1); for (let i = 0; i < tr.d.length; i++) tr.d[i] *= rest; tr.dv = (tr.dv || 0) + 1; }
+    const lege = (tr, s, m) => { const f = clamp(s / 48, 0, tr.d.length - 1), i = Math.floor(f), k = f - i; tr.d[i] += m * (1 - k); if (k) tr.d[i + 1] += m * k; }; for (const a of this.ameisen) if (a.tr && a.tr.d && (a.st === 'hin' || a.st === 'zurueck')) lege(a.tr, a.s, (a.last ? 1 : .35) * t); for (const l of this.lasten) if (l.los && l.tr.d) lege(l.tr, l.s, l.a.length * .6 * t);
+  },
+  /* Stärke von 0 bis 1 an der Stelle s: Die ersten Ameisen machen viel aus, danach sättigt es sich */
+  duftBei(tr, s) { if (!tr.d) return 0; const f = clamp(s / 48, 0, tr.d.length - 1), i = Math.floor(f), j = Math.min(i + 1, tr.d.length - 1); return 1 - Math.exp(-(tr.d[i] + (tr.d[j] - tr.d[i]) * (f - i)) / 5); },
   naheAuf(tr, x, y) { let b = 0, bd = 1e9; for (let i = 0; i < tr.pts.length; i += 3) { const p = tr.pts[i], d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; b = i; } } return Math.min(tr.L, b * 8); },
   leer(tr) { for (const t of this.spuren.slice()) if (t.ort === tr.ort) this.weiter(t); },
   daheim(a) {
@@ -188,7 +204,7 @@ const M2 = {
   },
   anzeige() {
     const frei = this.freie(true), n = this.ameisen.length, [z, e] = this.preis(), T = this.lehre >= 0;
-    Anzeige.setze('frei', `${frei} / ${n}`); const re = this.reicht(), zt = T || re > 90 ? 'Zucker' : this.zucker <= 0 ? 'Hunger!' : `reicht ${Math.ceil(re)} s`; Anzeige.setze('zucker', Math.floor(this.zucker), !T && re < 30); const zs = Anzeige.felder.zucker.d.querySelector('small'); if (zs.textContent !== zt) zs.textContent = zt; Anzeige.setze('eiweiss', Math.floor(this.eiweiss)); Anzeige.setze('brut', this.brutZahl());
+    Anzeige.setze('frei', `${frei} / ${n}`); const re = this.reicht(), zt = T || re > 90 ? 'Zucker' : this.zucker <= 0 ? 'Hunger!' : `reicht ${Math.ceil(re)} s`; Anzeige.setze('zucker', Math.floor(this.zucker), !T && re < 30); const zs = Anzeige.felder.zucker.d.querySelector('small'); if (zs.textContent !== zt) zs.textContent = zt; Anzeige.setze('eiweiss', Math.floor(this.eiweiss)); Anzeige.setze('brut', this.brutZahl()); this.mehrWerte();
     $('#ziele').hidden = T; const zz = this.f.zeit(); Anzeige.ziele([...this.f.ziele.call(this), ...(this.f.zeilen ? this.f.zeilen.call(this) : []), ...(this.nr === 9 ? [] : [zz > 1e8 ? [`Zeit ${minuten(this.t)}`, true] : [`Zeit ${minuten(this.t)} (Stern bis ${minuten(zz)})`, this.t < zz]])]);
     const kann = this.stufe < 3 && !this.bauT && this.zucker >= z && this.eiweiss >= e; if (this.nr === 6) this.wetterBild(); this.leiste();
     this.miniBild(); if (T) { this.lehreTakt(); return; }
@@ -216,7 +232,7 @@ const M2 = {
     const c = $('#mini'), w = 108, h = 78, k = w / this.W; if (c.width !== w * 2) { c.width = w * 2; c.height = h * 2; } const m = c.getContext('2d'); m.setTransform(2, 0, 0, 2, 0, 0); m.fillStyle = '#d3c9ba'; m.fillRect(0, 0, w, h); m.fillStyle = '#9dba4e'; m.fillRect(0, 0, (560 + this.f.kante) * k, h); for (const p of this.plaetze || []) { m.fillStyle = '#fff'; m.fillRect(p.x * k - 3, p.y * k - 3, 6, 6); }
     const p = (x, y, r, f) => { m.fillStyle = f; m.beginPath(); m.arc(x * k, y * k, r, 0, TAU); m.fill(); }; for (const o of this.hind) p(o.x, o.y, o.r * k, o.art === 'pfuetze' ? '#6fb3cf' : '#8f8996'); for (const o of this.orte) p(o.x, o.y, 2.6, FARBE[o.d.art]);
     m.fillStyle = '#2b1a17'; for (const a of this.ameisen) m.fillRect(a.x * k - .7, a.y * k - .7, 1.5, 1.5); for (const b of this.basen()) { p(b.x, b.y, 4, '#6a4522'); p(b.x, b.y, 1.6, '#ffcf3f'); } for (const f of this.gegner) if (f.ki) { if (f.art === 'feindnest') { p(f.x, f.y, 5, '#fff'); p(f.x, f.y, 4, f.ki.f); } else p(f.x, f.y, f.art === 'trupp' ? 3.4 : 1.8, f.ki.f); } else p(f.x, f.y, 3.2, Math.sin(uhr * 7) > 0 ? '#d11' : '#7a0d0d');
-    m.strokeStyle = '#fff'; m.lineWidth = 1.5; m.beginPath(); [[0, 0], [vw, 0], [vw, vh], [0, vh]].forEach(([a, b], i) => { const q = welt(a, b), x = clamp(q[0], -900, 2700) * k, y = clamp(q[1], -900, 2200) * k; i ? m.lineTo(x, y) : m.moveTo(x, y); }); m.closePath(); m.stroke();
+    m.strokeStyle = '#fff'; m.lineWidth = 1.5; m.beginPath(); [[0, 0], [vw, 0], [vw, vh], [0, vh]].forEach(([a, b], i) => { const q = welt(a, b), x = clamp(q[0], -900, this.W + 900) * k, y = clamp(q[1], -900, this.H + 900) * k; i ? m.lineTo(x, y) : m.moveTo(x, y); }); m.closePath(); m.stroke();
   },
   /* Liegt in 2D und 3D über dem Bild: Gruppennummern, Aufgabenliste, Zeigehand */
   zusatz() {
@@ -294,11 +310,11 @@ const M2 = {
   male() {
     kameraTransform(); g.fillStyle = '#c7a873'; const [l, o] = welt(0, 0), [r, u] = welt(vw, vh); g.fillRect(l, o, r - l, u - o); const s = this.bg.width / this.W, x = clamp(l, 0, this.W), y = clamp(o, 0, this.H), w = Math.min(this.W, r) - x, h = Math.min(this.H, u) - y; g.drawImage(this.bg, x * s, y * s, w * s, h * s, x, y, w, h);
     const sicht = (a, b, q) => a > l - q && a < r + q && b > o - q && b < u + q; g.lineCap = g.lineJoin = 'round';
-    for (const t of this.spuren) { g.globalAlpha = .3 * t.alpha; g.strokeStyle = t.f; g.lineWidth = 24; g.stroke(t.pfad); g.globalAlpha = .85 * t.alpha; g.lineWidth = 5; g.setLineDash([1, 15]); g.lineDashOffset = -uhr * 22; g.stroke(t.pfad); g.setLineDash([]); if (!t.ort) { const p = this.bei(t, t.L); g.lineWidth = 4; g.beginPath(); g.arc(p[0], p[1], 62, 0, TAU); g.stroke(); } } g.globalAlpha = 1;
+    for (const t of this.spuren) { g.strokeStyle = t.f; for (let s = 0; s < t.L; s += 48) { const q = this.duftBei(t, s + 24), a = Math.floor(s / 8), e = Math.min(Math.floor(t.L / 8), a + 6); g.globalAlpha = (.12 + .5 * q) * t.alpha; g.lineWidth = 12 + 14 * q; g.beginPath(); g.moveTo(...t.pts[a]); for (let i = a + 1; i <= e && i < t.pts.length; i++) g.lineTo(...t.pts[i]); g.stroke(); } g.globalAlpha = .55 * t.alpha; g.lineWidth = 4; g.setLineDash([1, 15]); g.stroke(t.pfad); g.setLineDash([]); if (!t.ort) { const p = this.bei(t, t.L); g.lineWidth = 4; g.beginPath(); g.arc(p[0], p[1], 62, 0, TAU); g.stroke(); } } g.globalAlpha = 1;
     const e = this.entwurf || (wahlOffen && wahlOffen.zeichne); if (e) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 20; g.beginPath(); e.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.strokeStyle = '#e0186b'; g.lineWidth = 6; g.setLineDash([1, 13]); g.stroke(); g.setLineDash([]); const [zx, zy] = e[e.length - 1], z = this.ortBei(zx, zy); if (z) { g.lineWidth = 6; g.beginPath(); g.arc(z.x, z.y, z.d.r + 18, 0, TAU); g.stroke(); } }
     for (const p of this.posten) { const q = Math.max(.3, p.fertig ? 1 : p.bau); g.fillStyle = '#c39a58'; oval(g, p.x, p.y, 40 * q, 36 * q); g.fillStyle = { zweig: '#2a170d', stube: '#fff3d6', vorrat: '#ff9db8', stall: '#a9d86e', soldat: '#b3261e', turm: '#d8f04a', dach: '#7fb83a', garten: '#f3a6bd', wache: '#ffcf3f' }[p.art]; oval(g, p.x, p.y, 14 * q, 13 * q); if (p.art !== 'zweig') { g.fillStyle = '#2b1a17'; g.font = '400 17px Lilita, sans-serif'; g.textAlign = 'center'; g.fillText(BAU[p.art].kurz, p.x, p.y + 32); } }
     if (this.sel.size) { g.strokeStyle = '#eaffc8'; g.lineWidth = 2.5; for (const a of this.sel) { g.beginPath(); g.ellipse(a.x, a.y, 17, 14, 0, 0, TAU); g.stroke(); } }
-    for (const f of this.orte) if (sicht(f.x, f.y, 70)) { const b = Bild.futter[f.art]; if (f.d.need === 1) Bild.stempel(g, b, f.x, f.y, 0, .55 + .45 * Math.min(1, f.n / 45)); else for (let i = Math.min(f.n, 4) - 1; i >= 0; i--) Bild.stempel(g, b, f.x + [0, 24, -20, 8][i], f.y + [0, -20, -16, -34][i], [0, .5, -.6, .2][i]); if (f.d.need > 1) this.schild(f.x + f.d.r * .8, f.y + f.d.r + 6, f.d.need, FARBE[f.d.art]); }
+    for (const f of this.orte) if (sicht(f.x, f.y, 70)) { const b = Bild.futter[f.art]; if (f.d.need === 1) Bild.stempel(g, b, f.x, f.y, 0, .55 + .45 * Math.min(1, f.n / 45)); else for (let i = Math.min(f.n, 8) - 1; i >= 0; i--) { const q = haufen(f, i); Bild.stempel(g, b, q[0], q[1], q[2]); } if (f.d.need > 1) this.schild(f.x + f.d.r * .8, f.y + f.d.r + 6, f.d.need, FARBE[f.d.art], f.n); }
     for (const f of this.lasten) Bild.stempel(g, Bild.futter[f.art], f.x, f.y, Math.sin(uhr * 5) * .05, .95);
     const A = Bild.ameise; for (const a of this.ameisen) { if (!sicht(a.x, a.y, 20)) continue; const c = Math.cos(a.a), n = Math.sin(a.a), k = dpr * cam.z * (a.k === 'kampf' ? 1.35 : a.k === 'saeure' ? 1.1 : .92); g.setTransform(k * c, k * n, -k * n, k * c, dpr * ((a.x - cam.x) * cam.z + vw / 2), dpr * ((a.y - cam.y) * cam.z + vh / 2)); g.drawImage(A[Math.floor(a.ph) % 6], -16, -11, 34, 22); if (a.last) g.drawImage(Bild.tropfen.zucker, 9, -5, 10, 10); } kameraTransform();
     for (const p of this.plaetze || []) { g.fillStyle = 'rgba(122,63,176,.35)'; oval(g, p.x, p.y, 58, 52); } for (const p of this.pr || []) Bild.stempel(g, A[Math.floor(p.ph) % 6], p.x, p.y - p.h, p.a, 1.7);
@@ -307,6 +323,6 @@ const M2 = {
     /* Pfeil zu Räubern außerhalb des Bildes */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); if (this.f.himmel) this.f.himmel.call(this); for (const f of this.gegner) if (f.art === 'kaefer' && f.st === 'hin') { const [a, b] = schirm(f.x, f.y); if (a > 0 && b > 0 && a < vw && b < vh) continue; const px = clamp(a, 34, vw - 34), py = clamp(b, 130, vh - 150), w = Math.atan2(b - vh / 2, a - vw / 2); g.save(); g.translate(px, py); g.scale(1 + Math.sin(uhr * 9) * .1, 1 + Math.sin(uhr * 9) * .1); g.fillStyle = '#b3261e'; oval(g, 0, 0, 24, 24); g.rotate(w); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(15, 0); g.lineTo(-8, -11); g.lineTo(-8, 11); g.fill(); g.restore(); } this.zusatz();
   },
-  schild(x, y, n, f) { g.fillStyle = f; g.beginPath(); g.roundRect(x - 24, y - 13, 48, 26, 13); g.fill(); g.fillStyle = '#fff'; g.font = '400 19px Lilita, sans-serif'; g.textAlign = 'center'; g.fillText(n, x - 11, y + 7); g.save(); g.translate(x + 9, y); g.scale(.8, .8); oval(g, -7, 0, 4, 3); oval(g, 0, 0, 2.4, 2); oval(g, 7, 0, 3, 2.6); g.lineWidth = 1.3; g.strokeStyle = '#fff'; g.beginPath(); for (const s of [-1, 1]) for (const q of [-3, 0, 3]) { g.moveTo(q * .4, 0); g.lineTo(q * 1.6, s * 7); } g.stroke(); g.restore(); }
+  schild(x, y, n, f, menge = 1) { if (menge > 1) { g.font = '400 20px Lilita, sans-serif'; g.textAlign = 'left'; g.lineWidth = 5; g.strokeStyle = '#fffdf4'; g.lineJoin = 'round'; g.strokeText('×' + menge, x + 28, y + 7); g.fillStyle = '#2b1a17'; g.fillText('×' + menge, x + 28, y + 7); } g.fillStyle = f; g.beginPath(); g.roundRect(x - 24, y - 13, 48, 26, 13); g.fill(); g.fillStyle = '#fff'; g.font = '400 19px Lilita, sans-serif'; g.textAlign = 'center'; g.fillText(n, x - 11, y + 7); g.save(); g.translate(x + 9, y); g.scale(.8, .8); oval(g, -7, 0, 4, 3); oval(g, 0, 0, 2.4, 2); oval(g, 7, 0, 3, 2.6); g.lineWidth = 1.3; g.strokeStyle = '#fff'; g.beginPath(); for (const s of [-1, 1]) for (const q of [-3, 0, 3]) { g.moveTo(q * .4, 0); g.lineTo(q * 1.6, s * 7); } g.stroke(); g.restore(); }
 };
 const P = [0, 0, 0, 0];

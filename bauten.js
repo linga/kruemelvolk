@@ -38,7 +38,7 @@ Object.assign(M2, {
     if (art === 'zweig' && this.basen().some(b => Math.hypot(b.x - p[0], b.y - p[1]) < 200)) return 'Das ist zu nah an einem anderen Nest.'; if (Math.hypot(this.nest.x - p[0], this.nest.y - p[1]) < 118) return 'Lass etwas Platz neben dem Nest.';
     if (this.posten.some(b => Math.hypot(b.x - p[0], b.y - p[1]) < 92)) return 'Hier steht schon etwas.'; if (this.ortBei(p[0], p[1], 30)) return 'Hier liegt Futter. Tippe daneben.'; if (this.gegner.some(f => f.art === 'feindnest' && Math.hypot(f.x - p[0], f.y - p[1]) < 260)) return 'Hier wohnt ein anderes Volk.'; if ((this.plaetze || []).some(q => Math.hypot(q.x - p[0], q.y - p[1]) < 110)) return 'Das ist ein Startplatz.'; return '';
   },
-  gruende(x, y) {
+  gruende(x, y, mehr = false) {
     const art = this.bauArt, b = BAU[art], p = this.schiebeRaus([x, y], 46), f = this.bauGrund(art) || this.ortGrund(art, p); if (f) { Ton.spiel('nein'); return this.modusText(f); }
     /* Es bauen die ausgewählten Arbeiterinnen, sonst die vier nächsten freien */
     let leute = [...this.sel].filter(a => a.k === 'arb'); let geholt = null; if (!leute.length) { leute = this.baufrei(p[0], p[1]); if (leute.length === 1 && leute[0].st !== 'nest') geholt = this.spurVon(leute[0]); }
@@ -47,6 +47,8 @@ Object.assign(M2, {
     const baut = leute.some(a => { const t = this.spurVon(a); return t && t.posten; }), nr = this.wartend().length; if (leute.length) this.ordne(leute, { posten: n }, baut); else { this.marke(n.x, n.y, '#ffcf3f'); Ton.spiel('tipp'); }
     /* Reicht es für noch ein Gebäude, bleibt die Auswahl offen */
     if ((BAUBAR[this.nr] || []).some(k => !this.bauGrund(k))) { this.bauListe = true; this.leiste(); }
+    /* Umschalt gedrückt oder „Mehrere“ an: gleich noch eins vom selben */
+    if (mehr && !this.bauGrund(art)) { this.bauArt = art; this.setzeModus('bauen'); } else this.bauMehr = false;
     if (!leute.length || baut) return Anzeige.meldung(`Eingereiht: ${b.t}.${leute.length ? '' : nr > 1 ? ` Vorher sind noch ${nr - 1} dran.` : ' Die nächsten freien Arbeiterinnen bauen es.'}`, false, 5); if (geholt) return Anzeige.meldung(`${b.t}: Eine Arbeiterin aus Gruppe ${geholt.nr} baut. Mit mehr Ameisen geht es schneller.`); Anzeige.meldung(`${leute.length} ${leute.length === 1 ? 'Ameise baut' : 'Ameisen bauen'}: ${b.t}. ${leute.length < 4 ? 'Mit mehr Ameisen geht es schneller.' : ''}`);
   },
   /* Wer kann bauen? Zuerst Freie in der Nähe (bis zu 4). Ist niemand frei, wird eine Arbeiterin abgezogen, die am wenigsten fehlt. */
