@@ -12,6 +12,7 @@ class Still(http.server.SimpleHTTPRequestHandler):
         try: super().copyfile(a, b)
         except (BrokenPipeError, ConnectionResetError): pass
     def translate_path(self, p): return super().translate_path(re.sub(r'^/kruemelvolk', '', p))
+http.server.ThreadingHTTPServer.request_queue_size = 128
 def server():
     s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Still, directory=str(WURZEL))); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 def pruefe(ok, was):
@@ -124,6 +125,13 @@ def rundgang(b, u):
     s.wait_for_timeout(300); auf('schirm(Rundgang.tier.x,Rundgang.tier.y)'); schritt(2, 40000); s.locator('#lehrer .haupt').click(); s.wait_for_timeout(300); q = s.evaluate('schirm(M2.nest.x,M2.nest.y)'); s.mouse.dblclick(q[0], q[1]); s.wait_for_timeout(500); klick('#innen .detail .haupt'); klick('#innen .zu'); schritt(4); schritt(5, 15000)
     klick('[data-b=bauen]'); klick('[data-b=bau_soldat]'); s.wait_for_timeout(200); auf("(()=>{for(let w=0;w<6.2;w+=.3){const p=M2.schiebeRaus([M2.nest.x+Math.cos(w)*200,M2.nest.y+Math.sin(w)*190],46),q=schirm(...p);if(!M2.ortGrund('soldat',p)&&document.elementFromPoint(q[0],q[1])===cv)return q}})()"); schritt(6); klick('[data-b=kampfmodus]'); schritt(7); klick('[data-b=k_angriff]'); schritt(8, 40000); s.wait_for_timeout(1500); klick('[data-b=k_heil]'); schritt(9, 30000)
     klick('[data-b=k_aus]'); s.evaluate('Rundgang.schau(M2.nest.x,M2.nest.y)'); s.wait_for_timeout(200); q = s.evaluate('schirm(M2.nest.x,M2.nest.y)'); s.mouse.move(q[0] - 150, q[1] - 110); s.mouse.down(); s.mouse.move(q[0] + 150, q[1] + 110, steps=6); s.mouse.up(); s.wait_for_timeout(200); klick('[data-b=trupp]'); schritt(10); s.get_by_role('button', name='Los gehts').click(); pruefe(s.evaluate('Rundgang.i===-1&&stand.rundgang===1&&!$("#lehrer").offsetParent'), 'endet nicht'); pruefe(not f, f); c.close()
+def natur(b, u):
+    """Türme ausbauen und speichern, Zeitalter stärkt das Volk, Räuber jagen andere Tiere, alle neuen Tiere sind besiegbar, Landschaft gemischt."""
+    c = b.new_context(viewport={'width': 1366, 'height': 768}); f = []; s = seite(c, f, u); s.evaluate("stand.lehre=1;stand.rundgang=1;const o=Stadt.opt();o.karte=9;o.land='misch';for(const k in o.an)o.an[k]=false;o.sammeln=o.eier=false;starte(9);pause=true;M2.jagdT=1e9;M2.stufe=4;M2.zucker=500;M2.eiweiss=300;for(const x of [-200,200])M2.posten.push({art:'turm',x:M2.nest.x+x,y:M2.nest.y+150,bau:1,fertig:true});cam.z=.9;cam.x=M2.nest.x;cam.y=M2.nest.y;M2.grenzen()"); w0 = s.evaluate('M2.turmWeite(M2.posten[0])')
+    s.evaluate("M2.waehleBau(M2.posten[0])"); s.locator('[data-b=turmhoch]').click(); s.locator('[data-b=turmhoch]').click(); s.locator('[data-b=turmalle]').click(); pruefe(s.evaluate('M2.posten.map(p=>p.lv)') == [3, 2] and s.evaluate('M2.turmWeite(M2.posten[0])') > w0 * 1.2 and s.evaluate('M2.zucker') == 330, f"Turm: {s.evaluate('JSON.stringify([M2.posten,M2.zucker])')}"); s.evaluate('Stadt.sichere()'); s.reload(); s.wait_for_timeout(400); pruefe(s.evaluate('(()=>{starte(9);return M2.posten.map(p=>p.lv)})()') == [3, 2], 'Turmstufe nicht gespeichert')
+    r = s.evaluate("""(()=>{const G=M2,erg={arten:new Set(G.hind.map(h=>h.art)).size};G.stufe=1;const k1=G.werte('arb').kraft;G.stufe=5;erg.volk=G.werte('arb').kraft/k1;G.jagdT=1e9;G.posten=[];G.gegner=[];const p=G.f.nahe.call(G,700);for(const art of ['spinne','wolfsspinne','hundertfuesser']){const a=G.neuerGegner(art,p[0],p[1]),b=G.neuerGegner('larve',p[0]+130,p[1]);if(JAGD[art]){a.hp=a.max=JAGD[art].hp;a.st='frei'}b.hp=b.max=15;b.st='frei';b.ruht=true;b.zt=1e9;G.gegner=[a,b];const n=G.orte.length;let t=0;while(G.gegner.includes(b)&&t++<60*25){G.zucker=200;G.schritt(1/60)}erg['frisst_'+art]=!G.gegner.includes(b)&&G.gegner.includes(a)&&G.orte.length===n}
+      G.gegner=[];while(G.ameisen.length<14)G.neueAmeise();for(let i=0;i<24;i++)G.neueAmeise(i%3?'kampf':'saeure');erg.tot=[];for(const art in JAGD){const q=G.f.nahe.call(G,330)||[G.nest.x+330,G.nest.y],a=G.neuerGegner(art,q[0],q[1]);a.hp=a.max=JAGD[art].hp;a.st='frei';G.gegner.push(a);G.ordne(G.heer(),{foe:a});let t=0;while(G.gegner.includes(a)&&t++<60*90){G.zucker=200;for(const x of G.ameisen)x.l=Math.max(60,x.l);G.schritt(1/60)}if(G.gegner.includes(a))erg.tot.push(art);G.gegner=[]}
+      delete stand.stadt;starte(9);Stadt.opt().an.spinne=true;const arten=new Set();for(let i=0;i<60*60*8;i++){while(G.ameisen.length<60)G.neueAmeise();G.zucker=200;G.schritt(1/60);if(i%300===0){for(const f of G.gegner)if(JAGD[f.art])arten.add(f.art);if(i%2400===0)G.gegner=G.gegner.filter(f=>!JAGD[f.art])}}erg.kommen=arten.size;return erg})()"""); print('         ', r); pruefe(r['arten'] >= 9 and 1.25 < r['volk'] < 1.4 and all(r['frisst_' + k] for k in ('spinne', 'wolfsspinne', 'hundertfuesser')) and r['tot'] == [] and r['kommen'] >= 7, r); pruefe(not f, f); c.close()
 def lang(b, u):
     """Alle Spielarten im Zeitraffer (je 12 Minuten): keine Fehler, keine ungültigen Werte, flott genug."""
     c = b.new_context(); f = []; s = seite(c, f, u)
@@ -148,7 +156,7 @@ def affe(b, u):
                     if 'Timeout' not in str(e) and 'not visible' not in str(e) and 'detached' not in str(e): raise
             s.evaluate('if(szene!==Menue){if(pause)setzePause(false);if(fensterOffen)schliesse()}'); s.wait_for_timeout(120); pruefe(not f, f'Spielart {i}, {"Finger" if touch else "Maus"}: {f}'); pruefe(s.evaluate('szene!==M2||(' + HEIL + ')(M2)||!M2.ameisen.length'), f'Spielart {i}: ungültige Werte'); pruefe('kruemelvolk' in s.url, 'Seite verlassen')
         c.close()
-ALLE = [dateien, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, lang, affe]
+ALLE = [dateien, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, lang, affe]
 if __name__ == '__main__':
     nur = sys.argv[1:]; srv = server(); u = f'http://127.0.0.1:{srv.server_port}/kruemelvolk/'; schlecht = 0
     with sync_playwright() as p:

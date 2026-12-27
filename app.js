@@ -32,7 +32,7 @@ const App = {
   start() {
     addEventListener('error', e => this.panne(e.error || e.message)); addEventListener('unhandledrejection', e => this.panne(e.reason)); this.grafik(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* egal */ }
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || window.top !== window) return; const alt = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (alt) { this.neu = true; if (szene === Menue && !fensterOffen) menue(); } });
-    navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
+    /* Erst wenn das Spiel fertig geladen ist, damit sich die Downloads nicht in die Quere kommen */ const an = () => setTimeout(() => navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {}), 1500); try { sessionStorage.removeItem('neu'); } catch (e) { /* egal */ } if (document.readyState === 'complete') an(); else addEventListener('load', an);
   }
 };
 try { App.start(); } catch (e) { console.warn(e); }

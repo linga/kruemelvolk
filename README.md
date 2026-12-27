@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.0.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.1.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -47,7 +47,7 @@ Zweignest, Kinderstube, Vorratskammer, Läusestall, Soldatenkammer und Säuretur
 Zum Bauen muss niemand ausgewählt sein. Freie Arbeiterinnen in der Nähe übernehmen. Ist niemand frei, zieht das Spiel eine ab, die am wenigsten fehlt: nicht aus Kämpfen, nicht vom Tragen und möglichst nicht von knappem Futter.
 
 ## Zeitalter und stärkere Einheiten
-Im Freien Spiel und in der Ameisenstadt hat das Nest fünf Stufen: Erdzeit, Hügelzeit, Kuppelzeit, Pilzzeit und Burgzeit. Jede sieht anders aus und bringt Neues. In den Missionen bleibt es bei drei Stufen. Kampfschule und Säureschule (im Nest) entwickeln alle Kämpferinnen weiter, bis zur Supersoldatin und Säurekanone. Namen, Preise und Wirkung stehen oben in `zeit.js`.
+Im Freien Spiel und in der Ameisenstadt hat das Nest fünf Stufen: Erdzeit, Hügelzeit, Kuppelzeit, Pilzzeit und Burgzeit. Jede sieht anders aus und bringt Neues. In den Missionen bleibt es bei drei Stufen. Kampfschule und Säureschule (im Nest) entwickeln alle Kämpferinnen weiter, bis zur Supersoldatin und Säurekanone. Jedes Zeitalter macht außerdem das ganze Volk 8 % stärker, etwas zäher und schneller, und die Arbeiterinnen sehen anders aus. Säureturm und Säurefestung lassen sich nach dem Bauen antippen und zweimal ausbauen. Namen, Preise und Wirkung stehen oben in `zeit.js`.
 
 Verletzte heilen beim Nest, bei jedem Zweignest und am schnellsten bei der Heilkammer, solange Zucker da ist. Schwer Verletzte laufen von allein heim. Ausgewählte Ameisen lassen sich mit „Auflösen“ oder Entf aus dem Volk nehmen (zweimal drücken, mindestens drei Arbeiterinnen bleiben).
 
@@ -55,7 +55,7 @@ Verletzte heilen beim Nest, bei jedem Zweignest und am schnellsten bei der Heilk
 Knopf „Kampf“ oder F: Alle Kämpferinnen sind ausgewählt. Tipp auf einen Feind greift an, Tipp auf den Boden schickt das Heer dorthin, Tipp aufs Nest holt es heim. „Angriff“ sucht den gefährlichsten Feind selbst. „Patrouille“: Punkte antippen, sie laufen reihum und greifen unterwegs alles an, auch Beutetiere. „Heilen“ schickt Verletzte zum nächsten Nest. „Trupp“ merkt sich eine Auswahl unter einer Nummer. Steht in `kampf.js`.
 
 ## Jagd
-Larven, Asseln und Blattkäfer krabbeln rund um die Nester. Antippen und Ameisen schicken. Ist ein Tier, eine Spinne oder ein Käfer besiegt, tragen die Ameisen die Beute gleich heim (`jagd.js`).
+Larven, Asseln, Blattkäfer, Grillen, Regenwürmer, Schnecken und Ohrwürmer krabbeln rund um die Nester. Hundertfüßer und Wolfsspinnen sind Räuber: Sie jagen wie die Springspinne auch andere Tiere. Antippen und Ameisen schicken. Ist ein Tier, eine Spinne oder ein Käfer besiegt, tragen die Ameisen die Beute gleich heim (`jagd.js`).
 
 ## Duftspuren und Ernten
 Jede Ameise legt Duft ab, mit Futter mehr. Er verfliegt ständig, bei Hitze und Regen schneller. Belebte Straßen werden dadurch kräftig, verlassene verblassen (`duften` in `mission2.js`). Ernten dauert: Läuse melken 1,8 s, Apfel abbeißen 1,6 s, Eis lecken 1,1 s, gemeinsam anpacken 1 s.

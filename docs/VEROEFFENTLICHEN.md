@@ -6,7 +6,7 @@ Stand: 27.12.2026 · Diese Datei im Repo ist die maßgebliche Fassung. Aufbau wi
 
 | Was | Stand |
 | --- | --- |
-| Spiel 1.0.0 mit acht Missionen, Freiem Spiel und Ameisenstadt | fertig |
+| Spiel 1.1.0 mit acht Missionen, Freiem Spiel und Ameisenstadt | fertig |
 | Läuft offline, installierbar als App (Manifest, Service Worker, Icons) | fertig |
 | Datenschutzseite (Deutsch, Englisch) | fertig, bitte lesen |
 | Sieben Bilder (1920 × 1080) und Store-Texte | fertig |
