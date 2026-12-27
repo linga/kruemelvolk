@@ -1,0 +1,47 @@
+'use strict';
+/* ================= Zeitalter, Einheiten-Stufen, Heilkammer =================
+   Im Freien Spiel und in der Ameisenstadt hat das Nest fünf Stufen, jede ist ein Zeitalter mit eigenem Aussehen. In den Missionen bleibt es bei drei. */
+const ZEIT = [
+  { t: 'Erdzeit', x: 'Ein Loch in der Erde, eine Königin und ein paar fleißige Töchter.' },
+  { t: 'Hügelzeit', x: 'Erste Hügel wachsen. Neu: Zweignester, Läusestall, Soldatenkammer, Säureturm und Heilkammer.' },
+  { t: 'Kuppelzeit', x: 'Hohe Kuppeln aus Nadeln halten warm. Neu: Schwere Kampfameisen und Säurewerferinnen.' },
+  { t: 'Pilzzeit', x: 'Euer Volk züchtet Pilze unter Blätterdächern. Neu: Säurefestung und Supersoldatinnen.' },
+  { t: 'Burgzeit', x: 'Eine Burg mit goldenen Türmen. Mehr geht nicht! Neu: Platz für das größte Volk der Wiese.' }
+];
+/* Namen der Einheiten je Stufe der Kampfschule und der Säureschule */
+const RANGE = { kampf: ['Kampfameise', 'Geübte Kampfameise', 'Schwere Kampfameise', 'Supersoldatin'], saeure: ['Säureschützin', 'Geübte Schützin', 'Säurewerferin', 'Säurekanone'] };
+const MEHRZAHL = { kampf: ['Kampfameisen', 'geübte Kampfameisen', 'schwere Kampfameisen', 'Supersoldatinnen'], saeure: ['Säureschützinnen', 'geübte Schützinnen', 'Säurewerferinnen', 'Säurekanonen'] };
+Object.assign(KAMMER, {
+  heer: { t: 'Kampfschule', icon: 'kiefer', je: 1, ab: 1, preis: [[50, 25, 25], [120, 60, 35], [260, 130, 50]], w: n => `${RANGE.kampf[n]}: ${n * 50} % stärker, verliert ${Math.round((1 - .8 ** n) * 100)} % weniger Leben, ${n * 14} % größer.`, x: 'Alle Kampfameisen entwickeln sich weiter, auch die, die du schon hast.' },
+  schule: { t: 'Säureschule', icon: 'spritz', je: 1, ab: 1, preis: [[50, 25, 25], [120, 60, 35], [260, 130, 50]], w: n => `${RANGE.saeure[n]}: ${n * 50} % stärker, schießt ${n * 12} % weiter.`, x: 'Alle Säureschützinnen entwickeln sich weiter, auch die, die du schon hast.' }
+});
+Object.assign(BAU, {
+  heil: { t: 'Heilkammer', kurz: 'Heilen', icon: 'heil', z: 25, e: 10, stufe: 2, max: 3, zeit: 40, x: 'Verletzte in der Nähe werden gepflegt und heilen schnell.' },
+  festung: { t: 'Säurefestung', kurz: 'Festung', icon: 'festung', z: 120, e: 60, stufe: 4, max: 3, zeit: 90, x: 'Sie schießt weit und dreimal so stark wie ein Säureturm.' }
+});
+ICON.heil = svg('<path d="M12 21C5 16 2 12 2 8c0-5 7-7 10-2 3-5 10-3 10 2 0 4-3 8-10 13z" fill="#ff8fb2"/><path d="M12 8v8M8 12h8" stroke="#fff"/>');
+ICON.festung = svg('<path d="M4 21V8l3 2V6l5-4 5 4v4l3-2v13z" fill="#d9b77c"/><path d="M10 21v-5h4v5M12 7v3"/>'); ICON.fort = svg('<path d="M7 7l10 10M17 7L7 17"/><circle cx="12" cy="12" r="9.5"/>');
+for (const n of [8, 9]) BAUBAR[n].push('heil', 'festung'); STADTMAX.heil = 4; STADTMAX.festung = 4;
+
+Object.assign(M2, {
+  maxStufe() { return this.nr >= 8 ? 5 : 3; }, zeitName(s = this.stufe) { return this.nr >= 8 ? ZEIT[s - 1].t : `Stufe ${s}`; },
+  /* Werte einer Ameise mit ihrer Entwicklungsstufe */
+  einheitStufe(k) { return k === 'kampf' ? this.kammer.heer || 0 : k === 'saeure' ? this.kammer.schule || 0 : 0; },
+  werte(k) { const n = this.einheitStufe(k), key = k + n; WERTE[key] = WERTE[key] || { ...KASTE[k], kraft: KASTE[k].kraft * (1 + n * .5), gross: KASTE[k].gross * (1 + n * .5), haut: KASTE[k].haut * .8 ** n, weit: KASTE[k].weit * (1 + n * .12), zaehlt: KASTE[k].zaehlt + n, t: n ? RANGE[k][n] : KASTE[k].t, viele: n ? MEHRZAHL[k][n] : KASTE[k].viele }; return WERTE[key]; },
+  /* Verletzte pflegen: rund um das Nest und jedes Zweignest, an Heilkammern weiter und schneller */
+  pflege(dt) {
+    if (this.nr < 8 || (this.pflegeT = (this.pflegeT || 0) + dt) < .25) return; const t = this.pflegeT; this.pflegeT = 0; if (this.zucker <= 0) return; const H = [...this.basen().map(b => [b.x, b.y, 150, 7]), ...this.posten.filter(p => p.art === 'heil' && p.fertig).map(p => [p.x, p.y, 270, 11])]; for (const a of this.ameisen) if (a.l < 100 && a.st !== 'kampf') for (const h of H) if (Math.abs(a.x - h[0]) < h[2] && Math.hypot(a.x - h[0], a.y - h[1]) < h[2]) { a.l = Math.min(100, a.l + h[3] * t); a.pflegt = 1; break; }
+  },
+  /* Ausgewählte Ameisen aus dem Volk nehmen. Es fragt einmal nach, mindestens drei Arbeiterinnen bleiben. */
+  entlasse() {
+    let arb = this.ameisen.filter(a => a.k === 'arb').length; const l = [...this.sel].filter(a => a.st !== 'trag' && !a.tot && (a.k !== 'arb' || arb-- > 3)); if (!l.length) { Ton.spiel('nein'); return Anzeige.meldung(this.sel.size ? 'Drei Arbeiterinnen müssen bleiben.' : 'Wähle zuerst Ameisen aus.', true, 4); }
+    const jetzt = performance.now(); if (!(this.wegBis > jetzt) || this.wegN !== l.length) { this.wegBis = jetzt + 4000; this.wegN = l.length; Ton.spiel('tipp'); Anzeige.meldung(`${l.length === 1 ? 'Diese Ameise' : `Diese ${l.length} Ameisen`} wirklich auflösen? Dann drücke noch einmal.`, true, 4); return this.leiste(); }
+    this.wegBis = 0; for (const a of l) { a.tot = true; this.texte.push({ x: a.x, y: a.y, t: 1.1, s: '✕', f: '#b3261e' }); } this.ameisen = this.ameisen.filter(a => !a.tot); this.eiweiss += l.length; Ton.spiel('biss'); this.abwaehlen(); Anzeige.meldung(`${l.length} ${l.length === 1 ? 'Ameise' : 'Ameisen'} aufgelöst. Das Volk bekommt ${l.length} Eiweiß zurück.`, false, 5);
+  },
+  /* Großes Banner beim Aufstieg */
+  neueZeit() { const q = ZEIT[this.stufe - 1]; let b = $('#banner'); if (!b) { b = document.createElement('div'); b.id = 'banner'; b.setAttribute('role', 'status'); $('#spiel').append(b); } b.innerHTML = `<small>Neues Zeitalter</small><b>${q.t}</b><span>${q.x}</span>`; b.classList.remove('zeig2'); void b.offsetWidth; b.classList.add('zeig2'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => b.classList.remove('zeig2'), 6000); this.funken = 3; }
+});
+const WERTE = {};
+KARTEN.kasten = { t: 'Kleine und große Schwestern', x: 'Bei manchen Ameisen sehen Schwestern ganz verschieden aus. Dickkopfameisen haben kleine Arbeiterinnen und große Soldatinnen. Einige Arten haben sogar riesige Supersoldatinnen. Ob eine Larve klein bleibt oder groß wird, hängt vor allem vom Futter ab.', regel: 'Baue eine Soldatenkammer. Tippe dann doppelt auf dein Nest und verbessere die Kampfschule oder die Säureschule. Alle deine Kämpferinnen werden stärker.', mehr: 'Dickkopfameisen heißen in der Wissenschaft Pheidole. Eine ausgewachsene Ameise wächst nicht mehr und häutet sich nicht. Dass hier auch alte Kampfameisen größer werden, ist eine Spielidee.' };
+KARTEN.pflege = { t: 'Erste Hilfe', x: 'Manche Ameisen helfen ihren Verletzten. Matabele-Ameisen in Afrika tragen verwundete Schwestern nach dem Kampf nach Hause. Dort lecken andere ihre Wunden sauber. So überleben viel mehr von ihnen.', regel: 'Verletzte heilen beim Nest, bei jedem Zweignest und am schnellsten bei der Heilkammer. Dafür muss Zucker da sein. Schwer Verletzte laufen von allein heim.', mehr: 'Forscher haben gesehen, dass diese Ameisen sogar einen Stoff auf entzündete Wunden geben, der gegen Bakterien wirkt.' };
+FREI.karten.push('kasten', 'pflege'); STADT.karten.push('kasten', 'pflege');

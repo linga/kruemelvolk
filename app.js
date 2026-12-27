@@ -18,9 +18,16 @@ const App = {
     m = String(m && m.message || m || ''); if (Selbsttest.laeuft || !m || /ResizeObserver|^Script error/.test(m)) return; stand.fehler = [{ t: new Date().toISOString(), v: self.KV_VERSION, nr: szene === Menue ? 'menue' : szene.nr, m: m.slice(0, 200) }, ...(stand.fehler || [])].slice(0, 5); const j = performance.now(); if (j - this.seit > 5000) { this.fehler = 0; this.seit = j; } if (++this.fehler !== 3 || szene === Menue || fensterOffen) return;
     fenster('<h2>Hoppla!</h2><p>Hier ist etwas schiefgegangen. Dein letzter Spielstand ist noch da.</p>', [['Weiterspielen', null, 'haupt'], ['Zum Hauptmenü', menue]]);
   },
+  /* Startet Windows den Grafiktreiber neu, sind alle vorgezeichneten Bilder leer (Platten, Steine, Hintergrund im Nest). Dann wird alles neu gemalt. */
+  neuMalen() {
+    Bild.lade(); Innen.grund = null; M2.bgs = {}; M1.zeigErde = M1.zeigHalme = null; for (const m of [M3, M5]) if (m) m.zeigErde = m.zeigHalme = null; if (szene === M1 || szene === M3 || szene === M5) { M1.zeigErde = szene.zeigErde = Bild.erde(-900, 900 * 2 + SP * Z, 1100, 6 * Z + 0, 11 * Z); M1.zeigHalme = szene.zeigHalme = Bild.halme(-900, 1800 + SP * Z); }
+    if (szene === M2 && !M2.d3) M2.bg = M2.bgs[M2.nr] = Bild.gehweg(M2.W, M2.H, M2.nest, M2.hind, M2.f.kante, M2.f.farben); if (M2.d3) M2.d3.neuesLand(); groesse(); wecke();
+  },
   grafik() {
-    const c = document.getElementById('bild3d'); let uhrW = 0; c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (szene !== M2 || !M2.d3) return; if (M2.nr === 9) Stadt.sichere(); if (M2.nr === 8) Frei.sichere(); setzePause(true); clearTimeout(uhrW); uhrW = setTimeout(() => fenster('<h2>Grafik verloren</h2><p>Dein Gerät hat die 3D-Grafik beendet. Beim Neuladen geht es weiter.</p>', [['Neu laden', () => location.reload(), 'haupt']]), 4000); });
-    c.addEventListener('webglcontextrestored', () => { clearTimeout(uhrW); setTimeout(() => { if (szene === M2 && M2.d3) { M2.d3.effekte(); wecke(); Anzeige.zeige('Die Grafik ist wieder da. Tippe auf Weiter.', true); } }, 60); });
+    const c = document.getElementById('bild3d'); let uhrW = 0, malT = 0, warPause = false; const male = () => { clearTimeout(malT); malT = setTimeout(() => this.neuMalen(), 80); }; cv.addEventListener('contextrestored', male);
+    c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (szene !== M2 || !M2.d3) return; if (M2.nr === 9) Stadt.sichere(); if (M2.nr === 8) Frei.sichere(); warPause = pause; pause = true; clearTimeout(uhrW); uhrW = setTimeout(() => { if (Innen.offen) Innen.zu(); fenster('<h2>Grafik verloren</h2><p>Dein Gerät hat die 3D-Grafik beendet. Dein Spiel ist gespeichert. Beim Neuladen geht es weiter.</p>', [['Neu laden', () => location.reload(), 'haupt']]); }, 5000); });
+    c.addEventListener('webglcontextrestored', () => { clearTimeout(uhrW); setTimeout(() => { if (!M2.d3) return;
+      /* Das war zu viel für das Gerät: bei „Automatisch“ eine Stufe sparsamer weitermachen und merken */ if (!stand.grafik || !stand.grafik.q || stand.grafik.q === 'auto') { const n = M2.d3.ultra() ? 0 : Math.min(3, M2.d3.stufe() + 1); stand.guete = Math.min(3, n + 1); sichern(); M2.d3.setzeStufe(n); } this.neuMalen(); if (szene === M2) { pause = warPause; M2.male(); Anzeige.meldung('Die Grafik hat kurz ausgesetzt. Es geht weiter.', false, 4); } }, 120); });
   },
   start() {
     addEventListener('error', e => this.panne(e.error || e.message)); addEventListener('unhandledrejection', e => this.panne(e.reason)); this.grafik(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* egal */ }

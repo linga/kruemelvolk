@@ -2,7 +2,7 @@
 /* ================= Gebäude und Einheiten =================
    z = Zucker, e = Eiweiß, stufe = nötige Neststufe, zeit = Bauzeit für eine Ameise in Sekunden. */
 const BAU = {
-  zweig: { t: 'Zweignest', kurz: 'Zweig', icon: 'huegel', z: 15, e: 0, stufe: 2, max: 3, zeit: 32, x: 'Sammlerinnen liefern hier Futter ab. Das spart lange Wege.' },
+  zweig: { t: 'Zweignest', kurz: 'Zweig', icon: 'huegel', z: 15, e: 0, stufe: 2, max: 3, zeit: 32, x: 'Sammlerinnen liefern hier Futter ab, und Verletzte werden gepflegt. Das spart lange Wege.' },
   stube: { t: 'Kinderstube', kurz: 'Kinder', icon: 'brut', z: 20, e: 4, stufe: 1, max: 2, zeit: 36, x: 'Die Brut wächst schneller, und 15 Eier mehr haben Platz.' },
   vorrat: { t: 'Vorratskammer', kurz: 'Vorrat', icon: 'krug', z: 20, e: 2, stufe: 1, max: 1, zeit: 36, x: 'Der Zucker reicht länger, und Räuber finden nur die Hälfte.' },
   stall: { t: 'Läusestall', kurz: 'Läuse', icon: 'laus', z: 25, e: 0, stufe: 2, max: 3, zeit: 30, x: 'Hier wohnen Blattläuse. Sie geben immer neuen Honigtau.' },
@@ -25,12 +25,12 @@ Object.assign(M2, {
   zahlBau(art) { return this.posten.filter(p => p.art === art).length + (art === 'stall' ? this.orte.filter(o => o.stall).length : 0); },
   spar() { return this.hatBau('vorrat') ? .7 : 1; },
   beute(n) { return this.hatBau('vorrat') ? Math.floor(n / 2) : n; },
-  platz() { return [20, 30, 40][this.stufe - 1] + 15 * this.hatBau('stube'); },
+  platz() { return [20, 30, 40, 55, 70][this.stufe - 1] + 15 * this.hatBau('stube'); },
   brutZahl() { return this.brut.length + this.zucht.length; },
   brutZeit() { return (this.klima ? this.klima.brut : 1) * (this.hatBau('stube') ? .68 : 1) * (1 - this.plus('brut')); },
   /* Warum geht es nicht? Leerer Text heißt: es geht */
   bauGrund(art) {
-    const b = BAU[art]; if (this.stufe < b.stufe) return `${b.t}: Baue zuerst dein Nest auf Stufe ${b.stufe} aus.`; if (this.zahlBau(art) >= this.bauMax(art)) return `Mehr als ${this.bauMax(art)} geht nicht: ${b.t}.`;
+    const b = BAU[art]; if (this.stufe < b.stufe) return this.nr >= 8 ? `${b.t}: Das geht ab der ${ZEIT[b.stufe - 1].t}.` : `${b.t}: Baue zuerst dein Nest auf Stufe ${b.stufe} aus.`; if (this.zahlBau(art) >= this.bauMax(art)) return `Mehr als ${this.bauMax(art)} geht nicht: ${b.t}.`;
     const fz = Math.ceil(b.z - this.zucker), fe = Math.ceil(b.e - this.eiweiss); if (fz > 0 || fe > 0) return `${b.t} kostet ${b.z} Zucker${b.e ? ` und ${b.e} Eiweiß` : ''}. Es fehlen ${[fz > 0 ? fz + ' Zucker' : '', fe > 0 ? fe + ' Eiweiß' : ''].filter(Boolean).join(' und ')}.`; return '';
   },
   /* Passt das Gebäude an diese Stelle? */
@@ -79,7 +79,7 @@ Object.assign(M2, {
     for (let i = this.zucht.length - 1; i >= 0; i--) { const q = this.zucht[i]; if ((q.t += dt) > KASTE[q.k].zeit * this.brutZeit()) { this.zucht.splice(i, 1); this.neueAmeise(q.k); Ton.spiel('schluepf'); if (!this.erst[q.k]) { this.erst[q.k] = 1; Anzeige.meldung(q.k === 'kampf' ? 'Deine erste Kampfameise! Sie hält viel aus und beißt kräftig. Futter trägt sie nicht.' : 'Deine erste Säureschützin! Sie spritzt aus sicherem Abstand und ist stark gegen große Tiere und Nester.', false, 8); } } }
     for (const o of this.orte) if (o.stall) { o.n = Math.min(o.laeuse * 2.5, o.n + o.laeuse * .05 * (this.klima ? this.klima.laus : 1) * dt); if (o.laeuse < 8 && (o.geb -= dt) <= 0) { o.geb = 25; o.laeuse++; } }
     for (const s of this.strahlen) s.t -= dt; if (this.strahlen.length && this.strahlen[0].t <= 0) this.strahlen = this.strahlen.filter(s => s.t > 0);
-    for (const p of this.posten) if (p.art === 'turm' && p.fertig && (p.cd = (p.cd || 0) - dt) <= 0) { let z = null, bd = 250 * (1 + this.plus('gift')); for (const f of this.gegner) { if (f.st === 'weg' || f.h > 20 || f.art === 'feindnest' || (f.art === 'sammler' && !f.wut)) continue; const d = Math.hypot(f.x - p.x, f.y - p.y); if (d < bd) { bd = d; z = f; } } if (z) { p.cd = .8; z.hp -= (klein(z) ? 6 : 4) * (1 + this.plus('kiefer')) / zaeh(z); this.strahl(p.x, p.y, 64, z.x, z.y); } else p.cd = .25; }
+    for (const p of this.posten) if ((p.art === 'turm' || p.art === 'festung') && p.fertig && (p.cd = (p.cd || 0) - dt) <= 0) { const F = p.art === 'festung'; let z = null, bd = (F ? 400 : 250) * (1 + this.plus('gift')); for (const f of this.gegner) { if (f.st === 'weg' || JAGD[f.art] || f.h > 20 || f.art === 'feindnest' || (f.art === 'sammler' && !f.wut)) continue; const d = Math.hypot(f.x - p.x, f.y - p.y); if (d < bd) { bd = d; z = f; } } if (z) { p.cd = .8; z.hp -= (klein(z) ? 6 : 4) * (F ? 3 : 1) * (1 + this.plus('kiefer')) / zaeh(z); for (let i = 0; i < (F ? 3 : 1); i++) this.strahl(p.x + (F ? (i - 1) * 24 : 0), p.y, F ? 120 : 64, z.x, z.y); } else p.cd = .25; }
   },
   strahl(x, y, h, zx, zy) { if (this.strahlen.length < 60) this.strahlen.push({ x, y, h, zx, zy, t: .32 }); },
   /* Säure als kleine Tropfen im Bogen, liegt in 2D und 3D über dem Bild */

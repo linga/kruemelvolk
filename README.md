@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.14.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.0.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -34,9 +34,10 @@ Erst auswählen, dann Ziel antippen. Im Spiel steht alles unter Menü, „Steuer
 | Ziel antippen | Rechtsklick | gehen, sammeln, angreifen, beim Bau helfen |
 | Kurz halten und ziehen, oder tippen und gleich nochmal aufsetzen und ziehen | Links ziehen | Rahmen |
 | 1 Finger ziehen | Rechts ziehen, Bildrand, WASD | Karte schieben |
-| 2 Finger auf und zu, drehen, hoch oder runter | Rad, Mitte ziehen, Q E, R F | zoomen, drehen, neigen |
+| 2 Finger auf und zu, drehen, hoch oder runter | Rad, Mitte ziehen, Q E, R V | zoomen, drehen, neigen |
 | „Danach“ | Umschalt + Rechtsklick | Aufgabe anhängen |
-| | Strg + 1 bis 9, dann 1 bis 9 | Auswahl merken und zurückholen |
+| „Trupp“, dann Schild antippen | Umschalt + 1 bis 9 (oder Strg), dann 1 bis 9 | Trupp bilden und zurückholen |
+| | Strg + Klick oder Rahmen | zur Auswahl dazu |
 
 Ist nichts ausgewählt, öffnet ein Tipp auf Futter oder Feinde weiter das Rechenfenster mit Vierteln und Hälften.
 
@@ -45,17 +46,34 @@ Zweignest, Kinderstube, Vorratskammer, Läusestall, Soldatenkammer und Säuretur
 
 Zum Bauen muss niemand ausgewählt sein. Freie Arbeiterinnen in der Nähe übernehmen. Ist niemand frei, zieht das Spiel eine ab, die am wenigsten fehlt: nicht aus Kämpfen, nicht vom Tragen und möglichst nicht von knappem Futter.
 
+## Zeitalter und stärkere Einheiten
+Im Freien Spiel und in der Ameisenstadt hat das Nest fünf Stufen: Erdzeit, Hügelzeit, Kuppelzeit, Pilzzeit und Burgzeit. Jede sieht anders aus und bringt Neues. In den Missionen bleibt es bei drei Stufen. Kampfschule und Säureschule (im Nest) entwickeln alle Kämpferinnen weiter, bis zur Supersoldatin und Säurekanone. Namen, Preise und Wirkung stehen oben in `zeit.js`.
+
+Verletzte heilen beim Nest, bei jedem Zweignest und am schnellsten bei der Heilkammer, solange Zucker da ist. Schwer Verletzte laufen von allein heim. Ausgewählte Ameisen lassen sich mit „Auflösen“ oder Entf aus dem Volk nehmen (zweimal drücken, mindestens drei Arbeiterinnen bleiben).
+
+## Kampfmodus
+Knopf „Kampf“ oder F: Alle Kämpferinnen sind ausgewählt. Tipp auf einen Feind greift an, Tipp auf den Boden schickt das Heer dorthin, Tipp aufs Nest holt es heim. „Angriff“ sucht den gefährlichsten Feind selbst. „Patrouille“: Punkte antippen, sie laufen reihum und greifen unterwegs alles an, auch Beutetiere. „Heilen“ schickt Verletzte zum nächsten Nest. „Trupp“ merkt sich eine Auswahl unter einer Nummer. Steht in `kampf.js`.
+
+## Jagd
+Larven, Asseln und Blattkäfer krabbeln rund um die Nester. Antippen und Ameisen schicken. Ist ein Tier, eine Spinne oder ein Käfer besiegt, tragen die Ameisen die Beute gleich heim (`jagd.js`).
+
+## Duftspuren und Ernten
+Jede Ameise legt Duft ab, mit Futter mehr. Er verfliegt ständig, bei Hitze und Regen schneller. Belebte Straßen werden dadurch kräftig, verlassene verblassen (`duften` in `mission2.js`). Ernten dauert: Läuse melken 1,8 s, Apfel abbeißen 1,6 s, Eis lecken 1,1 s, gemeinsam anpacken 1 s.
+
 ## Im Nest
 Doppelt auf das Nest tippen (oder K): Das Nest von innen öffnet sich, das Spiel pausiert. Jede Kammer lässt sich in drei Stufen verbessern, immer eine zurzeit. Weitere Stufen, der Nestausbau und Gebäude lassen sich einreihen. Bezahlt wird beim Einreihen, beim Zurücknehmen kommt alles zurück. Stufe 2 und 3 brauchen die passende Neststufe. Werte und Preise stehen oben in `nest.js`. Im Freien Spiel verbessern sich auch die Computervölker (Normal zweimal, Meister dreimal, Entdecker nie).
 
 ## Freies Spiel
-Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, gewinnt. Die Computervölker sammeln echtes Futter, legen Eier und bekämpfen sich auch gegenseitig. Sammeltrupps sind friedlich, bis man sie angreift. Die Roten greifen früh an, die Gelben sammeln lange, die Blauen suchen sich gern das schwächste Volk. Damit Partien nicht ewig dauern, legen die fremden Königinnen ab Minute 10 weniger Eier (nicht auf Meister). Gleiche Karten-Nummer und gleiche Einstellungen ergeben dieselbe Karte.
+Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, gewinnt. Die Computervölker sammeln echtes Futter, legen Eier und bekämpfen sich auch gegenseitig. Sammeltrupps sind friedlich, bis man sie angreift. Die Roten greifen früh an, die Gelben sammeln lange, die Blauen suchen sich gern das schwächste Volk. Damit Partien nicht ewig dauern, legen die fremden Königinnen ab Minute 10 weniger Eier (nicht auf Meister). Gleiche Karten-Nummer und gleiche Einstellungen ergeben dieselbe Karte. Karten: klein 2700 × 1950, mittel 4000 × 2900, groß 5800 × 4200.
+
+## Grafik
+Unter Menü, „Grafik“: Automatisch, Ultra, Schön, Mittel, Sparsam, dazu einzelne Effekte zum Abschalten. „Automatisch“ richtet sich nach Grafikchip (falls der Browser ihn verrät), Prozessorkernen, Speicher und Bildpunkten und geht bei Rucklern Stufe für Stufe herunter.
 
 ## Leistung
 Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das Spiel eine einfache Ameise (rund 240 statt 870 Dreiecke). Bildschirme mit 120 Hz bekommen 60 Bilder pro Sekunde, das Menü 30, Pause und Fenster nur 2. Ruckelt es, schaltet das Spiel in bis zu drei Stufen auf sparsamere Grafik und merkt sich das.
 
 ## Ameisenstadt
-Endlos bauen ohne andere Völker, vom Lager bis zum Ameisenreich (350 Ameisen). Man kann nicht verlieren. Ein Tag dauert 80 Sekunden, ein Jahr 12 Tage. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz, „Speichern“ steht auch im Menü. Das Freie Spiel speichert genauso.
+Endlos bauen ohne andere Völker, vom Lager bis zum Weltreich (600 Ameisen). Man kann nicht verlieren. Ein Tag dauert 80 Sekunden, ein Jahr 12 Tage. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz, „Speichern“ steht auch im Menü. Das Freie Spiel speichert genauso.
 
 Karten: klein 4600 × 3340, mittel 6900 × 5000, groß 10000 × 7250. Ältere Städte behalten alles und rücken in die Mitte der größeren Karte.
 
@@ -69,6 +87,15 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `felder.js` | Karten, Ziele und Gegner der Missionen 2, 4, 6, 7 und 8 (zum Anpassen der Schwierigkeit) |
 | `steuer.js` | Auswahl, Befehle, Gesten, Maus, Tasten und die Leiste unten |
 | `bauten.js` | Gebäude und Einheiten |
+| `zeit.js` | Zeitalter, Einheiten-Stufen, Heilkammer, Säurefestung |
+| `kampf.js` | Kampfmodus |
+| `jagd.js` | Tiere zum Jagen, Beute heimtragen |
+| `rundgang.js` | Einführung in der Ameisenstadt |
+| `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |
+| `version.js` | Versionsnummer, einzige Stelle zum Hochzählen |
+| `sw.js`, `manifest.webmanifest` | Installierbare App, offline |
+| `privacy.html` | Datenschutz (Deutsch und Englisch) |
+| `tools/bilder.py` | Erzeugt Icons und Store-Bilder |
 | `stadt.js` | Ameisenstadt: Wetter, Gefahren, Stimmung, Speichern |
 | `nest.js` | Nest von innen: Kammern verbessern |
 | `frei.js` | Freies Spiel: Zufallskarten und das Denken der Computervölker |
@@ -87,10 +114,17 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 - **Auf jedem Gerät:** `index.html#test` öffnen oder im Menü auf das Buch und dann auf „Gerät testen“ tippen. Dauert etwa 20 Sekunden, misst die Bildrate und lässt den Spielstand unverändert.
 - **Automatisch am PC:** `pip install playwright`, `playwright install`, dann `python tests/browsertest.py`. Spielt alle Missionen in Chromium, Firefox und WebKit auf fünf Bildschirmgrößen.
 
+- **Release-Tests:** `python tests/release.py`. Offline-Betrieb, alte und kaputte Speicherstände, Grafikausfall (auch wenn Windows den Grafiktreiber neu startet), Jagd, Musik, Kampfmodus, Zeitraffer aller Spielarten und wildes Tippen.
+- **Bei jedem Upload** laufen die Tests von allein auf GitHub (`.github/workflows/tests.yml`).
+
+## Neue Version veröffentlichen
+1. Ändern und testen. 2. Nummer in `version.js` und oben in dieser Datei hochzählen (der Test prüft beides). 3. Neue Dateien in `sw.js` eintragen (auch das prüft der Test). 4. Nach `main` hochladen. Installierte Apps holen sich die neue Fassung beim nächsten Start und zeigen sie beim übernächsten.
+
+Alles zum Microsoft Store steht in `docs/VEROEFFENTLICHEN.md`, die Texte dazu in `STORE-TEXTE.md`.
+
 ## Speicherstand
-Sterne, Schwierigkeit und gelesene Karten liegen im Browser des Geräts (`kruemelvolk3d.v1`). Eine laufende Mission wird nicht gespeichert.
+Sterne, Schwierigkeit und gelesene Karten liegen im Browser des Geräts (`kruemelvolk3d.v1`). Eine laufende Mission wird nicht gespeichert, Freies Spiel und Ameisenstadt schon. Alle fünf Minuten bleibt eine zweite Fassung liegen, falls die erste kaputtgeht. Unter „Mehr“ lässt sich der Spielstand als Datei sichern, laden und löschen.
 
 ## Vor einer Veröffentlichung
-- Name „Krümelvolk“ in Stores und Markenregistern prüfen (noch nicht geschehen)
-- Biologie-Texte von einer Fachperson gegenlesen lassen
-- Lizenztexte der Schriften mitliefern
+- Name „Krümelvolk“ im Markenregister prüfen (DPMA, EUIPO). Eine Websuche am 27.12.2026 fand kein Spiel mit diesem Namen, das ersetzt die Prüfung nicht.
+- Biologie-Texte von einer Fachperson gegenlesen lassen.

@@ -1,0 +1,21 @@
+# Führt bei jedem Upload und jedem Pull Request die Tests aus.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: ['release.py', 'browsertest.py klein', 'browsertest.py pc']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python tests/${{ matrix.lauf }}
