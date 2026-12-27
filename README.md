@@ -60,6 +60,9 @@ Larven, Asseln, Blattkäfer, Grillen, Regenwürmer, Schnecken und Ohrwürmer kra
 ## Auswahl, Trupps und Sammelpunkt
 Wie in großen Strategiespielen: Doppelklick auf eine Ameise wählt alle gleichen im Bild, ein Rahmen wählt alles darin. Unten steht für jede ausgewählte Art eine Karte mit Bild, Zahl und Leben; ein Klick darauf behält nur diese Art, mit Umschalt lässt er sie weg. Strg + 1 bis 9 merkt sich einen Trupp, Umschalt + Zahl nimmt die Auswahl dazu, die Zahl allein holt ihn (zweimal: hinspringen). Kämpferinnen entstehen in der Soldatenkammer. Mit Rechtsklick (oder „Sammeln“) bekommt sie einen Sammelpunkt.
 
+## Tasten
+Feste Tasten und die Reihenfolge für die Kacheln stehen als `TASTE` und `GITTER` in `steuer.js`. Jede Kachel zeigt ihre Taste. W, A, S, D schieben immer die Karte. F1 zeigt alle Tasten im Spiel.
+
 ## Tote Ameisen
 Gefallene bleiben liegen. Eine einzelne Ameise trägt eine Tote heim, das bringt 1 Eiweiß. In der Ameisenstadt geschieht das beim automatischen Sammeln von allein. Nach drei Minuten räumt die Natur auf (`leiche` in `mission2.js`).
 

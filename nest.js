@@ -36,6 +36,11 @@ const rest0 = (a, b) => ((a % b) + b) % b;
 const Innen = {
   wahl: 'nest', offen: false,
   auf() { if (M2.lehre >= 0 || M2.fertig || fensterOffen) return; Ton.spiel('tipp'); if (M2.modus) M2.setzeModus(null); M2.waehleNest(); this.wahl = M2.forsch ? M2.forsch.k : 'nest'; this.offen = fensterOffen = true; const e = $('#innen'); e.hidden = false; this.baue(); this.ameisen = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, v: .022 + (i % 5) * .005, r: i % 2 ? 1 : -1, w: i })); e.querySelector('.zu').focus({ preventScroll: true }); this.lauf(); },
+  /* Im Nest: Ziffern wählen die Kammer, Pfeile gehen weiter, Eingabe kauft, Esc oder K geht hinaus */
+  taste(e) {
+    const l = [...$('#innen').querySelectorAll('.kammer')], i = l.findIndex(b => b.dataset.k === this.wahl), k = e.key; if (e.ctrlKey || e.altKey || e.metaKey) return false; if (k === 'Escape' || k === 'k' || k === 'K') { this.zu(); return true; } if (/^[1-9]$/.test(k)) { if (l[k - 1]) l[k - 1].click(); return true; }
+    if (/^Arrow(Right|Down|Left|Up)$/.test(k)) { const n = l[(i + (/Right|Down/.test(k) ? 1 : l.length - 1)) % l.length]; if (n) n.click(); return true; } if (k === 'Enter' && !(document.activeElement && document.activeElement.closest('#innen .detail'))) { const b = $('#innen .detail .haupt'); if (b) b.click(); return true; } return false;
+  },
   zu() { if (!this.offen) return; this.offen = fensterOffen = false; $('#innen').hidden = true; M2.anzeige(); },
   baue() {
     const e = $('#innen'), kb = (id, icon, t) => `<button type="button" class="kammer${id === 'nest' ? ' koenigin' : ''}" data-k="${id}">${icon}<span class="schild"><b>${t}</b><span class="punkte">${'<i></i>'.repeat(id === 'nest' ? M2.maxStufe() : 3)}</span></span><span class="lauf" hidden><i></i></span><em hidden></em></button>`;
