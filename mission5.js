@@ -11,7 +11,7 @@ const M5 = {
     this.gesamt = this.kammern.reduce((a, q) => a + q.brut, 0); this.wasser = this.UNTEN; this.sekProReihe = Math.round(17 / K()); this.ziel = Math.round(this.gesamt * [.6, .75, .85][['entdecker', 'normal', 'meister'].indexOf(stand.stufe)]); this.start = 14;
     this.volk = []; for (let i = 0; i < 9; i++) { const q = this.kammern[i % 7].felder[i % 6]; this.volk.push({ c: q[0], r: q[1], x: this.mx(q[0]), y: this.mx(q[1]) + 8, weg: [], t: Math.random() * 2, ph: Math.random() * 6, blick: 1, a: 0, trag: 0, off: (Math.random() - .5) * 14, auf: null }); }
     Anzeige.baue([['brut', ICON.brut, 'in Sicherheit'], ['frei', ICON.ameise, 'frei / alle'], ['wasser', ICON.eiweiss, 'Wasser']]); const a = $('#aktionen'); this.kDicht = knopf(a, `${ICON.fahne}<span>Eingang abdichten</span><small>3 Ameisen</small>`, () => this.abdichten(), 'kachel'); this.kAlle = knopf(a, `${ICON.heim}<span>Alle zurückrufen</span><small>Aufträge löschen</small>`, () => { for (const o of this.auftraege.slice()) this.ende(o); Anzeige.meldung('Alle Ameisen sind frei.'); }, 'kachel');
-    $('#ziele').hidden = true; const c = $('#lehrer canvas').getContext('2d'); c.clearRect(0, 0, 108, 80); c.drawImage(Bild.koenigin[1], 0, 0, 108, 80); this.karteAlt = ''; this.karte();
+    $('#ziele').hidden = true; fortschritt(0); this.karteAlt = ''; this.karte();
   },
   passe() { M3.passe.call(this); }, grenzen() { M3.grenzen.call(this); }, frei(c, r) { return (c === EIN && r === -1) || this.graben.has(this.k(c, r)); },
   freie() { return this.volk.filter(a => !a.auf && !a.trag && !a.dicht).length; },

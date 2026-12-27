@@ -11,7 +11,9 @@ const Boden = {
   TAUSCH: { wiese: { eis: 'kirsche', krumen: 'beere', bonbon: 'apfel' }, herbst: { eis: 'apfel', krumen: 'beere', bonbon: 'apfel', kirsche: 'apfel' }, weg: { kirsche: 'eis', beere: 'krumen', apfel: 'bonbon', raupe: 'regenwurm' } },
   tausch(b, art) { return this.TAUSCH[b][art] || art; },
   TIERE: { wiese: ['grille', 'schnecke', 'blattkaefer', 'larve', 'regenwurm', 'ohrwurm', 'wolfsspinne'], herbst: ['assel', 'schnecke', 'regenwurm', 'larve', 'ohrwurm', 'hundertfuesser', 'wolfsspinne'], weg: ['assel', 'ohrwurm', 'regenwurm', 'blattkaefer', 'hundertfuesser'] },
-  tiere(G, x, y, L) { const w = this.TIERE[this.bei(G, x, y)], l = L.filter(k => w.includes(k)); return l.length ? l : L; },
+  /* Manche Tiere sind nur am Tag wach, manche nur in der Nacht, der Rest immer */
+  WACH: { grille: 'tag', blattkaefer: 'tag', assel: 'nacht', schnecke: 'nacht', ohrwurm: 'nacht', hundertfuesser: 'nacht', wolfsspinne: 'nacht' },
+  tiere(G, x, y, L, nacht) { const w = this.TIERE[this.bei(G, x, y)], z = k => !this.WACH[k] || (this.WACH[k] === 'nacht') === nacht, l = L.filter(k => w.includes(k) && z(k)), l2 = l.length ? l : L.filter(z); return l2.length ? l2 : L; },
   /* Zufallskarte an den Boden anpassen. Läuse ziehen vom Gehweg in die Wiese; gibt es keine, wächst Unkraut in den Fugen. */
   karte(k) {
     const v = this.versatz(k), z = zufall(Math.round(k.W + k.orte.length * 7 + (k.orte[0] || { x: 1 }).x)), da = (x, y) => x < this.grenze(y, v) - 6 ? k.land === 'herbst' ? 'herbst' : 'wiese' : 'weg';

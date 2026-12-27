@@ -127,20 +127,21 @@ Object.assign(M2, {
 /* Tastenkürzel, die auf den Knöpfen stehen (nur mit Maus sichtbar) */
 const TASTE = { bauen: 'B', nest: 'H', innen: 'K', kampfmodus: 'F', k_aus: 'F', weg: 'Entf' };
 const Steuer = {
-  finger: new Map(), art: null, anker: null, rahmen: null, uhrLang: 0, v: [0, 0], proben: [], letzter: null, rand: null, randBis: Infinity, tast: [0, 0],
+  finger: new Map(), art: null, anker: null, rahmen: null, uhrLang: 0, v: [0, 0], proben: [], letzter: null, rand: null, randAb: 0, tast: [0, 0],
   aktiv() { return this.finger.size > 0 || Math.hypot(...this.v) > 8 || Math.hypot(...this.tast) > 2 || !!this.rand; },
   abbruch() { clearTimeout(this.uhrLang); this.finger.clear(); this.art = null; this.rahmen = null; this.v = [0, 0]; this.rand = null; },
   greif(x, y, t) { this.art = 'greif'; this.anker = welt(x, y); this.proben = [[t, cam.x, cam.y]]; },
   /* Der Punkt unter dem Finger bleibt unter dem Finger */
   zieheZu(x, y) { const [a, b] = welt(x, y), dx = this.anker[0] - a, dy = this.anker[1] - b; if (Math.hypot(dx, dy) > 1600 / cam.z) { this.anker = [a, b]; return; } cam.x += dx; cam.y += dy; M2.grenzen(); const [c, d] = welt(x, y); if (Math.hypot(this.anker[0] - c, this.anker[1] - d) > 2) this.anker = [c, d]; },
   probe(t) { this.proben.push([t, cam.x, cam.y]); while (this.proben.length > 2 && t - this.proben[0][0] > 90) this.proben.shift(); },
-  /* Maus nahe am Bildrand: Die Karte läuft in diese Richtung, je näher am Rand, desto schneller. Über Knöpfen nur ganz außen. */
-amRand(e) {
-    if (e.pointerType !== 'mouse' || e.buttons || szene !== M2 || fensterOffen || wahlOffen) { this.rand = null; return; } this.randBis = Infinity;
-    const R = e.target === cv ? clamp(Math.min(vw, vh) * .1, 56, 100) : 16, k = (v, m) => v < R ? -(1 - v / R) : v > m - R ? 1 - (m - v) / R : 0, a = k(e.clientX, vw), b = k(e.clientY, vh), t = v => Math.sign(v) * (.3 + 1.1 * Math.abs(v)); this.rand = a || b ? [a ? t(a) : 0, b ? t(b) : 0] : null;
+  /* Maus nahe am Rand des Spielfelds: Die Karte läuft in diese Richtung, je näher am Rand, desto schneller. Unten endet das Spielfeld an der
+     Leiste, nicht am Bildschirm. In den Ecken läuft sie schräg. Über Knöpfen passiert nichts, und verlässt die Maus das Bild, ist sofort Schluss. */
+  amRand(e) {
+    if (e.pointerType !== 'mouse' || e.buttons || szene !== M2 || fensterOffen || wahlOffen || e.target !== cv) { this.rand = null; return; }
+    const R = clamp(Math.min(vw, vh) * .1, 56, 100), l = $('#aktionen').getBoundingClientRect(), x = e.clientX, y = e.clientY, unten = l.height && x > l.left - 30 && x < l.right + 30 ? l.top : vh, k = (v, m, r) => v < r ? -(1 - v / r) : v > m - r ? 1 - Math.max(0, m - v) / r : 0, t = v => Math.sign(v) * (.3 + 1.1 * Math.abs(v)), Ru = unten < vh ? R * .6 : R;
+    let a = k(x, vw, R), b = y > vh / 2 ? k(y, unten, Ru) : k(y, vh, R); if (a && !b) b = k(y, vh, R * 2.6) * .8; else if (b && !a) a = k(x, vw, R * 2.6) * .8; const war = this.rand; this.rand = a || b ? [a ? t(a) : 0, b ? t(b) : 0] : null; if (this.rand && !war) this.randAb = performance.now() + 110; /* wer nur zu einem Knopf huscht, schiebt nichts */
   },
-  /* Ist die Maus gerade über den Rand hinausgerutscht, läuft die Karte noch einen Moment weiter */
-  randWeg() { if (this.rand) this.randBis = performance.now() + 700; },
+  randWeg() { this.rand = null; this.tast = [0, 0]; },
   /* Pfeile am Rand: schwach in der Randzone, kräftiger, je schneller es geht. Am Kartenende verschwinden sie. */
   randBild() {
     const r = this.rand; if (!r || wahlOffen) return; const w = Math.atan2(r[1], r[0]), s = Math.min(1, Math.hypot(...r) / 1.4), oben = 96, x = r[0] ? (r[0] < 0 ? 46 : vw - 46) : clamp(M2.hoverX || vw / 2, 70, vw - 70), y = r[1] ? (r[1] < 0 ? oben : vh - 100) : clamp(M2.hoverY || vh / 2, 110, vh - 120);
@@ -181,7 +182,7 @@ amRand(e) {
   takt(dt) {
     for (const m of M2.marken) m.t -= dt; if (M2.marken.length) M2.marken = M2.marken.filter(m => m.t > 0);
     if (!this.finger.size && Math.hypot(...this.v) > 8) { cam.x += this.v[0] * dt; cam.y += this.v[1] * dt; const x = cam.x, y = cam.y; M2.grenzen(); if (Math.abs(cam.x - x) > .5) this.v[0] = 0; if (Math.abs(cam.y - y) > .5) this.v[1] = 0; const k = Math.exp(-dt * 4.6); this.v[0] *= k; this.v[1] *= k; } else if (!this.finger.size) this.v = [0, 0];
-    if (this.rand && performance.now() > this.randBis) this.rand = null; const T = (a, b) => taste.has(a) || taste.has(b) ? 1 : 0, r = this.rand && !wahlOffen ? this.rand : [0, 0], zx = (clamp(T('arrowright', 'd') - T('arrowleft', 'a') + r[0], -1.4, 1.4)) * 900, zy = (clamp(T('arrowdown', 's') - T('arrowup', 'w') + r[1], -1.4, 1.4)) * 900, k = 1 - Math.exp(-dt * 20); this.tast[0] += (zx - this.tast[0]) * k; this.tast[1] += (zy - this.tast[1]) * k; if (Math.hypot(...this.tast) > 2) schiebe(-this.tast[0] * dt, -this.tast[1] * dt); else this.tast = [0, 0];
+    const T = (a, b) => taste.has(a) || taste.has(b) ? 1 : 0, r = this.rand && !wahlOffen && performance.now() > this.randAb ? this.rand : [0, 0], zx = (clamp(T('arrowright', 'd') - T('arrowleft', 'a') + r[0], -1.4, 1.4)) * 900, zy = (clamp(T('arrowdown', 's') - T('arrowup', 'w') + r[1], -1.4, 1.4)) * 900, k = 1 - Math.exp(-dt * 20); this.tast[0] += (zx - this.tast[0]) * k; this.tast[1] += (zy - this.tast[1]) * k; if (Math.hypot(...this.tast) > 2) schiebe(-this.tast[0] * dt, -this.tast[1] * dt); else this.tast = [0, 0];
     if (M2.drehe) { const q = T('e', 'e') - T('q', 'q'); if (q) M2.drehe(q * dt * 1.6); const n = T('r', 'pageup') - T('v', 'pagedown'); if (n) M2.neige(n * dt * 32); }
   },
   /* Tasten wie in Strategiespielen. Liefert true, wenn die Taste verbraucht ist. */
