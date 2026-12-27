@@ -15,8 +15,8 @@ jobs:
         lauf: ['release.py', 'browsertest.py klein', 'browsertest.py pc', 'gruendlich.py']
         browser: [chromium]
         include:
-          - { browser: firefox, lauf: 'gruendlich.py klang fenster gefahren gebaeude drehen altneu ausgang zugang' }
-          - { browser: webkit, lauf: 'gruendlich.py klang fenster gefahren gebaeude drehen altneu ausgang zugang' }
+          - { browser: firefox, lauf: 'gruendlich.py abwehr klang fenster gefahren gebaeude drehen altneu ausgang zugang' }
+          - { browser: webkit, lauf: 'gruendlich.py abwehr klang fenster gefahren gebaeude drehen altneu ausgang zugang' }
     env:
       BROWSER: ${{ matrix.browser }}
     steps:
