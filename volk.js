@@ -8,7 +8,7 @@ const VOLK = {
   wald: { t: 'Waldameisen', plus: 'Säure fliegt 20 % weiter.', farbe: ['#33201a', '#b04a2c'], ki: { x: 'Sie spritzen Säure aus der Entfernung.', reich: 100 },
     einheit: { t: 'Säurewolke', viele: 'Säurewolken', kurz: 'Wolke', icon: 'wolke', z: 9, e: 9, zeit: 30, kraft: 1.4, gross: 2.2, haut: 1, zaehlt: 2, weit: 78, tat: 'wolke', x: 'Ihre Säure trifft alle Feinde rund um das Ziel.' } },
   blatt: { t: 'Blattschneider', plus: 'Pilze geben Eiweiß, und alle brauchen 15 % weniger Zucker.', farbe: ['#9c4a26', '#c2703a'], ki: { x: 'Sie sind langsam, aber sehr zäh.', zaeh: 1.2, tempo: .85 },
-    einheit: { t: 'Riesin', viele: 'Riesinnen', kurz: 'Riesin', icon: 'schild', z: 16, e: 9, zeit: 38, kraft: 6, gross: 4.5, haut: .14, zaehlt: 4, weit: 0, tat: '', x: 'Sie hält fast alles aus. Ihre Kiefer schneiden sogar Leder.' } },
+    einheit: { t: 'Riesin', viele: 'Riesinnen', kurz: 'Riesin', icon: 'schwert', z: 16, e: 9, zeit: 38, kraft: 6, gross: 4.5, haut: .14, zaehlt: 4, weit: 0, tat: '', x: 'Sie hält fast alles aus. Ihre Kiefer schneiden sogar Leder.' } },
   schnapp: { t: 'Schnappkiefer', plus: 'Alle laufen 12 % schneller.', farbe: ['#5c2238', '#86384f'], ki: { x: 'Sie sind sehr schnell.', tempo: 1.3, zaeh: .95 },
     einheit: { t: 'Springerin', viele: 'Springerinnen', kurz: 'Sprung', icon: 'sprung', z: 9, e: 6, zeit: 26, kraft: 2.4, gross: 2, haut: .6, zaehlt: 2, weit: 0, tat: 'springen', x: 'Sie springt den Feind an. Ihr erster Biss ist gewaltig.' } },
   weber: { t: 'Weberameisen', plus: 'Alle Gebäude sind 50 % schneller fertig.', farbe: ['#7d9c3a', '#d39a3c'], ki: { x: 'Sie halten fest zusammen und beißen kräftig.', zaeh: 1.1 },
