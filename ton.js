@@ -56,14 +56,14 @@ const Ton = {
     const ziel = ruhig ? 0 : t < this.ruheBis ? 1 : this.spannung ? 0.5 : 0, d = ziel - this.energie; this.energie += Math.abs(d) < 0.02 ? d : d * (d > 0 ? 0.22 : 0.035); const E = this.energie;
     /* Eine Gefahr beginnt: sofort neuer Takt mit einem Schlag */
     if (E > 0.7 && !this.wild) { this.wild = true; this.schlag = 0; this.takt = 0; this.bumm(t, 0.5); this.zisch(t, 1.3, 0.13, 'highpass', 4200); this.ton(33, t, 1.4, 0.2, 'sawtooth', this.bassF); } else if (E < 0.35 && this.wild) { this.wild = false; this.schlag = 0; this.takt = 0; this.wuerfle(); }
-    this.bpm = 92 + 62 * E; const sech = 15 / this.bpm, s = this.schlag % 16, W = this.wild; if (s === 0 && this.takt % 8 === 0 || !this.abschnitt) this.wuerfle();
+    this.bpm = 92 + 26 * E; const sech = 15 / this.bpm, s = this.schlag % 16, W = this.wild; if (s === 0 && this.takt % 8 === 0 || !this.abschnitt) this.wuerfle();
     this.bassF.frequency.setTargetAtTime(420 + 1100 * E, t, 0.1); this.hellF.frequency.setTargetAtTime(1500 + 3200 * E, t, 0.1); this.echo.delayTime.setTargetAtTime(Math.min(0.9, sech * 3), t, 0.4);
     const A = this.abschnitt, k = this.takt % 4, g = (W ? [57, 57, 53, 52] : A.akkorde)[k], dur = g === 53 || g === 55 || g === 60 || (W && g === 52), dritte = dur ? 4 : 3, voll = W || A.art === 'voll' || E > 0.3, h = this.hellF, z = t + (s % 2 && !W ? sech * 0.16 : 0);
     /* Fläche */
     if (s === 0) for (const [i, q] of [0, dritte, 7].entries()) this.ton(g + q, t, sech * 16.5, 0.03, 'triangle', h, sech * 3, i * 5 - 5);
     /* Schlagzeug */
     if (W) {
-      if (s % 4 === 0 || (s === 14 && k % 2)) this.bumm(z, 0.42); if (s % 8 === 4) this.klatsch(z, 0.24); this.zisch(z, s % 4 === 2 ? 0.09 : 0.035, s % 4 === 2 ? 0.075 : 0.04, 'highpass', 7000); if (k === 3 && s >= 12) this.klatsch(z, 0.1 + (s - 12) * 0.05);
+      if (s % 4 === 0 || (s === 14 && k % 2)) this.bumm(z, 0.42); if (s % 8 === 4) this.klatsch(z, 0.24); if (s % 2 === 0) this.zisch(z, s % 4 === 2 ? 0.09 : 0.035, s % 4 === 2 ? 0.07 : 0.035, 'highpass', 7000); if (k === 3 && s >= 12) this.klatsch(z, 0.1 + (s - 12) * 0.05);
       if (s % 2 === 0) this.ton(g - 24 + (s % 4 === 2 ? 12 : 0), z, sech * 1.7, 0.19, 'sawtooth', this.bassF);
       const o = g === 52 ? [0, 4, 7, 12, 10, 7, 4, 7] : [0, 7, 12, 7, dritte + 12, 12, 7, 12]; this.ton(g + 12 + o[s % 8], z, sech * 1.5, s % 4 ? 0.035 : 0.06, 'square', h);
       if ('x..x..x.........'[s] === 'x' && this.takt % 2 === 0) for (const q of [0, dritte, 7]) this.ton(g + 12 + q, z, sech * 2.2, 0.042, 'sawtooth', h, 0.006, q); if (this.takt % 8 >= 4 && A.motive[k][s]) this.ton(A.motive[k][s], z, sech * 2.4, 0.065, 'sawtooth', h);

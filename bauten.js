@@ -49,7 +49,7 @@ Object.assign(M2, {
     if ((BAUBAR[this.nr] || []).some(k => !this.bauGrund(k))) { this.bauListe = true; this.leiste(); }
     /* Umschalt gedrückt oder „Mehrere“ an: gleich noch eins vom selben */
     if (mehr && !this.bauGrund(art)) { this.bauArt = art; this.setzeModus('bauen'); } else this.bauMehr = false;
-    if (!leute.length || baut) return Anzeige.meldung(`Eingereiht: ${b.t}.${leute.length ? '' : nr > 1 ? ` Vorher sind noch ${nr - 1} dran.` : ' Die nächsten freien Arbeiterinnen bauen es.'}`, false, 5); if (geholt) return Anzeige.meldung(`${b.t}: Eine Arbeiterin aus Gruppe ${geholt.nr} baut. Mit mehr Ameisen geht es schneller.`); Anzeige.meldung(`${leute.length} ${leute.length === 1 ? 'Ameise baut' : 'Ameisen bauen'}: ${b.t}. ${leute.length < 4 ? 'Mit mehr Ameisen geht es schneller.' : ''}`);
+    if (!leute.length || baut) return Anzeige.meldung(`Eingereiht: ${b.t}.${leute.length ? '' : nr > 1 ? ` Vorher sind noch ${nr - 1} dran.` : ' Die nächsten freien Arbeiterinnen bauen es.'}`, false, 5); if (geholt) return Anzeige.meldung(`${b.t}: Eine Arbeiterin aus der Gruppe „${this.kurz(geholt.z)}“ baut. Mit mehr Ameisen geht es schneller.`); Anzeige.meldung(`${leute.length} ${leute.length === 1 ? 'Ameise baut' : 'Ameisen bauen'}: ${b.t}. ${leute.length < 4 ? 'Mit mehr Ameisen geht es schneller.' : ''}`);
   },
   /* Wer kann bauen? Zuerst Freie in der Nähe (bis zu 4). Ist niemand frei, wird eine Arbeiterin abgezogen, die am wenigsten fehlt. */
   baufrei(x, y, abziehen = true) {

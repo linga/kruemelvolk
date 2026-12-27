@@ -1,5 +1,12 @@
 'use strict';
 /* ================= MISSION 2: Erste Arbeiterinnen (Blick von oben) ================= */
+/* Eine Gruppe erkennt man an ihrem Zeichen, nicht an einer Nummer */
+const ARTBILD = {
+  zucker: ['Zucker', 'zucker', '#e0186b'], eiweiss: ['Eiweiß', 'eiweiss', '#00827c'], bau: ['Bauen', 'schaufel', '#8a5a1c'], kampf: ['Angriff', 'schwert', '#c22a1e'], wache: ['Wache', 'fahne', '#d96a00'],
+  wege: {
+    zucker: [['M12 4l7 4v8l-7 4-7-4V8z', '#ff9db8']], eiweiss: [['M12 3c5 5 7 8 7 11a7 7 0 0 1-14 0c0-3 2-6 7-11z', '#7fe0d6']], bau: [['M14 4l6 6M17 7l-8 8M4 20c0-4 2-7 5-8l3 3c-1 3-4 5-8 5z', '#ffcf7a']], kampf: [['M4 4l11 11M20 4L9 15M13 17l4-4M7 13l4 4M17 17l3 3M7 17l-3 3', null]], wache: [['M6 21V4M6 4c4-2 7 2 12 0v8c-5 2-8-2-12 0', '#fff0c0']] },
+  male(art, x, y) { const R = 12; g.fillStyle = '#fffdf4'; oval(g, x, y, R + 2, R + 2); g.fillStyle = this[art][2]; oval(g, x, y, R, R); g.save(); g.translate(x, y); g.scale(.68, .68); g.translate(-12, -12); g.lineWidth = 2.4; g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; for (const w of this.wege[art]) { const p = w[2] = w[2] || new Path2D(w[0]); if (w[1]) { g.fillStyle = w[1]; g.fill(p); } g.stroke(p); } g.restore(); }
+};
 const FARBE = { zucker: '#e0186b', eiweiss: '#00827c', wache: '#d96a00' };
 /* Sekunden, die eine Ameise an der Futterstelle beschäftigt ist */
 const ERNTE = { laeuse: .8, eis: 1.1, apfel: 1.6, kirsche: 1.2, bonbon: 1.3 };
@@ -74,11 +81,15 @@ const M2 = {
   weiter(tr) {
     if (tr.tot) return; let z = null; while (tr.plan.length && !z) { const k = tr.plan.shift(); if (this.gueltig(k)) z = k; } if (!z && tr.posten) { const p = this.wartend()[0]; if (p) z = { posten: p }; } if (!z && tr.ort && !tr.beute && this.lehre < 0) z = this.naechstes(tr); if (!z) return this.rufe(tr);
     const nt = this.mache(z); nt.plan = tr.plan; nt.nr = tr.nr; nt.nach = tr.nach; tr.plan = []; tr.tot = true; tr.next = nt; if (this.gewaehlt === tr) this.gewaehlt = nt; if (this.blatt === tr) this.blatt = nt;
-    for (const a of this.ameisen) if (a.tr === tr && !a.last && a.st !== 'trag' && a.st !== 'kampf') this.geheWeiter(a); if (this.lehre < 0) Anzeige.meldung(`Gruppe ${tr.nr} macht weiter: ${this.name(z)}.`);
+    for (const a of this.ameisen) if (a.tr === tr && !a.last && a.st !== 'trag' && a.st !== 'kampf') this.geheWeiter(a); if (this.lehre < 0) Anzeige.meldung(`Eine Gruppe macht weiter: ${this.name(z)}.`);
   },
   geheWeiter(a) { let t = a.tr; while (t && t.tot && t.next) t = t.next; a.tr = t; if (!t) return this.geheHeim(a); if (!t.tot) return this.geheDirekt(a, t); a.s = this.naheAuf(t, a.x, a.y); a.st = 'zurueck'; },
   hat(tr) { return this.ameisen.some(a => { if (a.neu === tr) return true; let t = a.tr; while (t) { if (t === tr) return true; t = t.next; } return false; }); },
   zahl(tr) { let n = 0; for (const a of this.ameisen) { let t = a.tr; while (t && t.next) t = t.next; if (t === tr) n++; } return n; },
+  /* Was tut die Gruppe? Zeichen und Farben sind überall gleich: oben in der Leiste, an der Spur, auf den Schildern */
+  artVon(t) { return t.ort ? t.ort.d.art : t.foe ? 'kampf' : t.posten ? 'bau' : 'wache'; },
+  sucheZiel() { if (uhr < this.zeigBis) return true; for (const a of this.sel) if (a.k === 'arb') return true; return false; },
+  artMarke(x, y, t) { const art = this.artVon(t); if (x < -20 || y < -20 || x > vw + 20 || y > vh + 20 || this.markenDa.some(q => q[2] === art && Math.hypot(q[0] - x, q[1] - y) < 70)) return; this.markenDa.push([x, y, art]); ARTBILD.male(art, x, y); },
   gruppen() { return this.spuren.filter(t => !t.tot).sort((a, b) => a.nr - b.nr); },
   name(z) { return z.ort ? z.ort.d.t : z.foe ? 'Angriff' : z.posten ? BAU[z.posten.art].t + ' bauen' : 'Wache'; },
   schicke(tr, n) { const l = this.ameisen.filter(a => a.st === 'nest' && (a.k === 'arb' || !(tr.ort || tr.posten))).sort((a, b) => (b.k !== 'arb') - (a.k !== 'arb') || (b.b === tr.b) - (a.b === tr.b)).slice(0, n); l.forEach((a, i) => { a.st = 'bereit'; a.t = i * .13; a.tr = tr; a.s = 0; }); Ton.spiel('los'); },
@@ -122,7 +133,7 @@ const M2 = {
     for (const tr of this.spuren) {
       const o = tr.ort; if (!o || o.d.need === 1) continue; let w = this.ameisen.filter(a => a.tr === tr && a.st === 'warte');
       const griff = w.filter(a => a.t > 1); /* erst eine Sekunde zupacken */ if (griff.length >= o.d.need && o.n > 0) { w = griff.slice(0, o.d.need); o.n--; const l = { tr, d: o.d, art: o.art, s: tr.L, x: o.x, y: o.y, a: w, sw: 0 }; for (const a of w) a.st = 'trag'; this.lasten.push(l); if (o.n <= 0) this.leer(tr); tr.warteSeit = 0; }
-      else if (w.length && !tr.tot) { let alle = 0; for (const a of this.ameisen) if (a.tr === tr) alle++; if (alle < o.d.need && (tr.warteSeit += dt) > 3) { tr.warteSeit = -9; Ton.spiel('nein'); Anzeige.meldung(`Hier sind ${alle}. Zum Tragen braucht ihr ${o.d.need}. Wie viele fehlen? Tippe auf Gruppe ${tr.nr} und verstärke sie.`, true, 7); } }
+      else if (w.length && !tr.tot) { let alle = 0; for (const a of this.ameisen) if (a.tr === tr) alle++; if (alle < o.d.need && (tr.warteSeit += dt) > 3) { tr.warteSeit = -9; Ton.spiel('nein'); Anzeige.meldung(`Hier sind ${alle}. Zum Tragen braucht ihr ${o.d.need}. Wie viele fehlen? Schicke noch ein paar dazu.`, true, 7); } }
     }
     for (const l of this.lasten) {
       let da = true; const n = l.a.length, r = l.d.r * .82; for (let i = 0; i < n; i++) { const a = l.a[i], w = i / n * TAU + .3; const d = this.gehe(a, l.x + Math.cos(w) * r, l.y + Math.sin(w) * r, 130, dt); if (d > 12) da = false; if (l.los) { const p = this.bei(l.tr, l.s); a.a = Math.atan2(-p[3], -p[2]); } }
@@ -246,7 +257,7 @@ const M2 = {
   zusatz() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); this.lebensbalken(); g.textAlign = 'center'; g.lineCap = g.lineJoin = 'round'; const marke = (x, y, t, f, r = 12) => { g.fillStyle = '#fffdf4'; oval(g, x, y, r + 2.5, r + 2.5); g.fillStyle = f; oval(g, x, y, r, r); g.fillStyle = '#fff'; g.font = `400 ${Math.round(r * 1.35)}px Lilita, sans-serif`; g.fillText(t, x, y + r * .47); }, vorn = p => p[2] === undefined || p[2] < 1;
     this.steuerBild(); const t = this.gewaehlt; if (t && !t.tot && t.plan.length) { const z = [t.z, ...t.plan].map(q => { const o = q.ort || q.foe || q.posten || q; return schirm(o.x, o.y, 8); }).filter(vorn); g.strokeStyle = '#fffdf4'; g.lineWidth = 7; g.beginPath(); z.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.strokeStyle = '#2b1a17'; g.lineWidth = 3; g.setLineDash([9, 8]); g.lineDashOffset = -uhr * 26; g.stroke(); g.setLineDash([]); z.forEach((p, i) => marke(p[0], p[1], i + 1, '#2b1a17', 16)); }
-    for (const t2 of this.spuren) if (!t2.tot && t2 !== t) { const a = this.ameisen.find(q => q.tr === t2 && q.st !== 'bereit'); if (a) { const p = schirm(a.x, a.y, 26); if (vorn(p)) marke(p[0], p[1] - 14, t2.nr, t2.f); } }
+    this.markenDa = []; for (const t2 of this.spuren) if (!t2.tot && t2 !== t) { const a = this.ameisen.find(q => q.tr === t2 && q.st !== 'bereit'); if (a) { const p = schirm(a.x, a.y, 26); if (vorn(p)) this.artMarke(p[0], p[1] - 14, t2); } }
     for (const p of this.posten) if (!p.fertig) { const q = schirm(p.x, p.y, 30); if (vorn(q)) { g.fillStyle = '#2b1a17'; g.beginPath(); g.roundRect(q[0] - 30, q[1] - 8, 60, 12, 6); g.fill(); g.fillStyle = '#ffcf3f'; g.beginPath(); g.roundRect(q[0] - 28, q[1] - 6, 56 * Math.max(.06, p.bau), 8, 4); g.fill(); } }
     if (this.bauT > 0) { const q = schirm(this.nest.x, this.nest.y, 60); g.fillStyle = '#2b1a17'; g.beginPath(); g.roundRect(q[0] - 40, q[1] - 8, 80, 14, 7); g.fill(); g.fillStyle = '#8fe05a'; g.beginPath(); g.roundRect(q[0] - 38, q[1] - 6, 76 * Math.max(.06, 1 - this.bauT / 10), 10, 5); g.fill(); }
     const s = this.lehre >= 0 && this.lp && this.lp[this.lehre], w = s ? s.wo && s.wo() : !this.erst.spur && (this.plaetze || this.orte)[0] ? (q => [q.x, q.y])(this.plaetze ? this.plaetze[2] : this.orte[0]) : null; if (w) { const p = schirm(w[0], w[1], 10); if (vorn(p)) hand(p[0], p[1]); }
@@ -270,7 +281,7 @@ const M2 = {
     const [x, y] = welt(px, py), f = this.gegnerBei(x, y), o = !f && this.ortBei(x, y, 26); this.geist = this.modus ? [px, py, x, y] : null; this.hover = null;
     if (f) this.hover = { px, py, x: f.x, y: f.y, r: f.reich + 12, t: (f.ki ? f.ki.t + ', ' : '') + GEGNERTEXT[f.art][0] + ': angreifen', f: '#c22a1e' };
     else if (o) this.hover = { px, py, x: o.x, y: o.y, r: o.d.r + 14, t: o.d.t + (o.d.need > 1 ? `: ${o.d.need} tragen 1 Stück` : o.laeuse ? `: ${o.laeuse} Läuse` : `: noch ${o.n * o.d.wert}`), f: FARBE[o.d.art] };
-    else if (!this.modus) { if (Math.hypot(x - this.nest.x, y - this.nest.y) < 60) this.hover = { px, py, t: `Dein Nest, Stufe ${this.stufe}`, f: '#6a4522' }; else if (this.bauBei(x, y)) { const b = this.bauBei(x, y); this.hover = { px, py, t: BAU[b.art].t + (b.fertig ? '' : ' (im Bau)'), f: '#6a4522' }; } else { const g2 = this.gruppeBei(x, y); if (g2) this.hover = { px, py, t: `Gruppe ${g2.nr}: ${this.zahl(g2)} Ameisen, Leben ${this.leben(g2)} %`, f: g2.f }; } }
+    else if (!this.modus) { if (Math.hypot(x - this.nest.x, y - this.nest.y) < 60) this.hover = { px, py, t: `Dein Nest, Stufe ${this.stufe}`, f: '#6a4522' }; else if (this.bauBei(x, y)) { const b = this.bauBei(x, y); this.hover = { px, py, t: BAU[b.art].t + (b.fertig ? '' : ' (im Bau)'), f: '#6a4522' }; } else { const g2 = this.gruppeBei(x, y); if (g2) this.hover = { px, py, t: `${this.kurz(g2.z)}: ${this.zahl(g2)} Ameisen, Leben ${this.leben(g2)} %`, f: g2.f }; } }
   },
   schwebeBild() {
     const ring = (x, y, r, f) => { g.strokeStyle = f; g.lineWidth = 4; g.beginPath(); for (let i = 0; i <= 28; i++) { const p = schirm(x + Math.cos(i / 28 * TAU) * r, y + Math.sin(i / 28 * TAU) * r, 3); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); };
@@ -282,7 +293,7 @@ const M2 = {
     const frei = this.freie(!z.ort), o = z.ort, d = o && o.d; Ton.spiel('tipp');
     const text = o && o.laeuse ? `<b>${o.laeuse} Läuse</b> geben zusammen ungefähr ${Math.round(o.laeuse * 4.5)} Tropfen in der Minute. Jede Ameise trägt 1.` : o ? (d.need > 1 ? `<b>${d.need} Ameisen</b> tragen 1 Stück und bringen ${d.wert} ${d.art === 'zucker' ? 'Zucker' : 'Eiweiß'}. Hier ${o.n === 1 ? 'liegt 1 Stück' : `liegen ${o.n} Stück`}.` : `Jede Ameise trägt ${d.wert} Zucker. Übrig: ${o.n * d.wert}.`) : z.foe ? (z.foe.ki && z.foe.art === 'feindnest' ? this.t - z.foe.ki.gesehen < 25 ? `Dort wohnen ungefähr <b>${Math.max(5, Math.round(Frei.volk(z.foe.ki) / 5) * 5)}</b>. Schicke deutlich mehr.` : 'Ihr habt dieses Nest noch nicht ausgespäht. Schicke zuerst ein paar Ameisen hin.' : GEGNERTEXT[z.foe.art][1]) : 'Sie bleiben dort und greifen Feinde an.';
     zeigeWahl({ t: o ? d.t : z.foe ? (z.foe.ki ? z.foe.art === 'feindnest' ? `Nest: ${z.foe.ki.t}` : `${z.foe.ki.t}: ${GEGNERTEXT[z.foe.art][0]}` : GEGNERTEXT[z.foe.art][0]) + ' angreifen' : 'Wache aufstellen', x: text + (frei ? ` Wie viele schickst du?` : ' <b>Gerade ist keine Ameise frei.</b>'), frei, braucht: d && d.need > 1 ? d.need : z.foe && z.foe.art !== 'trupp' && !z.foe.ki ? (z.foe.art === 'feindnest' ? 40 : z.foe.art === 'specht' ? 25 : z.foe.art === 'baer' ? 30 : JAGD[z.foe.art] ? JAGD[z.foe.art].brauch : 8) : 0, brauchtText: z.foe ? 'mindestens' : '', freiFn: () => this.freie(!z.ort), wahl: frei ? (f, n) => { if (this.gueltig(z)) this.neueSpur(z, n); } : null, zeichne: this.route((o || z.foe || z).x, (o || z.foe || z).y).pts,
-      knoepfe: this.gruppen().filter(t => t.plan.length < 5).slice(0, 3).map(t => [`Gruppe ${t.nr} danach`, () => { if (!t.tot) { t.plan.push(z); Anzeige.meldung(`Gruppe ${t.nr} macht das als Aufgabe ${t.plan.length + 1}.`); } }]), ab: 'Abbrechen' });
+      knoepfe: this.gruppen().filter(t => t.plan.length < 5).slice(0, 3).map(t => [`Danach: Gruppe „${this.kurz(t.z)}“`, () => { if (!t.tot) { t.plan.push(z); Anzeige.meldung(`Gruppe „${this.kurz(t.z)}“ macht das als Aufgabe ${t.plan.length + 1}.`); } }]), ab: 'Abbrechen' });
   },
   /* Neues Zweignest: Gruppen nehmen den kürzeren Weg */
   umlenken() { for (const t of this.spuren) { if (t.tot || t.posten) continue; const n = this.spurZu(t.z); if (n.b === t.b || n.L > t.L - 40) continue; Object.assign(t, n); t.v++; for (const a of this.ameisen) if (a.tr === t) a.s = this.naheAuf(t, a.x, a.y); for (const l of this.lasten) if (l.tr === t) l.s = this.naheAuf(t, l.x, l.y); } },
@@ -294,8 +305,8 @@ const M2 = {
       { t: () => zeiger !== 'mouse' ? `Ziehe zwei Finger auseinander, um näher heranzugehen.${M2.d3 ? ' Drehe sie, um die Karte zu drehen. Schiebe beide hoch oder runter, um sie zu neigen.' : ''}` : `Mit dem Mausrad gehst du näher heran.${M2.d3 ? ' Mit gedrückter mittlerer Taste oder Q und E drehst du die Karte.' : ''}`, an() { this.k0 = cam.z; }, ok() { return Math.abs(cam.z / this.k0 - 1) > .12; }, weiter: 1 },
       { t: 'Wir brauchen Zucker. Tippe auf die Kuchenkrümel!', an() { M2.passeNeu(); }, wo: () => w(o('krumen')), ok: () => wahlOffen && wahlOffen.wahl || G() },
       { t: '4 Ameisen tragen einen Krümel. Du hast 8 Ameisen. Welcher Teil davon reicht genau? Tippe ihn an und dann auf „Losschicken“.', css: () => $('#teile .an') ? '#losKnopf' : '#teile button:nth-child(2)', wo: () => wahlOffen ? null : w(o('krumen')), ok: () => M2.gruppen().some(t => t.ort && t.ort.art === 'krumen' && M2.zahl(t) >= 4) },
-      { t: 'Prima! Das ist jetzt Gruppe 1. Sie legt eine Duftspur und trägt den Krümel heim. Schau zu!', an() { this.z0 = M2.zucker; }, ok() { return M2.zucker >= this.z0 + 7; } },
-      { t: 'Eine Gruppe kann mehrere Aufgaben nacheinander erledigen. Tippe unten auf Gruppe 1.', css: '#gruppen button[data-nr="1"]', ok: () => (M2.gewaehlt && M2.sel.size) || M2.modus === 'danach' || M2.gruppen().some(t => t.plan.length), braucht: 1 },
+      { t: 'Prima! Eure Duftspur ist rosa. Rosa heißt Zucker, türkis heißt Eiweiß. Schau zu!', an() { this.z0 = M2.zucker; }, ok() { return M2.zucker >= this.z0 + 7; } },
+      { t: 'Eine Gruppe kann mehrere Aufgaben nacheinander erledigen. Tippe unten auf ihr Schild.', css: '#gruppen button[data-nr="1"]', ok: () => (M2.gewaehlt && M2.sel.size) || M2.modus === 'danach' || M2.gruppen().some(t => t.plan.length), braucht: 1 },
       { t: 'Jetzt ist sie ausgewählt. Tippe unten auf „Danach“.', css: '#aktionen [data-b=danach]', ok: () => M2.modus === 'danach' || M2.gruppen().some(t => t.plan.length), zurueck: () => !M2.sel.size, braucht: 1 },
       { t: 'Jetzt tippe auf den rosa Eisklecks. Dorthin gehen sie, wenn die Krümel weg sind.', an() { cam.x = 1050; cam.y = 830; M2.grenzen(); }, wo: () => w(o('eis')), ok: () => M2.gruppen().some(t => t.plan.length), zurueck: () => M2.modus !== 'danach', braucht: 1 },
       { t: 'Genau so! Schicke jetzt freie Ameisen zu den toten Fliegen. Sie bringen Eiweiß.', an() { M2.abwaehlen(); cam.x = 760; cam.y = 720; M2.grenzen(); while (M2.freie() < 4) M2.neueAmeise(); }, wo: () => wahlOffen ? null : w(o('fliege')), ok: () => M2.gruppen().some(t => [t.z, ...t.plan].some(z => z.ort && z.ort.d.art === 'eiweiss') && M2.zahl(t) >= 4) },
@@ -331,6 +342,7 @@ const M2 = {
     /* Pfeil zu Räubern außerhalb des Bildes */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); if (this.f.himmel) this.f.himmel.call(this); this.zusatz();
   },
-  schild(x, y, n, f, menge = 1) { if (menge > 1) { g.font = '400 20px Lilita, sans-serif'; g.textAlign = 'left'; g.lineWidth = 5; g.strokeStyle = '#fffdf4'; g.lineJoin = 'round'; g.strokeText('×' + menge, x + 28, y + 7); g.fillStyle = '#2b1a17'; g.fillText('×' + menge, x + 28, y + 7); } g.fillStyle = f; g.beginPath(); g.roundRect(x - 24, y - 13, 48, 26, 13); g.fill(); g.fillStyle = '#fff'; g.font = '400 19px Lilita, sans-serif'; g.textAlign = 'center'; g.fillText(n, x - 11, y + 7); g.save(); g.translate(x + 9, y); g.scale(.8, .8); oval(g, -7, 0, 4, 3); oval(g, 0, 0, 2.4, 2); oval(g, 7, 0, 3, 2.6); g.lineWidth = 1.3; g.strokeStyle = '#fff'; g.beginPath(); for (const s of [-1, 1]) for (const q of [-3, 0, 3]) { g.moveTo(q * .4, 0); g.lineTo(q * 1.6, s * 7); } g.stroke(); g.restore(); }
+  /* In großen Spielen nur, wenn Arbeiterinnen ausgewählt sind und man gerade ein Ziel sucht */
+  schild(x, y, n, f, menge = 1) { if (this.nr >= 8) { if (!this.sucheZiel()) return; menge = 1; } if (menge > 1) { g.font = '400 20px Lilita, sans-serif'; g.textAlign = 'left'; g.lineWidth = 5; g.strokeStyle = '#fffdf4'; g.lineJoin = 'round'; g.strokeText('×' + menge, x + 28, y + 7); g.fillStyle = '#2b1a17'; g.fillText('×' + menge, x + 28, y + 7); } g.fillStyle = f; g.beginPath(); g.roundRect(x - 24, y - 13, 48, 26, 13); g.fill(); g.fillStyle = '#fff'; g.font = '400 19px Lilita, sans-serif'; g.textAlign = 'center'; g.fillText(n, x - 11, y + 7); g.save(); g.translate(x + 9, y); g.scale(.8, .8); oval(g, -7, 0, 4, 3); oval(g, 0, 0, 2.4, 2); oval(g, 7, 0, 3, 2.6); g.lineWidth = 1.3; g.strokeStyle = '#fff'; g.beginPath(); for (const s of [-1, 1]) for (const q of [-3, 0, 3]) { g.moveTo(q * .4, 0); g.lineTo(q * 1.6, s * 7); } g.stroke(); g.restore(); }
 };
 const P = [0, 0, 0, 0];
