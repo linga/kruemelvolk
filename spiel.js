@@ -11,7 +11,7 @@ const SCHLUESSEL = 'kruemelvolk3d.v1';
 let stand = { sterne: {}, stufe: 'normal', ton: true, gelesen: {} };
 try { stand = Object.assign(stand, JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}')); } catch (e) { /* ohne Speicher spielbar */ }
 if (!STUFEN[stand.stufe]) stand.stufe = 'normal';
-const sichern = () => { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch (e) { /* egal */ } };
+const sichern = () => { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); return true; } catch (e) { return false; } };
 const S = () => STUFEN[stand.stufe];
 Ton.an = stand.ton;
 
@@ -47,22 +47,31 @@ const Anzeige = {
   setze(id, v, knapp = false) { const f = this.felder[id]; if (!f) return; v = String(v); if (f.v !== v) { f.v = v; f.s.textContent = v; } if (f.k !== knapp) { f.k = knapp; f.d.classList.toggle('knapp', knapp); } },
   zielText: '', ziele(liste) { const h = liste.map(([t, ok]) => `<div class="${ok ? 'ok' : ''}">${t}</div>`).join(''); if (h !== this.zielText) { this.zielText = h; $('#ziele').innerHTML = h; } },
   grund: '', bis: 0,
-  hinweis(t) { if (this.grund === t) return; this.grund = t; if (!this.bis) this.zeige(t, false); },
-  meldung(t, warn = false, dauer = 4.5) { this.bis = performance.now() + dauer * 1000; this.zeige(t, warn); },
+  hinweis(t) { if (this.grund === t) return; this.grund = t; if (this.bis) return; if (szene === M2 && M2.nr >= 8 && !pause && t) { const j = performance.now(); if (j - this.hinweisT < 45000) { if (!$('#hinweis').hidden) $('#hinweis').hidden = true; return; } this.hinweisT = j; } this.zeige(t, false); },
+  /* Meldungen aus dem laufenden Spiel werden gesiebt: Gleiches nicht dauernd, Nebensachen nur ins Nachrichtenbuch.
+     Antworten auf eigene Befehle kommen immer. */
+  log: [], arten: {}, zuletztSim: 0, hinweisT: 0,
+  sieb(t, warn) {
+    if (M2.leise || (M2.nr >= 8 && /gleich daneben|macht weiter|Platsch|wieder schön|Zum Tragen braucht ihr/.test(t))) return false; const jetzt = performance.now(), art = t.replace(/\d+/g, '#').slice(0, 24), alt = this.arten[art], frei = M2.nr >= 8, wichtig = /Ihr seid jetzt|besiegt!|greifen dein Nest|^Stufe [23]!|Ameisenbär kommt|Kein Zucker mehr|Winter ist da|verhungert|Frost/.test(t);
+    this.log.unshift([M2.t, t]); this.log.length = Math.min(this.log.length, 25); if (alt && jetzt - alt < (wichtig ? 8000 : frei ? (warn ? 60000 : 150000) : 15000)) return false; if (frei && !wichtig) { if (/ist satt und zieht|Er fliegt|besiegt! \d/.test(t)) return false; if (jetzt - this.zuletztSim < (warn ? 9000 : 18000)) return false; }
+    this.arten[art] = this.zuletztSim = jetzt; return true;
+  },
+  meldung(t, warn = false, dauer = 4.5) { if (szene === M2 && M2.imSchritt && M2.lehre < 0 && !this.sieb(t, warn)) return; this.bis = performance.now() + dauer * 1000; this.zeige(t, warn); },
   zeige(t, warn) { this.seit = performance.now(); const h = $('#hinweis'); h.textContent = t; h.hidden = !t; h.classList.toggle('warn', warn); },
-  takt() { if (!this.bis && (szene === M2 || szene === M3 || szene === M5) && !pause && performance.now() - this.seit > 9000) $('#hinweis').hidden = true; if (this.bis && performance.now() > this.bis) { this.bis = 0; this.zeige(this.grund, false); } }
+  takt() { if (!this.bis && (szene === M2 || szene === M3 || szene === M5) && !pause && performance.now() - this.seit > 9000) $('#hinweis').hidden = true; if (this.bis && performance.now() > this.bis) { this.bis = 0; if (szene === M2 && M2.nr >= 8 && !pause) $('#hinweis').hidden = true; else this.zeige(this.grund, false); } }
 };
+function nachrichten() { fenster('<h2>Nachrichten</h2>' + (Anzeige.log.length ? `<ul class="nachrichten">${Anzeige.log.map(([t, x]) => `<li><small>${M2.nr === 9 ? 'Tag ' + Stadt.datum(t).tag : minuten(t)}</small>${x}</li>`).join('')}</ul>` : '<p>Noch ist nichts passiert.</p>'), [['Weiterspielen', null, 'haupt']]); }
 function tastenleiste() {
   const t = $('#tasten'); t.innerHTML = '';
   const ps = knopf(t, ICON.pause, () => setzePause(!pause), '', 'Pause'); ps.id = 'bPause';
   const tp = knopf(t, '1×', () => { tempo = tempo === 1 ? 2 : 1; tp.textContent = tempo + '×'; }, '', 'Spieltempo'); tempo = 1;
   const m = document.createElement('div'); m.id = 'mehr'; m.hidden = true; const zu = f => (...a) => { m.hidden = true; f(...a); }, reihe = (icon, text, f) => { const b = knopf(m, `${icon}<span>${text}</span>`, f); return b; };
   const mk = knopf(t, ICON.mehr, () => { m.hidden = !m.hidden; }, '', 'Menü: Buch, Ton, Beenden'); mk.id = 'bMehr'; t.append(m); if (szene === M2 && M2.d3) reihe(ICON.auge, 'Ameise folgen', zu(() => M2.d3.folge())); reihe(ICON.buch, 'Forscherbuch', zu(() => buch()));
-  if (szene === M2) reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
-  reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Zurück zum Bau?</h2><p>${szene.nr === 9 ? 'Deine Stadt wird gespeichert.' : szene.nr === 8 ? 'Dieses Spiel ist dann zu Ende.' : 'Diese Mission fängt dann von vorne an.'}</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Bau', menue]])));
+  if (szene === M2) { if (M2.nr >= 8) { reihe(ICON.haken, 'Speichern', zu(() => { const ok = (M2.nr === 9 ? Stadt : Frei).sichere(); Ton.spiel(ok ? 'sieg' : 'nein'); Anzeige.meldung(ok ? 'Gespeichert! Du kannst das Spiel jetzt schließen.' : 'Speichern geht hier nicht. Vielleicht ist der Browser im privaten Modus.', !ok, 4); })); reihe(ICON.liste, 'Nachrichten', zu(nachrichten)); } reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); } const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
+  reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Zurück zum Bau?</h2><p>${szene.nr === 9 ? 'Deine Stadt wird gespeichert.' : szene.nr === 8 ? 'Dein Spiel wird gespeichert.' : 'Diese Mission fängt dann von vorne an.'}</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Bau', menue]])));
 }
 function steuerHilfe() {
-  const f = [['Tippen', 'Ameisen auswählen, dann Ziel antippen'], ['Doppelt tippen', 'alle gleichen im Bild auswählen'], ['Nest doppelt tippen', 'hinein: Kammern verbessern'], ['Halten und ziehen', 'Rahmen um Ameisen aufziehen'], ['1 Finger ziehen', 'Karte schieben'], ['2 Finger auf und zu', 'näher heran oder weiter weg'], ['2 Finger drehen', 'Karte drehen'], ['2 Finger hoch oder runter', 'Karte neigen']], m = [['Linksklick', 'auswählen, doppelt: alle gleichen'], ['Links ziehen', 'Rahmen um Ameisen'], ['Rechtsklick', 'Befehl: gehen, sammeln, angreifen'], ['Umschalt + Rechtsklick', 'Aufgabe hinten anhängen'], ['Mausrad', 'zoomen'], ['Rechts ziehen, Bildrand, WASD', 'Karte schieben'], ['Mitte ziehen, Q E, R F', 'drehen und neigen'], ['Strg + 1 bis 9', 'Auswahl speichern, 1 bis 9 holt sie'], ['Nest doppelt anklicken oder K', 'hinein: Kammern verbessern'], ['B, H, Punkt', 'Bauen, Nest, freie Ameisen'], ['Leertaste', 'Pause']], t = l => `<table class="hilfe">${l.map(q => `<tr><th>${q[0]}</th><td>${q[1]}</td></tr>`).join('')}</table>`;
+  const f = [['Tippen', 'Ameisen auswählen, dann Ziel antippen'], ['Doppelt tippen', 'alle gleichen im Bild auswählen'], ['Nest doppelt tippen', 'hinein: Kammern verbessern'], ['Kurz halten und ziehen', 'Rahmen um Ameisen aufziehen'], ['Tippen, gleich nochmal aufsetzen und ziehen', 'Rahmen, ganz schnell'], ['1 Finger ziehen', 'Karte schieben'], ['2 Finger auf und zu', 'näher heran oder weiter weg'], ['2 Finger drehen', 'Karte drehen'], ['2 Finger hoch oder runter', 'Karte neigen']], m = [['Linksklick', 'auswählen, doppelt: alle gleichen'], ['Links ziehen', 'Rahmen um Ameisen'], ['Rechtsklick', 'Befehl: gehen, sammeln, angreifen'], ['Umschalt + Rechtsklick', 'Aufgabe hinten anhängen'], ['Mausrad', 'zoomen'], ['Rechts ziehen, Bildrand, WASD', 'Karte schieben'], ['Mitte ziehen, Q E, R F', 'drehen und neigen'], ['Strg + 1 bis 9', 'Auswahl speichern, 1 bis 9 holt sie'], ['Nest doppelt anklicken oder K', 'hinein: Kammern verbessern'], ['B, H, Punkt', 'Bauen, Nest, freie Ameisen'], ['Leertaste', 'Pause']], t = l => `<table class="hilfe">${l.map(q => `<tr><th>${q[0]}</th><td>${q[1]}</td></tr>`).join('')}</table>`;
   fenster(`<h2>Steuerung</h2>${zeiger === 'mouse' ? t(m) + '<details><summary>Mit den Fingern</summary>' + t(f) : t(f) + '<details><summary>Mit Maus und Tastatur</summary>' + t(m)}</details>`, [['Weiterspielen', null, 'haupt']]);
 }
 function tonKnopf(e) { const b = knopf(e, stand.ton ? ICON.an : ICON.aus, () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); b.innerHTML = stand.ton ? ICON.an : ICON.aus; sichern(); }, '', 'Ton an oder aus'); }
@@ -161,7 +170,7 @@ function menue() {
 function einleitung(i) { const m = MISSIONEN[i]; fenster(`<h2>${i + 1}. ${m.t}</h2><p>${m.x}</p><p class="regel">Schwierigkeit: ${S().t}. ${S().x}.${FELD[i] && typeof Welt3D !== 'undefined' ? (M2.d3 ? '<br>Ansicht: 3D' : '<br>Ansicht: 2D. ' + Welt3D.status.grund) : ''}</p>`, [['Los gehts', () => lies(m.neu, () => starte(i, i === 1 && !stand.lehre), i === 1 && !stand.lehre ? 'Einführung starten' : 'Mission starten'), 'haupt'], ...(i === 1 && stand.lehre ? [['Mit Einführung', () => starte(1, true)]] : []), ['Zurück', null]]); }
 function starte(i, lehre) {
   zoomZiel = null;
-  $('#menue').hidden = true; $('#spiel').hidden = false; Anzeige.zielText = ''; Anzeige.grund = ''; Anzeige.bis = 0; $('#aktionen').innerHTML = ''; $('#aktionen').hidden = false; $('#ziele').hidden = false; $('#lehrer').hidden = true; $('#feldzeile').hidden = true; const mo = $('#modus'); if (mo) mo.hidden = true; zeigeWahl(null);
+  $('#menue').hidden = true; $('#spiel').hidden = false; Anzeige.zielText = ''; Anzeige.log = []; Anzeige.arten = {}; Anzeige.zuletztSim = 0; Anzeige.hinweisT = 0; Anzeige.grund = ''; Anzeige.bis = 0; $('#aktionen').innerHTML = ''; $('#aktionen').hidden = false; $('#ziele').hidden = false; $('#lehrer').hidden = true; $('#feldzeile').hidden = true; const mo = $('#modus'); if (mo) mo.hidden = true; zeigeWahl(null);
   szene = FELD[i] ? M2 : [M1, , M3, , M5][i]; if (FELD[i]) M2.nr = i; $('#wetter').hidden = true; if (M2.d3) M2.d3.zeige(szene === M2); $('#spiel').classList.toggle('schnitt', !FELD[i]); tastenleiste(); szene.beginne(lehre); setzePause(false); szene.passe(); szene.anzeige();
 }
 

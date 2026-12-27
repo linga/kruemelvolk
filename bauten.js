@@ -41,9 +41,28 @@ Object.assign(M2, {
   gruende(x, y) {
     const art = this.bauArt, b = BAU[art], p = this.schiebeRaus([x, y], 46), f = this.bauGrund(art) || this.ortGrund(art, p); if (f) { Ton.spiel('nein'); return this.modusText(f); }
     /* Es bauen die ausgewählten Arbeiterinnen, sonst die vier nächsten freien */
-    let leute = [...this.sel].filter(a => a.k === 'arb'); if (!leute.length) leute = this.ameisen.filter(a => a.k === 'arb' && a.st === 'nest').sort((u, v) => Math.hypot(u.x - p[0], u.y - p[1]) - Math.hypot(v.x - p[0], v.y - p[1])).slice(0, 4); if (!leute.length) { Ton.spiel('nein'); return this.modusText('Zum Bauen brauchst du mindestens eine Arbeiterin. Gerade ist keine frei.'); }
-    const n = { art, x: p[0], y: p[1], bau: 0, fertig: false }; this.posten.push(n); this.zucker -= b.z; this.eiweiss -= b.e; this.setzeModus(null); this.ordne(leute, { posten: n }); Anzeige.meldung(`${leute.length} ${leute.length === 1 ? 'Ameise baut' : 'Ameisen bauen'}: ${b.t}. ${leute.length < 4 ? 'Mit mehr Ameisen geht es schneller.' : ''}`);
+    let leute = [...this.sel].filter(a => a.k === 'arb'); let geholt = null; if (!leute.length) { leute = this.baufrei(p[0], p[1]); if (leute.length === 1 && leute[0].st !== 'nest') geholt = this.spurVon(leute[0]); }
+    const n = { art, x: p[0], y: p[1], bau: 0, fertig: false }; this.posten.push(n); this.zucker -= b.z; this.eiweiss -= b.e; this.setzeModus(null);
+    /* Baut die Gruppe schon etwas, kommt das neue Gebäude danach dran */
+    const baut = leute.some(a => { const t = this.spurVon(a); return t && t.posten; }), nr = this.wartend().length; if (leute.length) this.ordne(leute, { posten: n }, baut); else { this.marke(n.x, n.y, '#ffcf3f'); Ton.spiel('tipp'); }
+    /* Reicht es für noch ein Gebäude, bleibt die Auswahl offen */
+    if ((BAUBAR[this.nr] || []).some(k => !this.bauGrund(k))) { this.bauListe = true; this.leiste(); }
+    if (!leute.length || baut) return Anzeige.meldung(`Eingereiht: ${b.t}.${leute.length ? '' : nr > 1 ? ` Vorher sind noch ${nr - 1} dran.` : ' Die nächsten freien Arbeiterinnen bauen es.'}`, false, 5); if (geholt) return Anzeige.meldung(`${b.t}: Eine Arbeiterin aus Gruppe ${geholt.nr} baut. Mit mehr Ameisen geht es schneller.`); Anzeige.meldung(`${leute.length} ${leute.length === 1 ? 'Ameise baut' : 'Ameisen bauen'}: ${b.t}. ${leute.length < 4 ? 'Mit mehr Ameisen geht es schneller.' : ''}`);
   },
+  /* Wer kann bauen? Zuerst Freie in der Nähe (bis zu 4). Ist niemand frei, wird eine Arbeiterin abgezogen, die am wenigsten fehlt. */
+  baufrei(x, y, abziehen = true) {
+    const weg = a => Math.hypot(a.x - x, a.y - y), frei = this.ameisen.filter(a => a.k === 'arb' && a.st === 'nest' && a.l > 35 && !this.sel.has(a)).sort((u, v) => weg(u) - weg(v)).slice(0, 4); if (frei.length || !abziehen) return frei;
+    const zahl = new Map(), knapp = this.reicht() < 60 ? 'zucker' : this.eiweiss < 4 ? 'eiweiss' : ''; let best = null, bw = 1e9;
+    for (const a of this.ameisen) { if (a.k !== 'arb' || a.l < 35 || a.st === 'trag' || a.st === 'kampf' || a.neu) continue; const t = this.spurVon(a); let w = weg(a) / 260 + (a.last ? 1.5 : 0);
+      if (t) { if (t.posten || t.foe) continue; if (!zahl.has(t)) zahl.set(t, this.zahl(t)); const n = zahl.get(t); if (t.ort) { const ueber = n - t.ort.d.need; if (t.ort.d.need > 1 && ueber < 1 && n >= t.ort.d.need) w += 9; /* fehlt sie, kann niemand mehr tragen */ else if (n === 1) w += 5; w += 8 / n; if (knapp === t.ort.d.art) w += 6; } else w += n === 1 ? 5 : 2.5; }
+      if (w < bw) { bw = w; best = a; } }
+    return best ? [best] : [];
+  },
+  /* Baustellen ohne Bautrupp, in der Reihenfolge, in der sie eingereiht wurden */
+  wartend() { return this.posten.filter(p => !p.fertig && !p.halt && !this.spuren.some(t => !t.tot && (t.posten === p || t.plan.some(q => q.posten === p)))); },
+  verteile() { if (this.lehre >= 0) return; for (const p of this.wartend()) { const l = this.baufrei(p.x, p.y, !this.spuren.some(t => t.posten && !t.tot)); if (!l.length) return; const alt = this.leise; this.leise = true; this.los(l, { posten: p }); this.leise = alt; } },
+  /* Baustelle aufgeben: Alles Bezahlte kommt zurück */
+  abbruch(p) { const i = this.posten.indexOf(p); if (i < 0 || p.fertig) return; this.posten.splice(i, 1); this.zucker += BAU[p.art].z; this.eiweiss += BAU[p.art].e; for (const t of this.spuren.slice()) { t.plan = t.plan.filter(q => q.posten !== p); if (t.posten === p && !t.tot) this.weiter(t); } this.selBau = null; Ton.spiel('tipp'); Anzeige.meldung(`${BAU[p.art].t}: abgebrochen. ${BAU[p.art].z} Zucker${BAU[p.art].e ? ` und ${BAU[p.art].e} Eiweiß` : ''} sind zurück.`); this.leiste(); },
   bauFertig(p) {
     p.fertig = true; Ton.spiel('sieg'); const b = BAU[p.art]; Anzeige.meldung(`Fertig: ${b.t}! ${b.x}`, false, 7);
     if (p.art === 'stall') { this.posten.splice(this.posten.indexOf(p), 1); const o = { art: 'laeuse', x: p.x, y: p.y, n: 2, d: FUTTER.laeuse, laeuse: 4, geb: 25, stall: true }; this.orte.push(o); if (this.selBau === p) this.selBau = null; return o; } return null;

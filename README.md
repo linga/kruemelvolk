@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.12 mit allen 8 Missionen dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.13 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -32,7 +32,7 @@ Erst auswählen, dann Ziel antippen. Im Spiel steht alles unter Menü, „Steuer
 |---|---|---|
 | Tippen | Linksklick | auswählen (doppelt: alle gleichen im Bild) |
 | Ziel antippen | Rechtsklick | gehen, sammeln, angreifen, beim Bau helfen |
-| Halten und ziehen | Links ziehen | Rahmen |
+| Kurz halten und ziehen, oder tippen und gleich nochmal aufsetzen und ziehen | Links ziehen | Rahmen |
 | 1 Finger ziehen | Rechts ziehen, Bildrand, WASD | Karte schieben |
 | 2 Finger auf und zu, drehen, hoch oder runter | Rad, Mitte ziehen, Q E, R F | zoomen, drehen, neigen |
 | „Danach“ | Umschalt + Rechtsklick | Aufgabe anhängen |
@@ -43,8 +43,10 @@ Ist nichts ausgewählt, öffnet ein Tipp auf Futter oder Feinde weiter das Reche
 ## Gebäude und Einheiten
 Zweignest, Kinderstube, Vorratskammer, Läusestall, Soldatenkammer und Säureturm, dazu Kampfameisen und Säureschützinnen. Kosten, Wirkung und die erlaubten Gebäude je Mission stehen oben in `bauten.js`.
 
+Zum Bauen muss niemand ausgewählt sein. Freie Arbeiterinnen in der Nähe übernehmen. Ist niemand frei, zieht das Spiel eine ab, die am wenigsten fehlt: nicht aus Kämpfen, nicht vom Tragen und möglichst nicht von knappem Futter.
+
 ## Im Nest
-Doppelt auf das Nest tippen (oder K): Das Nest von innen öffnet sich, das Spiel pausiert. Jede Kammer lässt sich in drei Stufen verbessern, immer eine zurzeit. Stufe 2 und 3 brauchen die passende Neststufe. Werte und Preise stehen oben in `nest.js`. Im Freien Spiel verbessern sich auch die Computervölker (Normal zweimal, Meister dreimal, Entdecker nie).
+Doppelt auf das Nest tippen (oder K): Das Nest von innen öffnet sich, das Spiel pausiert. Jede Kammer lässt sich in drei Stufen verbessern, immer eine zurzeit. Weitere Stufen, der Nestausbau und Gebäude lassen sich einreihen. Bezahlt wird beim Einreihen, beim Zurücknehmen kommt alles zurück. Stufe 2 und 3 brauchen die passende Neststufe. Werte und Preise stehen oben in `nest.js`. Im Freien Spiel verbessern sich auch die Computervölker (Normal zweimal, Meister dreimal, Entdecker nie).
 
 ## Freies Spiel
 Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, gewinnt. Die Computervölker sammeln echtes Futter, legen Eier und bekämpfen sich auch gegenseitig. Sammeltrupps sind friedlich, bis man sie angreift. Die Roten greifen früh an, die Gelben sammeln lange, die Blauen suchen sich gern das schwächste Volk. Damit Partien nicht ewig dauern, legen die fremden Königinnen ab Minute 10 weniger Eier (nicht auf Meister). Gleiche Karten-Nummer und gleiche Einstellungen ergeben dieselbe Karte.
@@ -53,7 +55,11 @@ Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, g
 Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das Spiel eine einfache Ameise (rund 240 statt 870 Dreiecke). Bildschirme mit 120 Hz bekommen 60 Bilder pro Sekunde, das Menü 30, Pause und Fenster nur 2. Ruckelt es, schaltet das Spiel in bis zu drei Stufen auf sparsamere Grafik und merkt sich das.
 
 ## Ameisenstadt
-Endlos bauen ohne andere Völker, vom Lager bis zur Metropole (200 Ameisen). Man kann nicht verlieren. Ein Tag dauert 80 Sekunden, ein Jahr 12 Tage. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz.
+Endlos bauen ohne andere Völker, vom Lager bis zum Ameisenreich (350 Ameisen). Man kann nicht verlieren. Ein Tag dauert 80 Sekunden, ein Jahr 12 Tage. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz, „Speichern“ steht auch im Menü. Das Freie Spiel speichert genauso.
+
+Karten: klein 2400 × 1760, mittel 3000 × 2200, groß 3700 × 2700. Ältere Städte behalten alles und rücken in die Mitte der größeren Karte.
+
+Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht geschützten Nestern und werden stärker, wenn die Stadt gut damit fertig wird. Kleine Völker werden geschont. Unter „Nachrichten“ im Menü steht, was in der Stadt passiert ist, im Bild erscheinen nur die wichtigen Meldungen.
 
 ## Dateien
 | Datei | Inhalt |

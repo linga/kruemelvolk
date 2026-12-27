@@ -192,3 +192,13 @@ button{box-shadow:0 2px 0 rgba(43,26,23,.3)}button:active{transform:translateY(1
 #aktionen:has(.kachel[data-b]:nth-child(9)){flex-wrap:wrap}#aktionen:has(.kachel[data-b]:nth-child(9)) .kachel[data-b]{flex:1 0 19%}@media(min-width:900px),(max-height:480px){#aktionen:has(.kachel[data-b]:nth-child(9)) .kachel[data-b]{flex:1 0 auto}}
 @media(min-width:900px),(max-height:480px){#spiel:not(.schnitt) #rechts{width:100%;flex:none}}
 @media(max-height:480px){#aktionen:has(.kachel[data-b]:nth-child(9)) .kachel[data-b]{flex:1 0 17%}}
+
+/* Warteschlange */
+#innen .kammer{position:relative}#innen .kammer em{position:absolute;right:9px;top:5px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--gelb);color:var(--tinte);font:700 14px/24px Andika,sans-serif;text-align:center}#innen .kammer em[hidden]{display:none}
+#innen .punkte .plan{background:var(--gelb)}#innen .geht .punkte{background:none;outline:3px solid var(--gelb);outline-offset:2px;border-radius:9px;padding:0;margin:3px 0}#innen .wahl{display:flex;flex-wrap:wrap;gap:8px}#innen .detail .info{color:#2e6b12;font-weight:700}
+
+/* Menü oben rechts: volle Breite für die Beschriftung */
+#tasten #mehr{right:0;width:max-content;max-width:calc(100vw - 16px)}#tasten #mehr button{width:100%;height:auto;min-height:48px;display:flex;justify-content:flex-start;text-align:left;color:var(--tinte);background:none;font-size:17px;padding:8px 18px 8px 12px}#tasten #mehr button svg{flex:none;width:24px;height:24px}
+.nachrichten{list-style:none;margin:0 0 14px;padding:0}.nachrichten li{padding:7px 0;border-bottom:1px solid #d9cfc0;line-height:1.35}.nachrichten small{display:block;opacity:.75}
+#oben{z-index:12}#ziele{z-index:1}
+#fenster{z-index:40}
