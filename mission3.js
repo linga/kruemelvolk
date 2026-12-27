@@ -135,7 +135,7 @@ const M3 = {
     /* Baustellen */
     g.fillStyle = 'rgba(255,236,150,.4)'; for (const b of this.bau) { g.beginPath(); g.roundRect(b.c * Z + 5, b.r * Z + 5, Z - 10, Z - 10, 9); g.fill(); }
     /* Kammern und ihr Inhalt */
-    let vor = this.essen - 20, kr = 0; for (const k of this.kammern) {
+    let vor = this.essen - 20; for (const k of this.kammern) {
       const f = this.AUFTRAG[k.art]; if (k.fertig && f) { g.fillStyle = k.art === 'vorrat' ? 'rgba(255,214,110,.28)' : k.art === 'brut' ? 'rgba(255,240,215,.3)' : 'rgba(60,45,35,.3)'; for (const [c, r] of k.felder) { g.beginPath(); g.roundRect(c * Z + 3, r * Z + 3, Z - 6, Z - 6, 7); g.fill(); } }
       if (k.art === 'vorrat' && k.fertig) for (let i = k.felder.length - 1; i >= 0; i--) { const [c, r] = k.felder[i], n = Math.min(4, Math.ceil(vor)); vor -= 4; for (let j = 0; j < n; j++) { const x = this.mx(c) + [-8, 8, -7, 9][j], y = this.mx(r) + [9, 10, -5, -4][j]; g.fillStyle = '#a86422'; oval(g, x, y + 1.5, 7, 6); g.fillStyle = '#f0bd62'; oval(g, x, y, 6.6, 5.4); g.fillStyle = '#ffe3a6'; oval(g, x - 1.6, y - 2, 2.6, 1.5); } }
       if (k.art === 'abfall' && k.fertig) for (const [c, r] of k.felder) for (let j = 0; j < 5; j++) { const s = Math.sin(c * 7 + r * 13 + j * 5), q = Math.cos(c * 3 + r * 5 + j * 9); g.fillStyle = ['#4a3a30', '#6d5b4c', '#8a8f5a'][j % 3]; oval(g, this.mx(c) + s * 12, this.mx(r) + 8 + q * 7, 5, 3.4, s); }

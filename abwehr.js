@@ -34,11 +34,11 @@
     ordne(l, z, danach) { if (!intern) { if (z.foe && !danach && z.foe.art !== 'feindnest') { l = l.filter(a => !a.tot && this.ameisen.includes(a)); for (const a of l) if (a.patr) this.patrRaus([a]); if (!l.length) return null; this.abwehr(z.foe, l); return this.spuren.find(t => !t.tot && t.foe === z.foe) || null; } if (!danach) for (const a of l) a.vorher = a.gerufen = null; } return alt.ordne.call(this, l, z, danach); },
     heimRufen(l) { for (const a of l) a.vorher = a.gerufen = null; return alt.heim.call(this, l); },
     abwehrTakt(dt) {
-      if ((this.abwehrT -= dt) > 0) return; this.abwehrT = .3; const zurueck = new Map(); let n = 0;
+      if ((this.abwehrT -= dt) > 0) return; this.abwehrT = .3; const zurueck = new Map();
       for (const a of this.ameisen) {
         if (!a.gerufen) continue; const f = a.gerufen; if (this.gegner.includes(f) && f.st !== 'weg' && f.hp > 0 && (a.foe === f || (a.neu || a.tr))) { const t = this.spurVon(a); if (a.foe === f || (t && t.foe === f)) continue; }
         const t = this.spurVon(a); if (t && !t.foe) { if (!t.beute) a.vorher = a.gerufen = null; continue; } /* hat schon etwas Neues zu tun */
-        if (a.st === 'trag' || a.st === 'heil' || a.st === 'kampf' || a.last || (t && t.foe)) continue; a.gerufen = null; n++; const v = a.vorher; a.vorher = null; if (!v) continue; const plan = [v.z, ...v.plan].filter(z => this.gueltig(z)); if (!plan.length) continue; const q = plan[0], key = q.ort || q.posten || q.foe || q; if (!zurueck.has(key)) zurueck.set(key, { z: q, plan: plan.slice(1), l: [] }); zurueck.get(key).l.push(a);
+        if (a.st === 'trag' || a.st === 'heil' || a.st === 'kampf' || a.last || (t && t.foe)) continue; a.gerufen = null; const v = a.vorher; a.vorher = null; if (!v) continue; const plan = [v.z, ...v.plan].filter(z => this.gueltig(z)); if (!plan.length) continue; const q = plan[0], key = q.ort || q.posten || q.foe || q; if (!zurueck.has(key)) zurueck.set(key, { z: q, plan: plan.slice(1), l: [] }); zurueck.get(key).l.push(a);
       }
       const leise = this.leise; this.leise = true; for (const { z, plan, l } of zurueck.values()) { for (const a of l) if (a.st === 'marsch' || a.st === 'zurueck') a.tr = null; const neu = !this.spuren.some(t => !t.tot && (z.ort ? t.ort === z.ort : z.posten ? t.posten === z.posten : t.z === z)); const tr = this.los(l, z); if (neu && tr && !tr.plan.length) tr.plan = plan.slice(0, 5); } this.leise = leise;
       if (zurueck.size && !this.erst.abwehr) { this.erst.abwehr = 1; Anzeige.meldung('Geschafft! Alle gehen zurück an ihre Arbeit.', false, 5); }
@@ -54,7 +54,7 @@ const Abwehr = {
   /* Diese Gefahr steht schon auf dem roten Knopf. Dann braucht sie kein zweites Schild. */
   zeigtAuf(q) { const f = this.f; return !!f && !$('#abwehr').hidden && (q.f === f || (f.nachtjaeger && q.f.nachtjaeger) || (q.name === Alarm.name(f) && Math.hypot(q.f.x - f.x, q.f.y - f.y) < 260)); },
   /* Pfeil im Knopf, wenn der Feind nicht im Bild ist */
-  pfeil() { const f = this.f, i = $('#abwehr i'); if (!f || !i) return; const p = schirm(f.x, f.y, 10), da = !(p[2] >= 1) && p[0] > 0 && p[1] > 0 && p[0] < vw && p[1] < vh; if (i.hidden !== da) i.hidden = da; if (da) return; const c = schirm(cam.x, cam.y, 0), dx = f.x - cam.x, dy = f.y - cam.y, L = Math.hypot(dx, dy) || 1, z = schirm(cam.x + dx / L * 50, cam.y + dy / L * 50, 0); i.style.transform = `rotate(${Math.atan2(z[1] - c[1], z[0] - c[0]).toFixed(2)}rad)`; },
+  pfeil() { const f = this.f, i = $('#abwehr i'); if (!f || !i) return; const p = schirm(f.x, f.y, 10), da = !(p[2] >= 1) && p[0] > 0 && p[1] > 0 && p[0] < vw && p[1] < vh; if (i.hidden !== da) i.hidden = da; if (da) return; i.style.transform = `rotate(${Alarm.winkel(f).toFixed(2)}rad)`; },
   /* Ausgewählte greifen an, im Kampfmodus oder ohne Auswahl entscheidet das Volk */
   leute() { const l = M2.selNest || M2.selBau ? [] : [...M2.sel].filter(a => !a.tot && a.foe !== this.f); return l.length ? l : null; },
   los() { const f = M2.gegner.includes(this.f) ? this.f : M2.abwehrZiel(); if (!f) { Ton.spiel('nein'); return Anzeige.meldung('Gerade ist kein Feind in der Nähe.', false, 3); } const n = M2.abwehr(f, this.leute()); this.melde(n); this.neu = 0; M2.leiste(); },

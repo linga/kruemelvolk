@@ -1,8 +1,6 @@
 'use strict';
 /* Alle Texte des Spiels an einem Ort. Zum Ändern reicht ein Texteditor. */
 
-const SPIELNAME = 'Krümelvolk';
-
 /* Forscherbuch: t = Titel, x = Lesetext (kurz), regel = was das im Spiel heißt, mehr = für Große */
 const KARTEN = {
   koenigin: {

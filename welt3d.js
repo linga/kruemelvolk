@@ -11,19 +11,21 @@ const Welt3D = (() => {
 
   /* ---------- Licht über allem: Wolkenschatten, zarter Lichtsaum, bewegtes Wasser ----------
      Ein Zusatz für alle Lambert- und Phong-Materialien. H.x = Zeit, H.y = Wolken, H.z = Lichtsaum, H.w = Wasser. */
-  const H3 = { x: 0, y: 0, z: 0, w: 0 };
+  const H3 = { x: 0, y: 0, z: 0, w: 0 }, H4 = { x: 0, y: 0, z: 0, w: 0 }; /* H4.x = kräftige Farben. Früher ein CSS-Filter, der das ganze Bild ein zweites Mal durchrechnen ließ. */
   for (const k of ['lambert', 'phong']) {
-    const l = T.ShaderLib[k]; l.uniforms.uHimmel = { value: H3 };
+    const l = T.ShaderLib[k]; l.uniforms.uHimmel = { value: H3 }; l.uniforms.uFarbe = { value: H4 };
     l.vertexShader = l.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWo;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 wo4 = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwo4 = instanceMatrix * wo4;\n#endif\nvWo = (modelMatrix * wo4).xyz;');
     l.fragmentShader = l.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWo; uniform vec4 uHimmel;
+varying vec3 vWo; uniform vec4 uHimmel; uniform vec4 uFarbe;
 float wuerfel(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float wolke(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(wuerfel(i), wuerfel(i + vec2(1., 0.)), f.x), mix(wuerfel(i + vec2(0., 1.)), wuerfel(i + vec2(1.)), f.x), f.y); }`)
       .replace('#include <opaque_fragment>', `if (uHimmel.y > 0.) { vec2 q = vWo.xz / 760. + uHimmel.x * vec2(.021, .012) + 50.; outgoingLight *= 1. - uHimmel.y * smoothstep(.46, .74, wolke(q) * .68 + wolke(q * 2.7 + 9.) * .32); }
 #ifdef PHONG
 if (uHimmel.z > 0.) { float saum = 1. - saturate(dot(normal, normalize(vViewPosition))); outgoingLight += uHimmel.z * saum * saum * saum * vec3(.55, .66, .78); }
 #endif
-#include <opaque_fragment>`);
+#include <opaque_fragment>`)
+      .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+if (uFarbe.x > 0.) { vec3 c = gl_FragColor.rgb; c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.14); gl_FragColor.rgb = clamp((c - .5) * 1.05 + .5, 0., 1.); }`);
   }
 
   /* ---------- Boden: Höhe an jeder Stelle, ohne Tabelle ---------- */
@@ -369,7 +371,7 @@ diffuseColor.a *= clamp(dunst * (.1 + .5 * vD) + tr * (.4 + .5 * vD), 0., .95);
     kam.updateMatrixWorld(); kam.matrixWorldInverse.copy(kam.matrixWorld).invert();
   }
   let bildNr = 0, schX = 0, schY = 0, schZ = 0;
-  let neig = 1, richte = false; const V1 = new T.Vector3(), V2 = new T.Vector3(), strahl = new T.Raycaster();
+  let neig = 1, richte = false; const V1 = new T.Vector3(), V2 = new T.Vector3();
   function sonneFolgt() { const R = folgeAn ? 420 : clamp(Math.max(vw * .62, vh * .8) / cam.z, 320, ultra ? 3200 : sparStufe ? 1300 : 2000); if (Math.abs(sonne.shadow.camera.right - R) > R * .06) { Object.assign(sonne.shadow.camera, { left: -R, right: R, top: R, bottom: -R }); sonne.shadow.camera.updateProjectionMatrix(); } const px = sonne.shadow.camera.right * 2 / sonne.shadow.mapSize.x * 4, x = Math.round(cam.x / px) * px, y = Math.round(cam.y / px) * px; sonne.target.position.set(x, 0, y); { const w = Math.max(1, R / 1100); sonne.position.set(x - 520 * w, 1000 * w, y - 420 * w); const c = sonne.shadow.camera; if (c.far !== 2600 * w) { c.far = 2600 * w; c.updateProjectionMatrix(); } } sonne.target.updateMatrixWorld(); }
 
   /* ---------- Überschreibt die 2D-Ansicht ---------- */
@@ -511,7 +513,7 @@ diffuseColor.a *= clamp(dunst * (.1 + .5 * vD) + tr * (.4 + .5 * vD), 0., .95);
         stufe: () => sparStufe, folgt: () => folgeAn, blickW: () => [dreh, kipp], gerade() { dreh = Math.atan2(Math.sin(dreh), Math.cos(dreh)); richte = true; },
         setzeStufe(n) { ultra = n < 0; sparStufe = clamp(n, 0, 3); this.effekte(); if (!r) return; const g2 = ultra ? 4096 : sparStufe ? 1024 : 2048, s = sonne.shadow; if (s.mapSize.x !== g2) { s.mapSize.set(g2, g2); if (s.map) { s.map.dispose(); s.map = null; } } sonne.castShadow = an('schatten'); r.shadowMap.needsUpdate = true; this.guete(); },
         /* Schalter übernehmen; Gras und Blumen erst beim nächsten Aufbau der Landschaft */
-        effekte() { H3.y = an('wolken') ? .3 : 0; H3.z = ultra || (sparStufe < 1 && an('farben')) ? .34 : 0; H3.w = an('wasser') ? 1 : 0; document.body.classList.toggle('farbig', an('farben')); if (sonne) sonne.castShadow = an('schatten'); if (r) r.shadowMap.needsUpdate = true; },
+        effekte() { H3.y = an('wolken') ? .3 : 0; H3.z = ultra || (sparStufe < 1 && an('farben')) ? .34 : 0; H3.w = an('wasser') ? 1 : 0; H4.x = an('farben') ? 1 : 0; document.body.classList.toggle('farbig', an('farben')); if (sonne) sonne.castShadow = an('schatten'); if (r) r.shadowMap.needsUpdate = true; },
         neuesLand() { if (r && land && szene === m) { landWechsel(); stelle(); } }, ultra: () => ultra, geraet: () => geraet,
         /* Welche Stufe passt zu diesem Gerät? Grafikchip (falls der Browser ihn verrät), Kerne, Speicher und Bildpunkte. -1 = Ultra */
         empfehlung() { const t = geraet, px = vw * vh * dpr * dpr, kerne = navigator.hardwareConcurrency || 4, ram = navigator.deviceMemory || 8, hand = matchMedia('(pointer:coarse)').matches; if (/swiftshader|llvmpipe|basic render|softpipe/i.test(t)) return 2; if (hand) return ram <= 3 || kerne <= 4 ? 2 : ram >= 8 && kerne >= 8 ? 0 : 1; if (/nvidia|geforce|rtx|quadro|radeon (rx|pro)|apple m\d|intel.*arc/i.test(t)) return -1; if (/intel|uhd|iris|radeon/i.test(t)) return px > 4.5e6 ? 1 : 0; return kerne >= 8 ? 0 : 1; },

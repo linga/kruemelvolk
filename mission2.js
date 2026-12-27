@@ -289,7 +289,6 @@ const M2 = {
   },
   /* Eingabe */
   gegnerBei(x, y) { return this.gegner.find(f => f.st !== 'weg' && Math.hypot(f.x - x, f.y - y) < Math.max(58, f.reich + 14)); },
-  zielBei(x, y) { const f = this.gegnerBei(x, y); if (f) return { foe: f }; const o = this.ortBei(x, y); if (o) return { ort: o }; const p = this.schiebeRaus([x, y], 40); return { x: p[0], y: p[1] }; },
   gruppeBei(x, y) {
     let best = null, bd = Math.max(26, 24 / cam.z); for (const a of this.ameisen) if (a.tr && !a.tr.tot) { const d = Math.hypot(a.x - x, a.y - y); if (d < bd) { bd = d; best = a.tr; } } if (best) return best;
     for (const t of this.spuren) if (!t.tot) for (let i = 0; i * 8 < t.L; i += 2) { const d = Math.hypot(t.pts[i][0] - x, t.pts[i][1] - y); if (d < bd) { bd = d; best = t; } } return best;

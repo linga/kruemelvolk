@@ -16,14 +16,15 @@ const Alarm = {
     if (G.stoss && !G.stoss.weg) l.push({ f: G.stoss, s: 3, name: 'Ducken!', zahl: 1, stoss: true }); return l.sort((a, b) => b.s - a.s).slice(0, 5);
   },
   hin(q) { const l = this.liste; if (!l.length) { Ton.spiel('nein'); return Anzeige.meldung('Gerade ist alles ruhig.', false, 3); } q = q || l[this.dran++ % l.length]; cam.x = q.f.x; cam.y = q.f.y; cam.z = Math.max(cam.z, .7); M2.grenzen(); Ton.spiel('tipp'); },
+  /* Winkel auf dem Bildschirm zu einem Ort, über ein kleines Stück Weg bestimmt: stimmt auch bei gedrehter Karte und hinter der Kamera */
+  winkel(o) { const c = schirm(cam.x, cam.y, 0), dx = o.x - cam.x, dy = o.y - cam.y, L = Math.hypot(dx, dy) || 1, z = schirm(cam.x + dx / L * 50, cam.y + dy / L * 50, 0); return Math.atan2(z[1] - c[1], z[0] - c[0]); },
   bild() {
-    const G = M2, e = $('#alarm'); const j = performance.now(); if (j >= this.neu) { this.neu = j + 200; this.liste = G.lehre >= 0 || G.fertig ? [] : this.suche(G); }
-    const l = this.liste.filter(q => q.stoss ? G.stoss === q.f && !q.f.weg : G.gegner.includes(q.f)), raus = [], O = $('#oben').getBoundingClientRect().bottom + 34, A = $('#aktionen').getBoundingClientRect(), M = $('#mini').getBoundingClientRect(), U = (A.height ? A.top : vh) - 34;
+    const G = M2, e = $('#alarm'); const j = performance.now(); if (j >= this.neu) { this.neu = j + 200; this.liste = G.lehre >= 0 || G.fertig ? [] : this.suche(G); const a = $('#aktionen').getBoundingClientRect(); this.mass = { O: $('#oben').getBoundingClientRect().bottom + 34, M: $('#mini').getBoundingClientRect(), U: (a.height ? a.top : vh) - 34 }; }
+    const l = this.liste.filter(q => q.stoss ? G.stoss === q.f && !q.f.weg : G.gegner.includes(q.f)), raus = [], { O, M, U } = this.mass;
     for (const q of l) { const p = schirm(q.f.x, q.f.y, 10), da = !(p[2] >= 1) && p[0] > 26 && p[0] < vw - 26 && p[1] > O - 10 && p[1] < U + 40; if (!da) { if (!Abwehr.zeigtAuf(q)) raus.push(q); continue; } if (!q.stoss) this.zeichen(q); }
     while (e.children.length < raus.length) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.onclick = () => this.hin(b.q); e.append(b); } while (e.children.length > raus.length) e.lastChild.remove();
-    /* Richtung über ein kleines Stück Weg bestimmen: stimmt auch bei gedrehter Karte und hinter der Kamera */
-    const c = schirm(cam.x, cam.y, 0), belegt = []; raus.forEach((q, i) => {
-      const b = e.children[i], dx = q.f.x - cam.x, dy = q.f.y - cam.y, L = Math.hypot(dx, dy) || 1, z = schirm(cam.x + dx / L * 50, cam.y + dy / L * 50, 0), w = Math.atan2(z[1] - c[1], z[0] - c[0]), co = Math.cos(w), si = Math.sin(w), hb = 78, mx = vw / 2, my = (O + U) / 2, k = Math.min(Math.abs((mx - hb) / (co || 1e-6)), Math.abs((U - O) / 2 / (si || 1e-6))); let x = mx + co * k, y = my + si * k;
+    const belegt = []; raus.forEach((q, i) => {
+      const b = e.children[i], w = this.winkel(q.f), co = Math.cos(w), si = Math.sin(w), hb = 78, mx = vw / 2, my = (O + U) / 2, k = Math.min(Math.abs((mx - hb) / (co || 1e-6)), Math.abs((U - O) / 2 / (si || 1e-6))); let x = mx + co * k, y = my + si * k;
       if (M.width && x < M.right + hb && y > M.top - 24) y = M.top - 24; for (const [X, Y] of belegt) if (Math.abs(X - x) < 130 && Math.abs(Y - y) < 40) y = Y + (y > my ? -44 : 44); belegt.push([x, y]); b.q = q; const t = q.name + (q.zahl > 1 ? ` ×${q.zahl}` : ''); if (b.lastChild.textContent !== t) { b.lastChild.textContent = t; b.setAttribute('aria-label', `Gefahr: ${t}. Hinspringen`); } b.className = 's' + q.s; b.firstChild.style.transform = `rotate(${w}rad)`; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
     });
   },

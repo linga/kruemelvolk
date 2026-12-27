@@ -188,6 +188,7 @@ function himmel(x, w, boden, t) {
   for (let i = 0; i < 3; i++) { const cx = x + ((i * .41 * w + t * 5) % (w + 240)) - 120, cy = boden - 125 - i * 34; oval(g, cx, cy, 44, 13); oval(g, cx - 14, cy - 10, 20, 14); oval(g, cx + 14, cy - 7, 17, 11); }
 }
 function menue() {
+  if (typeof Innen !== 'undefined' && Innen.offen) Innen.zu();
   if (szene === M2 && M2.f && M2.f.verlassen) M2.f.verlassen.call(M2);
   szene = Menue; document.body.classList.remove('feld'); if (M2.d3) M2.d3.zeige(false); Ton.gefahr = false; setzePause(false); schliesse(); zeigeWahl(null); cv.style.cursor = ''; zoomZiel = null; $('#spiel').hidden = true; $('#menue').hidden = false;
   const s = $('#stufen'); s.innerHTML = ''; for (const k in STUFEN) { const b = knopf(s, STUFEN[k].t, () => { stand.stufe = k; sichern(); s.querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e === b)); }, '', `${STUFEN[k].t}: ${STUFEN[k].x}`); b.setAttribute('aria-pressed', k === stand.stufe); }
@@ -348,7 +349,7 @@ function zeigeWahl(w) {
   const me = $('#menge'); me.innerHTML = ''; me.hidden = !w.wahl; w.sende = null;
   if (w.wahl) { /* frei | gebraucht | ausgewählt: erst sehen und rechnen, dann losschicken */
     let n = 0, bruch = null; const frei = () => Math.min(w.frei, w.freiFn ? w.freiFn() : M2.freie()), kasten = (t, v) => { const d = document.createElement('div'); d.innerHTML = `<b>${v}</b><small>${t}</small>`; me.append(d); return d; }; kasten('frei', w.frei); if (w.schon) kasten('schon dabei', w.schon); if (w.braucht) kasten(w.brauchtText || 'pro Stück', w.braucht);
-    const k = document.createElement('div'); k.className = 'gew'; me.append(k); const mi = M3.haltKnopf(k, '−', () => setze(n - 1), 'Eine weniger'), z = document.createElement('div'); z.innerHTML = '<b>0</b><small>ausgewählt</small>'; k.append(z); M3.haltKnopf(k, '+', () => setze(n + 1), 'Eine mehr');
+    const k = document.createElement('div'); k.className = 'gew'; me.append(k); M3.haltKnopf(k, '−', () => setze(n - 1), 'Eine weniger'); const z = document.createElement('div'); z.innerHTML = '<b>0</b><small>ausgewählt</small>'; k.append(z); M3.haltKnopf(k, '+', () => setze(n + 1), 'Eine mehr');
     const teile = BRUCH.map(([f, name]) => knopf(t, torte(f) + name, () => { if (bruch === f) return w.sende(); setze(Math.max(1, Math.round(w.frei * f)), f); }));
     const los = knopf(u, 'Losschicken', () => w.sende(), 'haupt'); los.id = 'losKnopf';
     const setze = (v, f = null) => { n = clamp(v, 0, frei()); bruch = f; z.firstChild.textContent = n; teile.forEach((b, i) => { b.classList.toggle('an', BRUCH[i][0] === f); b.setAttribute('aria-pressed', BRUCH[i][0] === f); }); los.disabled = !n; los.textContent = n ? `${n} losschicken` : 'Losschicken'; Ton.spiel('tipp'); };
