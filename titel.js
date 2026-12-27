@@ -2,13 +2,13 @@
 /* ================= Titelbildschirm ================= */
 const Titel = {
   auf() {
-    if (typeof OHNE_TITEL !== 'undefined') return; const e = $('#titel'); e.hidden = false; const k = e.querySelector('.knoepfe'); k.innerHTML = ''; const b = (icon, t, x, f, kl = '') => knopf(k, `${icon}<span>${t}<small>${x}</small></span>`, () => { this.zu(); f(); }, kl);
+    if (typeof OHNE_TITEL !== 'undefined') return; const e = $('#titel'); e.hidden = false; $('#menue').inert = true; /* Tab-Taste soll nicht ins verdeckte Menü springen */ const k = e.querySelector('.knoepfe'); k.innerHTML = ''; const b = (icon, t, x, f, kl = '') => knopf(k, `${icon}<span>${t}<small>${x}</small></span>`, () => { this.zu(); f(); }, kl);
     Stadt.neueZeit(stand.stadt); const S0 = stand.stadt, F0 = stand.freiStand, neu = Math.min(7, Object.keys(stand.sterne).length); let haupt = false;
     if (S0) { b(ICON.los, 'Weiterspielen', `Ameisenstadt: Tag ${Math.floor(S0.t / TAG) + 1}, ${S0.volk} Ameisen`, () => starte(9), 'haupt'); haupt = true; } else if (F0) { b(ICON.los, 'Weiterspielen', `Freies Spiel: ${F0.volk} Ameisen`, () => { Frei.laden = true; starte(8); }, 'haupt'); haupt = true; }
     b(ICON.flagge, neu ? 'Missionen' : 'Abenteuer starten', neu ? `${neu} von 8 geschafft` : 'Acht Missionen durch ein Ameisenjahr', () => { if (!neu) einleitung(0); }, haupt ? '' : 'haupt'); b(ICON.stadt, 'Ameisenstadt', S0 ? 'Neue Stadt oder weiterbauen' : 'Bau in Ruhe, so groß du willst', () => Stadt.wahl()); b(ICON.schwert, 'Freies Spiel', 'Gegen bis zu drei Computervölker', () => Frei.wahl());
     const f = e.querySelector('.fuss'); f.innerHTML = `<span>Humpert Games · Version ${self.KV_VERSION}</span><span></span>`; const r = f.lastChild; if (typeof App !== 'undefined' && App.neu) knopf(r, ICON.hoch, () => location.reload(), 'neu', 'Neue Version laden'); knopf(r, ICON.buch, () => buch(), '', 'Forscherbuch'); tonKnopf(r); knopf(r, ICON.mehr, () => App.mehr(), '', 'Mehr: Grafik, Spielstand, Über das Spiel');
   },
-  zu() { $('#titel').hidden = true; }, offen() { return !$('#titel').hidden; }
+  zu() { $('#titel').hidden = true; $('#menue').inert = false; }, offen() { return !$('#titel').hidden; }
 };
 ICON.flagge = svg('<path d="M5 21V3" /><path d="M5 4c5-3 8 2 14 0v9c-6 2-9-3-14 0z" fill="#ff7a4a"/>');
 { const alt = starte; starte = function (...a) { Titel.zu(); return alt(...a); }; }

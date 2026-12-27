@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.4.1 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.4.2 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -110,6 +110,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `mission5.js` | Mission 5: Wasser, Kammern, Brut umziehen |
 | `selbsttest.js` | Selbsttest für jedes Gerät |
 | `tests/browsertest.py` | Automatische Browsertests |
+| `tests/release.py`, `tests/gruendlich.py` | Weitere automatische Tests |
 | `welt3d.js` | 3D-Modelle, Landschaft, Kamera (Mission 2) |
 | `three.js` | Three.js, gebündelt, MIT-Lizenz (`LIZENZ-three.txt`) |
 | `ton.js` | Musik und Geräusche, per Code erzeugt |
@@ -120,6 +121,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 - **Automatisch am PC:** `pip install playwright`, `playwright install`, dann `python tests/browsertest.py`. Spielt alle Missionen in Chromium, Firefox und WebKit auf fünf Bildschirmgrößen.
 
 - **Release-Tests:** `python tests/release.py`. Offline-Betrieb, alte und kaputte Speicherstände, Grafikausfall (auch wenn Windows den Grafiktreiber neu startet), Jagd, Musik, Kampfmodus, Zeitraffer aller Spielarten und wildes Tippen.
+- **Gründliche Tests:** `python tests/gruendlich.py`. Misst alle Klänge (Lautstärke, Übersteuern, Knacken), prüft jedes Fenster auf sechs Bildschirmgrößen, alle Gefahren, Gebäude und Kammern, Spielstände aller veröffentlichten Versionen, Update, Sieg und Niederlage. Ein Bot spielt die Missionen. Mit `--wav=ordner` entstehen Hörproben, mit `BROWSER=firefox` oder `BROWSER=webkit` läuft es in anderen Browsern.
 - **Bei jedem Upload** laufen die Tests von allein auf GitHub (`.github/workflows/tests.yml`).
 
 ## Neue Version veröffentlichen

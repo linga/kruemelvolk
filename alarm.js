@@ -38,29 +38,33 @@ const Alarm = {
 
 /* ================= Klänge aus der Nähe =================
    Wer heranzoomt, hört, was im Bild passiert: Kiefer klacken, Säure zischt, Läuse werden gemolken, es wird geknabbert und gegraben.
-   Dazu ganz leise Vögel am Tag und Grillen in der Nacht. Alles wird im Browser erzeugt, je näher, desto lauter. */
+   Dazu Vögel am Tag und Grillen in der Nacht. Je näher, desto lauter. Von weit oben ist nur die Musik da. */
 const Klang = {
   wann: 0, gespielt: {}, bus: null,
   weg(x) { const c = Ton.ctx; if (this.c !== c) { this.c = c; this.bus = c.createGain(); this.bus.connect(Ton.aus); } if (!c.createStereoPanner) return this.bus; const p = c.createStereoPanner(); p.pan.value = clamp(x / vw * 2 - 1, -1, 1) * .75; p.connect(this.bus); return p; },
-  rausch(z, t, d, laut, art, f, f2 = f, q = 1) { const c = Ton.ctx, s = c.createBufferSource(), k = c.createBiquadFilter(), v = c.createGain(); s.buffer = Ton.rausch; k.type = art; k.Q.value = q; k.frequency.setValueAtTime(f, t); k.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(laut, t + Math.min(.012, d * .2)); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(k); k.connect(v); v.connect(z); s.start(t, Math.random() * Math.max(0, .48 - d)); s.stop(t + d + .02); },
-  pfeif(z, t, d, laut, f, f2, form = 'sine') { const c = Ton.ctx, o = c.createOscillator(), v = c.createGain(); o.type = form; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(laut, t + Math.min(.015, d * .3)); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(z); o.start(t); o.stop(t + d + .02); },
+  rausch(z, t, d, laut, art, f, f2 = f, q = 1) { const c = Ton.ctx, s = c.createBufferSource(), k = c.createBiquadFilter(), v = Ton.stumm(); s.buffer = Ton.rausch; k.type = art; k.Q.value = q; k.frequency.setValueAtTime(f, t); k.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(laut, t + Math.min(.012, d * .2)); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(k); k.connect(v); v.connect(z); s.start(t, Math.random() * Math.max(0, .48 - d)); s.stop(t + d + .02); },
+  pfeif(z, t, d, laut, f, f2, form = 'sine') { const c = Ton.ctx, o = c.createOscillator(), v = Ton.stumm(); o.type = form; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(laut, t + Math.min(.015, d * .3)); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(z); o.start(t); o.stop(t + d + .02); },
   ARTEN: {
     kampf(k, z, t, l) { const f = 2300 + Math.random() * 2200; k.rausch(z, t, .022, l * .5, 'bandpass', f, f * .8, 4); k.rausch(z, t + .035 + Math.random() * .03, .03, l * .42, 'bandpass', f * .7, f * .5, 5); if (Math.random() < .3) k.pfeif(z, t, .07, l * .3, 170, 80, 'triangle'); },
     saeure(k, z, t, l) { k.rausch(z, t, .2, l * .22, 'bandpass', 5200, 2100, .8); },
     melken(k, z, t, l) { const f = 420 + Math.random() * 260; k.pfeif(z, t, .075, l * .38, f, f * 2.3); if (Math.random() < .4) k.pfeif(z, t + .11, .06, l * .24, f * 1.3, f * 2.6); },
     naschen(k, z, t, l) { for (let i = 0; i < 2; i++) k.rausch(z, t + i * .07, .035, l * .3, 'bandpass', 850 + Math.random() * 500, 600, 2.2); },
     graben(k, z, t, l) { k.rausch(z, t, .09, l * .36, 'bandpass', 480 + Math.random() * 300, 260, 1.1); k.rausch(z, t + .1, .06, l * .2, 'bandpass', 700, 380, 1.3); },
-    laufen(k, z, t, l) { k.rausch(z, t, .012, l * .1, 'highpass', 5200 + Math.random() * 1500); },
+    laufen(k, z, t, l) { k.rausch(z, t, .016, l * .22, 'bandpass', 3000 + Math.random() * 1400, 2200, 1.4); },
     tragen(k, z, t, l) { k.pfeif(z, t, .13, l * .2, 165 + Math.random() * 30, 118, 'triangle'); k.rausch(z, t, .11, l * .1, 'lowpass', 420, 240); },
     igel(k, z, t, l) { for (let i = 0; i < 3; i++) k.rausch(z, t + i * .13, .085, l * .42, 'bandpass', 620 + i * 90, 950, 2.4); },
     grille(k, z, t, l) { for (let i = 0; i < 5; i++) k.pfeif(z, t + i * .032, .022, l * .1, 4300, 4450); },
     vogel(k, z, t, l) { let f = 2300 + Math.random() * 1300; for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) { const h = f * (.8 + Math.random() * .55); k.pfeif(z, t + i * .12, .09, l * .06, f, h); f = h; } }
   },
-  spiel(art, x, laut) { this.gespielt[art] = (this.gespielt[art] || 0) + 1; this.ARTEN[art](this, this.weg(x), Ton.ctx.currentTime + Math.random() * .08, laut); },
+  /* Ausgleich, damit alle Geräusche gleich laut wirken; gemessen mit tests/gruendlich.py klang */
+  GEWICHT: { kampf: 3, saeure: 3.4, melken: 1.2, naschen: 8, graben: 6.5, laufen: 3.4, tragen: 2, igel: 6, grille: 1.6, vogel: 2.6 },
+  spiel(art, x, laut) { this.gespielt[art] = (this.gespielt[art] || 0) + 1; this.ARTEN[art](this, this.weg(x), Ton.ctx.currentTime + Math.random() * .08, laut * this.GEWICHT[art]); },
   takt() {
-    const c = Ton.ctx, jetzt = performance.now(); if (!c || !Ton.an || c.state !== 'running' || !Ton.rausch || pause || fensterOffen || document.hidden || jetzt < this.wann) return; this.wann = jetzt + 100; const G = M2, nah = clamp((cam.z - .95) / 1.5, 0, 1);
-    if (G.nr >= 8) { const n = Stadt.datum(G.t).dunkel; if (n > .5 && !G.winterAlt && Math.random() < .09) this.spiel('grille', Math.random() * vw, .3 + nah * .3); else if (n < .1 && !G.winterAlt && !(G.wetter && G.wetter.art === 'regen') && Math.random() < .013) this.spiel('vogel', Math.random() * vw, .5); }
-    if (nah < .05) return; const da = {}, plus = (art, a) => { const p = schirm(a.x, a.y, 0); if (p[2] >= 1 || p[0] < 0 || p[1] < 0 || p[0] > vw || p[1] > vh) return; (da[art] = da[art] || []).push(p[0]); };
+    const c = Ton.ctx, jetzt = performance.now(); if (!c || !Ton.an || c.state !== 'running' || !Ton.rausch || pause || fensterOffen || document.hidden || jetzt < this.wann) return; this.wann = jetzt + 100; const G = M2, nah = Ton.naehe();
+    if (Ton.m && Math.abs((this.duck || 0) - nah) > .03) { this.duck = nah; Ton.m.gain.setTargetAtTime(.8 * (1 - .4 * nah), c.currentTime, .4); } /* Musik macht Platz */
+    if (nah < .05) return;
+    if (G.nr >= 8) { const n = Stadt.datum(G.t).dunkel; if (n > .5 && !G.winterAlt && Math.random() < .09) this.spiel('grille', Math.random() * vw, nah * .5); else if (n < .1 && !G.winterAlt && !(G.wetter && G.wetter.art === 'regen') && Math.random() < .013) this.spiel('vogel', Math.random() * vw, nah * .5); }
+    const da = {}, plus = (art, a) => { const p = schirm(a.x, a.y, 0); if (p[2] >= 1 || p[0] < 0 || p[1] < 0 || p[0] > vw || p[1] > vh) return; (da[art] = da[art] || []).push(p[0]); };
     for (const a of G.ameisen) { if (a.st === 'kampf' && a.foe) plus(a.k === 'saeure' || (a.k === 'sonder' && KASTE.sonder.weit > 50) ? 'saeure' : 'kampf', a); else if (a.st === 'melk' && a.dran) plus(a.tr && a.tr.ort && a.tr.ort.laeuse !== undefined ? 'melken' : 'naschen', a); else if (a.st === 'wache' && a.tr && a.tr.posten) plus('graben', a); else if (a.st === 'hin' || a.st === 'zurueck' || a.st === 'marsch') plus('laufen', a); }
     for (const l of G.lasten) if (l.los) plus('tragen', l); for (const f of G.gegner) if (f.igel) plus('igel', f); const RATE = { kampf: .22, saeure: .07, melken: .13, naschen: .09, graben: .1, laufen: .1, tragen: .07, igel: .09 };
     let n = 0; for (const art in da) { const l = da[art]; if (n < 3 && Math.random() < Math.min(.85, 1 - (1 - RATE[art]) ** l.length)) { n++; this.spiel(art, l[Math.floor(Math.random() * l.length)], nah * (.3 + .25 * Math.random())); } }

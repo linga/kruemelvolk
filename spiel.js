@@ -77,18 +77,17 @@ const Anzeige = {
 function nachrichten() { fenster('<h2>Nachrichten</h2>' + (Anzeige.log.length ? `<ul class="nachrichten">${Anzeige.log.map(([t, x]) => `<li><small>${M2.nr === 9 ? 'Tag ' + Stadt.datum(t).tag : minuten(t)}</small>${x}</li>`).join('')}</ul>` : '<p>Noch ist nichts passiert.</p>'), [['Weiterspielen', null, 'haupt']]); }
 /* Genug Platz für zusätzliche Werte? */
 const gross = () => vw >= 1100 && vh > 480;
-/* Echte Uhrzeit, auf großen Bildschirmen auch die Spieldauer seit dem Öffnen */
+/* Uhr: Tageszeit im Spiel */
 const Uhr = {
-  sek: 0, takt() { if (!document.hidden && szene !== Menue) this.sek++; this.zeige(); },
-  /* In Stadt und Freiem Spiel zeigt die Uhr die Tageszeit im Spiel mit Sonne oder Mond, darunter die echte Uhrzeit. In den Missionen nur die echte. */
+  /* Zeigt nur die Zeit im Spiel, mit Sonne oder Mond. In den Missionen gibt es keine Tageszeit, dort bleibt sie weg. */
   zeige() {
-    const u = $('#uhr'); if (!u) return; const zwei = n => String(n).padStart(2, '0'), d = new Date(), echt = `${zwei(d.getHours())}:${zwei(d.getMinutes())}`, m = Math.floor(this.sek / 60), seit = m < 60 ? `seit ${m} min` : `seit ${Math.floor(m / 60)} h ${m % 60} min`, welt2 = szene === M2 && M2.nr >= 8, D = welt2 ? Stadt.datum(M2.t) : null, t = D ? D.uhr : echt, k = D ? `${D.phase}, echt ${echt}` : seit, art = D ? D.phase : '';
-    const [b, s] = [u.querySelector('b'), u.querySelector('small')]; if (b.textContent !== t) b.textContent = t; if (s.textContent !== k) s.textContent = k; if (u.dataset.art !== art) { u.dataset.art = art; u.querySelector('span').innerHTML = !D ? '' : D.nacht ? ICON.mond2 : ICON.sonne2; } u.title = D ? `${D.phase} im Spiel. Echte Uhrzeit: ${echt}, ${seit}` : `Du spielst ${seit}`;
+    const u = $('#uhr'); if (!u) return; const D = szene === M2 && M2.nr >= 8 ? Stadt.datum(M2.t) : null; if (u.hidden !== !D) u.hidden = !D; if (!D) return;
+    const [b, s] = [u.querySelector('b'), u.querySelector('small')]; if (b.textContent !== D.uhr) b.textContent = D.uhr; if (s.textContent !== D.phase) s.textContent = D.phase; if (u.dataset.art !== D.phase) { u.dataset.art = D.phase; u.querySelector('span').innerHTML = D.nacht ? ICON.mond2 : ICON.sonne2; u.title = `Im Spiel ist ${D.phase}`; }
   }
 };
-setInterval(() => Uhr.takt(), 1000);
+setInterval(() => Uhr.zeige(), 1000);
 function tastenleiste() {
-  const t = $('#tasten'); t.innerHTML = '<div id="uhr" role="timer" aria-label="Uhrzeit"><span></span><b></b><small></small></div>'; Uhr.zeige();
+  const t = $('#tasten'); t.innerHTML = '<div id="uhr" role="timer" aria-label="Tageszeit im Spiel"><span></span><b></b><small></small></div>'; Uhr.zeige();
   const ps = knopf(t, ICON.pause, () => setzePause(!pause), '', 'Pause'); ps.id = 'bPause';
   const tp = knopf(t, '1×', () => { tempo = tempo === 1 ? 2 : 1; tp.textContent = tempo + '×'; }, '', 'Spieltempo'); tempo = 1;
   const m = document.createElement('div'); m.id = 'mehr'; m.hidden = true; const zu = f => (...a) => { m.hidden = true; f(...a); }, reihe = (icon, text, f) => { const b = knopf(m, `${icon}<span>${text}</span>`, f); return b; };

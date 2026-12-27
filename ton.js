@@ -12,11 +12,13 @@ const Ton = {
     } catch (e) { this.ctx = null; }
   },
   schalte(an) { this.an = an; if (this.ctx) this.aus.gain.setTargetAtTime(an ? 0.5 : 0, this.ctx.currentTime, 0.05); },
+  /* Verstärker, der bei null anfängt. Ohne das rutscht am Anfang ein Abtastwert in voller Lautstärke durch, und es knackt. */
+  stumm() { const g = this.ctx.createGain(); g.gain.value = 0; return g; },
   note(f, wann, dauer, laut, form = 'sine', ziel = 0) {
     if (!this.ctx || !this.an) return;
-    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    const o = this.ctx.createOscillator(), g = this.stumm();
     o.type = form; o.frequency.setValueAtTime(f, wann); if (ziel) o.frequency.exponentialRampToValueAtTime(ziel, wann + dauer);
-    g.gain.setValueAtTime(0.0001, wann); g.gain.exponentialRampToValueAtTime(laut, wann + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, wann + dauer);
+    g.gain.setValueAtTime(0.0001, wann); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, laut * this.fern), wann + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, wann + dauer);
     o.connect(g); g.connect(this.aus); o.start(wann); o.stop(wann + dauer + 0.02);
   },
   /* ---------- Musik ----------
@@ -34,13 +36,13 @@ const Ton = {
   },
   hz: n => 440 * Math.pow(2, (n - 69) / 12),
   ton(n, t, dauer, laut, form, ziel, weich = 0.006, verstimmt = 0) {
-    const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = form; o.frequency.value = this.hz(n); o.detune.value = verstimmt;
+    const c = this.ctx, o = c.createOscillator(), g = this.stumm(); o.type = form; o.frequency.value = this.hz(n); o.detune.value = verstimmt;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + weich); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); o.connect(g); g.connect(ziel); o.start(t); o.stop(t + dauer + 0.02);
   },
   zisch(t, dauer, laut, art, f) {
-    const c = this.ctx, q = c.createBufferSource(), g = c.createGain(), k = c.createBiquadFilter(); q.buffer = this.rausch; q.loop = dauer > 0.45; k.type = art; k.frequency.value = f; g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); q.connect(k); k.connect(g); g.connect(this.m); q.start(t, q.loop ? 0 : Math.random() * (0.5 - dauer)); q.stop(t + dauer + 0.02);
+    const c = this.ctx, q = c.createBufferSource(), g = this.stumm(), k = c.createBiquadFilter(); q.buffer = this.rausch; q.loop = dauer > 0.45; k.type = art; k.frequency.value = f; g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); q.connect(k); k.connect(g); g.connect(this.m); q.start(t, q.loop ? 0 : Math.random() * (0.5 - dauer)); q.stop(t + dauer + 0.02);
   },
-  bumm(t, laut) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.1); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(this.m); o.start(t); o.stop(t + 0.24); },
+  bumm(t, laut) { const c = this.ctx, o = c.createOscillator(), g = this.stumm(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.1); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(this.m); o.start(t); o.stop(t + 0.24); },
   klatsch(t, laut) { this.zisch(t, 0.15, laut, 'bandpass', 1900); this.ton(55, t, 0.09, laut * 0.6, 'triangle', this.m); },
   /* Neuer Abschnitt: andere Akkorde, neues Motiv, mal voller, mal luftiger */
   wuerfle() {
@@ -78,6 +80,9 @@ const Ton = {
     const jetzt = this.ctx.currentTime; if (this.naechste < jetzt) this.naechste = jetzt + 0.05;
     while (this.naechste < jetzt + 0.3) this.naechste += this.schritt(this.naechste);
   },
+  /* Geräusch an einem Ort auf der Karte: nur hörbar, wenn man herangezoomt ist und die Stelle im Bild liegt */
+  fern: 1, naehe: () => clamp((cam.z - 0.95) / 1.5, 0, 1),
+  vor(art, x, y) { const p = schirm(x, y, 0), n = this.naehe(); if (n < 0.05 || p[2] >= 1 || p[0] < 0 || p[1] < 0 || p[0] > vw || p[1] > vh) return; this.fern = 0.35 + 0.65 * n; this.spiel(art); this.fern = 1; },
   spiel(art) {
     if (!this.ctx || !this.an) return; const t = this.ctx.currentTime;
     if (art === 'grab') this.note(150, t, 0.09, 0.12, 'triangle', 70);

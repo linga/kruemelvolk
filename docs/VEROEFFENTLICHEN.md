@@ -6,7 +6,7 @@ Stand: 27.12.2026 · Diese Datei im Repo ist die maßgebliche Fassung. Aufbau wi
 
 | Was | Stand |
 | --- | --- |
-| Spiel 1.4.1 mit acht Missionen, Freiem Spiel und Ameisenstadt | fertig |
+| Spiel 1.4.2 mit acht Missionen, Freiem Spiel und Ameisenstadt | fertig |
 | Läuft offline, installierbar als App (Manifest, Service Worker, Icons) | fertig |
 | Datenschutzseite (Deutsch, Englisch) | fertig, bitte lesen |
 | Sieben Bilder (1920 × 1080) und Store-Texte | fertig |
@@ -64,7 +64,7 @@ Real-time strategy game about an ant colony for children and families. Game text
 
 ## Updates später
 Änderungen am Spiel brauchen keine neue Einreichung, die Store-App lädt das Spiel von GitHub Pages.
-1. Ändern, `python tests/release.py` und `python tests/browsertest.py` laufen lassen.
+1. Ändern, `python tests/release.py`, `python tests/gruendlich.py` und `python tests/browsertest.py` laufen lassen.
 2. Nummer in `version.js` und `README.md` hochzählen.
 3. Nach `main` hochladen. Die App holt sich die neue Fassung im Hintergrund und zeigt sie beim übernächsten Start.
 

@@ -36,7 +36,7 @@ const Voelker = {
   tat(G, a, f, d, R, dt) {
     const q = KASTE.sonder.tat; if (q === 'heilen') { if (d > 95) G.gehe(a, f.x + (a.x - f.x) / d * 82, f.y + (a.y - f.y) / d * 82, 120, dt); else { a.a = Math.atan2(f.y - a.y, f.x - a.x); a.ph += dt * 5; } return true; }
     if (q !== 'springen') return false; a.spT = (a.spT || 0) - dt;
-    if (a.sprung) { const s = a.sprung; s.t += dt / .36; const u = Math.min(1, s.t); a.x = s.x + (s.zx - s.x) * u; a.y = s.y + (s.zy - s.y) * u; a.h4 = Math.sin(u * Math.PI) * 46; if (u >= 1) { a.sprung = null; a.h4 = 0; a.spT = 3.5; if (f.hp > 0 && Math.hypot(f.x - a.x, f.y - a.y) < R + 30 && !(f.h > 20)) { f.hp -= 15 * (1 + .5 * G.einheitStufe('sonder')) / zaeh(f); f.n += 3; Ton.spiel('biss'); G.texte.push({ x: f.x, y: f.y - 24, t: .7, s: 'Schnapp!', f: '#b3261e' }); } } return true; }
+    if (a.sprung) { const s = a.sprung; s.t += dt / .36; const u = Math.min(1, s.t); a.x = s.x + (s.zx - s.x) * u; a.y = s.y + (s.zy - s.y) * u; a.h4 = Math.sin(u * Math.PI) * 46; if (u >= 1) { a.sprung = null; a.h4 = 0; a.spT = 3.5; if (f.hp > 0 && Math.hypot(f.x - a.x, f.y - a.y) < R + 30 && !(f.h > 20)) { f.hp -= 15 * (1 + .5 * G.einheitStufe('sonder')) / zaeh(f); f.n += 3; Ton.vor('biss', f.x, f.y); G.texte.push({ x: f.x, y: f.y - 24, t: .7, s: 'Schnapp!', f: '#b3261e' }); } } return true; }
     if (d > R + 6 && d < 215 && a.spT <= 0 && !(f.h > 20)) { const w = Math.atan2(a.y - f.y, a.x - f.x), p = G.schiebeRaus([f.x + Math.cos(w) * R * .6, f.y + Math.sin(w) * R * .6], 8); a.sprung = { t: 0, x: a.x, y: a.y, zx: p[0], zy: p[1] }; a.a = w + Math.PI; return true; } return false;
   },
   /* Wirkung beim Treffen */
