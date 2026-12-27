@@ -164,3 +164,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-height:480px){#abwehr{min-height:44px;padding:3px 16px 4px 10px;margin-left:240px}#abwehr b{font-size:16px}#abwehr small{font-size:13px}}
 /* Schilder: Zeichen statt Nummer, in denselben Farben wie Duftspuren und Vorräte */
 #gruppen .tat b svg{width:20px;height:20px;display:block}#gruppen .tat em{display:none;font:400 16px/1 var(--zahl);font-style:normal}@media(min-width:1100px) and (min-height:481px){#gruppen .tat em{display:inline}}
+/* Eingang ins Nest */
+#nestknopf{position:absolute;left:0;top:0;z-index:1;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--panel);box-shadow:var(--licht),0 0 0 2px var(--rand),0 4px 12px rgba(16,7,4,.45);opacity:.92;touch-action:manipulation}
+#nestknopf[hidden]{display:none}#nestknopf svg{width:28px;height:28px}#nestknopf.geht{box-shadow:0 0 0 2.5px var(--gold),0 0 16px rgba(255,190,60,.75)}#nestknopf:hover{opacity:1;filter:brightness(1.2)}
+/* Ausgewählte Einheiten */
+#info{pointer-events:auto}#info .kopfz{display:flex;gap:8px;align-items:baseline;max-width:100%}#info .kopfz b{white-space:nowrap}#info .kopfz small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.auswahl{display:flex;gap:5px;margin-top:4px}.auswahl button{position:relative;width:62px;height:52px;padding:0;border-radius:9px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#fff0b8,#f3b44a 58%,#b86a1c);box-shadow:inset 0 0 0 1.5px rgba(90,42,10,.6)}
+.auswahl img{width:56px;height:40px;object-fit:contain;display:block;margin:1px auto 0}.auswahl b{position:absolute;right:3px;top:2px;font:400 16px/1 var(--zahl);color:#fff;background:rgba(48,20,6,.86);border-radius:7px;padding:2px 6px}.auswahl i{position:absolute;left:4px;right:4px;bottom:4px;height:5px;border-radius:3px;background:rgba(40,16,6,.75);overflow:hidden}.auswahl u{display:block;height:100%;background:#7ddc4a}.auswahl button:hover{filter:brightness(1.12)}
+#gruppen .trupp img{width:30px;height:21px;object-fit:contain;margin:0 -3px}
+#abwehr i{width:28px;height:28px;flex:none;border-radius:50%;background:#fff3dc;position:relative}#abwehr i[hidden]{display:none}#abwehr i::before{content:'';position:absolute;left:8px;top:6px;border:8px solid transparent;border-left:14px solid #b3210f;border-right:0}
+#tasten>button.an{background:linear-gradient(180deg,#ffdf74,#f3971f);color:#3a1c06}

@@ -6,20 +6,20 @@ const Alarm = {
   liste: [], neu: 0, dran: 0,
   /* Wer ist gerade gefährlich? Friedliche Tiere, fremde Nester und Räuber weit weg zählen nicht. */
   gefahr(G, f) {
-    if (f.hp <= 0 || f.st === 'weg' || f.art === 'feindnest' || f.art === 'sammler' || (JAGD[f.art] && !JAGD[f.art].aggr) || f.traege) return 0;
+    if (f.hp <= 0 || f.st === 'weg' || f.geht || f.art === 'feindnest' || f.art === 'sammler' || (JAGD[f.art] && !JAGD[f.art].aggr) || f.traege) return 0;
     const nest = Math.min(...G.basen().map(b => Math.hypot(b.x - f.x, b.y - f.y))), kampf = f.n0 > 0 || G.ameisen.some(a => Math.abs(a.x - f.x) < 190 && Math.hypot(a.x - f.x, a.y - f.y) < 190); if (f.art === 'trupp') { if (!f.spieler && f.ki && !kampf) return 0; return nest < 1400 || kampf ? nest < 420 || kampf ? 2 : 1 : 0; }
     if (JAGD[f.art] || f.art === 'spinne') return kampf ? 2 : nest < 420 ? 1 : 0; return nest < 420 || kampf ? 2 : 1;
   },
   name: f => f.ki ? f.ki.t : f.art === 'baer' ? baerName(f) : (GEGNERTEXT[f.art] || ['Feind'])[0],
   suche(G) {
-    const l = []; for (const f of G.gegner) { const s = this.gefahr(G, f); if (!s) continue; const n = this.name(f), da = l.find(q => q.name === n && Math.hypot(q.f.x - f.x, q.f.y - f.y) < 260); if (da) { da.zahl++; da.s = Math.max(da.s, s); continue; } l.push({ f, s, name: n, zahl: 1 }); }
+    const l = []; for (const f of G.gegner) { const s = this.gefahr(G, f); if (!s) continue; const n = f.nachtjaeger ? 'Nachtjäger' : this.name(f), da = l.find(q => q.name === n && (f.nachtjaeger || Math.hypot(q.f.x - f.x, q.f.y - f.y) < 260)); /* alle Nachtjäger zusammen: ein Schild */ if (da) { da.zahl++; da.s = Math.max(da.s, s); continue; } l.push({ f, s, name: n, zahl: 1 }); }
     if (G.stoss && !G.stoss.weg) l.push({ f: G.stoss, s: 3, name: 'Ducken!', zahl: 1, stoss: true }); return l.sort((a, b) => b.s - a.s).slice(0, 5);
   },
   hin(q) { const l = this.liste; if (!l.length) { Ton.spiel('nein'); return Anzeige.meldung('Gerade ist alles ruhig.', false, 3); } q = q || l[this.dran++ % l.length]; cam.x = q.f.x; cam.y = q.f.y; cam.z = Math.max(cam.z, .7); M2.grenzen(); Ton.spiel('tipp'); },
   bild() {
-    const G = M2, e = $('#alarm'); if (uhr >= this.neu || uhr < this.neu - 1) { this.neu = uhr + .2; this.liste = G.lehre >= 0 || G.fertig ? [] : this.suche(G); }
+    const G = M2, e = $('#alarm'); const j = performance.now(); if (j >= this.neu) { this.neu = j + 200; this.liste = G.lehre >= 0 || G.fertig ? [] : this.suche(G); }
     const l = this.liste.filter(q => q.stoss ? G.stoss === q.f && !q.f.weg : G.gegner.includes(q.f)), raus = [], O = $('#oben').getBoundingClientRect().bottom + 34, A = $('#aktionen').getBoundingClientRect(), M = $('#mini').getBoundingClientRect(), U = (A.height ? A.top : vh) - 34;
-    for (const q of l) { const p = schirm(q.f.x, q.f.y, 10), da = !(p[2] >= 1) && p[0] > 26 && p[0] < vw - 26 && p[1] > O - 10 && p[1] < U + 40; if (!da) { raus.push(q); continue; } if (!q.stoss) this.zeichen(q); }
+    for (const q of l) { const p = schirm(q.f.x, q.f.y, 10), da = !(p[2] >= 1) && p[0] > 26 && p[0] < vw - 26 && p[1] > O - 10 && p[1] < U + 40; if (!da) { if (!Abwehr.zeigtAuf(q)) raus.push(q); continue; } if (!q.stoss) this.zeichen(q); }
     while (e.children.length < raus.length) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.onclick = () => this.hin(b.q); e.append(b); } while (e.children.length > raus.length) e.lastChild.remove();
     /* Richtung über ein kleines Stück Weg bestimmen: stimmt auch bei gedrehter Karte und hinter der Kamera */
     const c = schirm(cam.x, cam.y, 0), belegt = []; raus.forEach((q, i) => {

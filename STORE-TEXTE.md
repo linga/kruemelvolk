@@ -27,7 +27,7 @@ Ameisenstadt: endlos bauen mit Wetter, Jahreszeiten und Gefahren, die du einzeln
 Fünf Völker nach echten Arten, jedes mit eigener Einheit
 Fünf Zeitalter von der Erdzeit bis zur Bergzeit, jedes mit eigenem Aussehen und neuen Möglichkeiten
 Bis zu 620 Ameisen mit eigenen Aufgaben: sammeln, tragen, bauen, pflegen und verteidigen
-Kampfameisen und Säureschützinnen, die sich bis zur Supersoldatin und Säurekanone entwickeln
+Trupps wie in großen Strategiespielen: Kampfameisen und Säureschützinnen, die sich bis zur Supersoldatin und Säurekanone entwickeln
 Duftspuren wie in der Natur: Belebte Straßen werden kräftig, verlassene verfliegen
 Kurze Lesekarten mit Wissen über echte Ameisen, auf Wunsch vorgelesen
 3D-Welt zum Drehen und Zoomen, die sich an dein Gerät anpasst
@@ -45,9 +45,9 @@ Führe ein Ameisenvolk durchs Jahr: sammeln, bauen, verteidigen und nebenbei vie
 ## English (optional)
 
 ### Description
-One queen becomes a whole colony. In Krümelvolk you lead a colony of ants through a year of food, rain and danger. Lay scent trails, milk aphids, build chambers and towers, and defend your nest.
+One queen becomes a whole colony. In Krümelvolk you lead a colony of ants through a year of food, rain and danger. Lay scent trails, milk aphids, build chambers and mounds, and defend your nest.
 
-Eight missions guide you through the ants’ year. In free play you face up to three computer colonies on random maps. In the ant city you build at your own pace, from the age of earth to the age of castles, with weather, seasons and a hungry anteater. You decide which dangers appear.
+Eight missions guide you through the ants’ year. In free play you face up to three computer colonies on random maps. In the ant city you build at your own pace, from the age of earth to the age of mountains, with weather, seasons and a hungry anteater. You decide which dangers appear.
 
 Along the way you learn a lot about real ants from short reading cards. For children from about 8, tricky enough for adults.
 
@@ -60,7 +60,7 @@ No ads, no purchases, no account, no data collection. Works offline. Play with m
 Eight missions through a whole ant year, with a hands-on introduction
 Free play on random maps against up to three computer colonies
 Ant city: endless building with weather, seasons and dangers you can switch on and off
-Five ages from earth to castle, each with its own look and new options
+Five ages from earth to mountain, each with its own look and new options
 Up to 620 ants with their own jobs: gathering, carrying, building, caring and defending
 Fighters and acid shooters that develop into super soldiers and acid cannons
 Scent trails as in nature: busy roads grow strong, abandoned ones fade away

@@ -49,6 +49,7 @@ def figuren(p):
     for i in range(8): z.paste(foto('ameise', 56, 56, {'gross': 2.4, 'neig': 1.35, 'ph': i / 8 * T, 'mitte': [1, 4, 0]}), (i * 112, 0))
     z.save(W / 'bilder/ameise.webp', quality=88, method=6)
     foto('koenigin2', 190, 110, {'gross': 1.15, 'neig': .5, 'dreh': -.35, 'mitte': [-6, 10, 0]}).save(W / 'bilder/koenigin.webp', quality=88, method=6)
+    foto('ameise', 90, 70, {'gross': 2.9, 'neig': .45, 'dreh': -.45, 'mitte': [0, 7, 0]}).save(W / 'bilder/arbeiterin.webp', quality=88, method=6)
     for k, q in (('kampf1', 2.7), ('saeure1', 3.1)): foto(k, 90, 70, {'gross': q, 'neig': .45, 'dreh': -.45, 'mitte': [0, 7, 0]}).save(W / f'bilder/{k[:-1]}.webp', quality=88, method=6)
     for k, q, m in (('weg', 2.45, -2), ('wald', 2.2, -3), ('blatt', 1.62, 2), ('schnapp', 2.1, 5), ('weber', 2.25, 3)): foto('sonder_' + k, 150, 104, {'gross': q, 'neig': .42, 'dreh': -.5, 'mitte': [m, 8 if k != 'blatt' else 11, 0]}).save(W / f'bilder/volk-{k}.webp', quality=88, method=6)
     b.close()

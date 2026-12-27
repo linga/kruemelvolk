@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.5.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.6.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -57,11 +57,23 @@ Knopf „Kampf“ oder F: Alle Kämpferinnen sind ausgewählt. Tipp auf einen Fe
 ## Jagd
 Larven, Asseln, Blattkäfer, Grillen, Regenwürmer, Schnecken und Ohrwürmer krabbeln rund um die Nester. Hundertfüßer und Wolfsspinnen sind Räuber: Sie jagen wie die Springspinne auch andere Tiere. Antippen und Ameisen schicken. Ist ein Tier, eine Spinne oder ein Käfer besiegt, tragen die Ameisen die Beute gleich heim (`jagd.js`).
 
+## Auswahl, Trupps und Sammelpunkt
+Wie in großen Strategiespielen: Doppelklick auf eine Ameise wählt alle gleichen im Bild, ein Rahmen wählt alles darin. Unten steht für jede ausgewählte Art eine Karte mit Bild, Zahl und Leben; ein Klick darauf behält nur diese Art, mit Umschalt lässt er sie weg. Strg + 1 bis 9 merkt sich einen Trupp, Umschalt + Zahl nimmt die Auswahl dazu, die Zahl allein holt ihn (zweimal: hinspringen). Kämpferinnen entstehen in der Soldatenkammer. Mit Rechtsklick (oder „Sammeln“) bekommt sie einen Sammelpunkt.
+
+## Tote Ameisen
+Gefallene bleiben liegen. Eine einzelne Ameise trägt eine Tote heim, das bringt 1 Eiweiß. In der Ameisenstadt geschieht das beim automatischen Sammeln von allein. Nach drei Minuten räumt die Natur auf (`leiche` in `mission2.js`).
+
+## Leben der Tiere
+Beutetiere schlüpfen klein, wachsen knapp drei Minuten lang und sterben nach fünf bis neun Minuten. Je größer, desto mehr Leben, Futter und Trägerinnen (`jagdZug` und `beuteD` in `jagd.js`). Wer flieht, läuft bis über den Rand der Karte (`raus` in `mission2.js`).
+
+## Bewegung der Tiere
+Beine, Flügel, Kopf und Schwanz bewegt die Grafikkarte (`GANG` in `welt3d.js`). Der Takt folgt dem wirklich gelaufenen Weg, darum rutschen die Füße nicht (`SCHRITT`).
+
 ## Duftspuren und Ernten
 Jede Ameise legt Duft ab, mit Futter mehr. Er verfliegt ständig, bei Hitze und Regen schneller. Belebte Straßen werden dadurch kräftig, verlassene verblassen (`duften` in `mission2.js`). Ernten dauert: Läuse melken 1,8 s, Apfel abbeißen 1,6 s, Eis lecken 1,1 s, gemeinsam anpacken 1 s.
 
 ## Im Nest
-Doppelt auf das Nest tippen (oder K): Das Nest von innen öffnet sich, das Spiel pausiert. Jede Kammer lässt sich in drei Stufen verbessern, immer eine zurzeit. Weitere Stufen, der Nestausbau und Gebäude lassen sich einreihen. Bezahlt wird beim Einreihen, beim Zurücknehmen kommt alles zurück. Stufe 2 und 3 brauchen die passende Neststufe. Werte und Preise stehen oben in `nest.js`. Im Freien Spiel verbessern sich auch die Computervölker (Normal zweimal, Meister dreimal, Entdecker nie).
+Der runde Knopf über dem Nest, doppelt auf das Nest tippen oder K: Das Nest von innen öffnet sich, das Spiel pausiert. Jede Kammer lässt sich in drei Stufen verbessern, immer eine zurzeit. Weitere Stufen, der Nestausbau und Gebäude lassen sich einreihen. Bezahlt wird beim Einreihen, beim Zurücknehmen kommt alles zurück. Stufe 2 und 3 brauchen die passende Neststufe. Werte und Preise stehen oben in `nest.js`. Im Freien Spiel verbessern sich auch die Computervölker (Normal zweimal, Meister dreimal, Entdecker nie).
 
 ## Freies Spiel
 Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, gewinnt. Die Computervölker sammeln echtes Futter, legen Eier und bekämpfen sich auch gegenseitig. Sammeltrupps sind friedlich, bis man sie angreift. Die Roten greifen früh an, die Gelben sammeln lange, die Blauen suchen sich gern das schwächste Volk. Damit Partien nicht ewig dauern, legen die fremden Königinnen ab Minute 10 weniger Eier (nicht auf Meister). Gleiche Karten-Nummer und gleiche Einstellungen ergeben dieselbe Karte. Karten: klein 2700 × 1950, mittel 4000 × 2900, groß 5800 × 4200.
@@ -73,7 +85,7 @@ Unter Menü, „Grafik“: Automatisch, Ultra, Schön, Mittel, Sparsam, dazu ein
 Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das Spiel eine einfache Ameise (rund 240 statt 870 Dreiecke). Bildschirme mit 120 Hz bekommen 60 Bilder pro Sekunde, das Menü 30, Pause und Fenster nur 2. Ruckelt es, schaltet das Spiel in bis zu drei Stufen auf sparsamere Grafik und merkt sich das.
 
 ## Ameisenstadt
-Endlos bauen ohne andere Völker, vom Lager bis zum Weltreich (600 Ameisen). Man kann nicht verlieren. Ein Tag dauert 80 Sekunden, ein Jahr 12 Tage. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz, „Speichern“ steht auch im Menü. Das Freie Spiel speichert genauso.
+Endlos bauen ohne andere Völker, vom Lager bis zum Weltreich (600 Ameisen). Man kann nicht verlieren. Ein Tag dauert 160 Sekunden. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz, „Speichern“ steht auch im Menü. Das Freie Spiel speichert genauso.
 
 Karten: klein 4600 × 3340, mittel 6900 × 5000, groß 10000 × 7250. Ältere Städte behalten alles und rücken in die Mitte der größeren Karte.
 

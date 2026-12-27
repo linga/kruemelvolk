@@ -32,7 +32,7 @@ const KARTEN = {
   duft: {
     t: 'Straßen aus Duft',
     x: 'Ameisen sehen schlecht, aber sie riechen sehr gut. Findet eine Ameise Futter, legt sie auf dem Heimweg eine Duftspur. Andere folgen ihr und legen neuen Duft dazu. Laufen viele Ameisen, wird die Straße kräftig. Läuft niemand mehr, verfliegt sie.',
-    regel: 'Tippe auf ein Futter und schicke Ameisen los. Sie legen die Spur selbst.',
+    regel: 'Tippe auf Futter und schicke Ameisen los. Sie legen die Spur selbst.',
     mehr: 'Auf dem kürzeren Weg laufen in der gleichen Zeit mehr Ameisen hin und her. Dadurch riecht er stärker und lockt noch mehr an. Der Duft verfliegt langsam, bei der Schwarzen Wegameise in ungefähr einer Stunde. Im Spiel geht das viel schneller. Hitze und Regen lassen ihn noch eher verschwinden. Informatiker haben daraus ein Verfahren gemacht, das gute Wege findet: den Ameisenalgorithmus.'
   },
   futter: {
@@ -44,7 +44,7 @@ const KARTEN = {
   tragen: {
     t: 'Zusammen sind wir stark',
     x: 'Eine Ameise kann viel mehr tragen, als sie selbst wiegt. Ist die Beute zu groß, packen mehrere zusammen an. Sind es zu wenige, bewegt sich nichts.',
-    regel: 'Tippe auf ein Futter. Dann siehst du, wie viele Trägerinnen ein Stück braucht.',
+    regel: 'Tippe auf Futter. Dann siehst du, wie viele Trägerinnen ein Stück braucht.',
     mehr: 'Manche Beute zerlegen Ameisen auch an Ort und Stelle und tragen sie in kleinen Stücken heim.'
   },
   spinne: {
@@ -108,7 +108,7 @@ Object.assign(KARTEN, {
   wetter: {
     t: 'Eine Wetterkarte lesen',
     x: 'Die rote Linie zeigt die Temperatur, die blaue den Wind. Links ist jetzt, rechts ist gleich. Die gestrichelten Linien zeigen die Grenzen. Rot muss darüber liegen, Blau darunter.',
-    regel: 'Abflug geht ab 22 Grad und bei Windstärke 2 oder weniger. Dann ist der Streifen grün.',
+    regel: 'Der Abflug klappt ab 22 Grad und höchstens Windstärke 2. Dann ist der Streifen grün.',
     mehr: 'Schwarze Wegameisen fliegen meist im Juli und August, gern an schwülen, windstillen Nachmittagen. Woran sie den richtigen Tag erkennen, wird noch erforscht.'
   },
   winter: {
@@ -141,6 +141,12 @@ Object.assign(KARTEN, {
     regel: 'Zwischen Abfallkammer und Brutkammer müssen mindestens 3 Felder Erde liegen.',
     mehr: 'Viele Arten legen ihren Müll in eigene Kammern oder auf einen Haufen vor dem Nest. Ameisen putzen sich auch gegenseitig und entfernen dabei Pilzsporen.'
   },
+  bestattung: {
+    t: 'Aufräumen nach dem Kampf',
+    x: 'Ameisen lassen ihre Toten nicht liegen. Sie merken am Geruch, dass eine Ameise gestorben ist. Dann packt eine sie mit den Kiefern und trägt sie weg. So breiten sich keine Krankheiten aus.',
+    regel: 'Tippe auf eine tote Ameise und schicke jemanden hin. Eine Ameise trägt eine Tote. Das gibt 1 Eiweiß.',
+    mehr: 'Viele Arten legen ihre Toten auf einen Abfallhaufen. Rote Waldameisen tragen nach großen Kämpfen aber auch gefallene Ameisen als Futter ins Nest. Im Frühling, wenn es wenig andere Beute gibt, hilft das dem Volk.'
+  },
   fischchen: {
     t: 'Der heimliche Mitbewohner',
     x: 'Das Ameisenfischchen ist ein kleines Insekt ohne Flügel. Es lebt mitten im Ameisennest. Wenn Ameisen einander füttern, schnappt es sich schnell einen Tropfen. Dann flitzt es davon.',
@@ -152,8 +158,8 @@ Object.assign(KARTEN, {
 KARTEN.kampfameisen = {
   t: 'Kampfameisen',
   x: 'Bei manchen Arten sehen nicht alle Arbeiterinnen gleich aus. Einige sind viel größer und haben einen dicken Kopf mit starken Kiefern. Sie knacken Samen und verteidigen das Nest. Ob eine Larve so groß wird, hängt auch vom Futter ab.',
-  regel: 'Baue eine Soldatenkammer. Eine Kampfameise kostet 6 Zucker und 3 Eiweiß. Sie beißt so stark wie 3 Arbeiterinnen.',
-  mehr: 'Ein Beispiel sind die Großkopfameisen. Kampfameisen sind Schwestern der Arbeiterinnen, also auch Weibchen. Nicht jede Ameisenart hat sie: Das Volk im Spiel ist aus mehreren Arten gemischt.'
+  regel: 'Baue eine Soldatenkammer und tippe sie an. Eine Kampfameise kostet 6 Zucker und 3 Eiweiß. Sie beißt so stark wie 3 Arbeiterinnen.',
+  mehr: 'Ein Beispiel sind die Dickkopfameisen. Kampfameisen sind Schwestern der Arbeiterinnen, also auch Weibchen. Nicht jede Ameisenart hat sie: Das Volk im Spiel ist aus mehreren Arten gemischt.'
 };
 KARTEN.saeure = {
   t: 'Säure als Waffe',
@@ -165,7 +171,7 @@ KARTEN.bauten = {
   t: 'Bauten für jeden Zweck',
   x: 'Ameisen bauen mehr als nur ein Nest. Wegameisen errichten kleine Ställe aus Erde über ihren Blattläusen. So sind die Läuse vor Regen und Räubern geschützt. Im Nest gibt es Kammern für Brut und Vorräte.',
   regel: 'Tippe auf „Bauen“. Mit mehr Arbeiterinnen geht es schneller: Doppelt so viele brauchen nur die halbe Zeit.',
-  mehr: 'Kampfkammern und Säurehügel gibt es in echten Nestern nicht, die haben wir für das Spiel erfunden. Dass Ameisen Brut dorthin tragen, wo es gerade warm genug ist, stimmt aber wirklich.'
+  mehr: 'Soldatenkammern und Säurehügel gibt es in echten Nestern nicht, die haben wir für das Spiel erfunden. Dass Ameisen Brut dorthin tragen, wo es gerade warm genug ist, stimmt aber wirklich.'
 };
 
 const MISSIONEN = [
@@ -173,7 +179,7 @@ const MISSIONEN = [
   { t: 'Erste Arbeiterinnen', x: 'Ein paar Wochen später sind es acht Ameisen. Jetzt öffnet ihr das Nest und sucht Futter.', karten: ['duft', 'futter', 'tragen', 'spinne', 'kaefer', 'bauten', 'zweignest'], neu: 'duft' },
   { t: 'Der Bau wächst', x: 'Im Nest wird es eng. Plane Kammern für Vorräte, Brut und Abfall und verteile die Arbeit.', karten: ['kammern', 'arbeit', 'abfall', 'fischchen'], neu: 'kammern' }, { t: 'Die Läuseherde', x: 'Auf der Wiese sitzen Blattläuse. Sie geben süßen Honigtau. Hol ihn heim und beschütze die Herde.', karten: ['laeuse', 'marienkaefer', 'futter', 'zweignest'], neu: 'laeuse' },
   { t: 'Sommerregen', x: 'Dunkle Wolken! Das Wasser steigt im Bau. Bring die Brut rechtzeitig in höhere Kammern.', karten: ['regen', 'verwandlung', 'kammern'], neu: 'regen' },
-  { t: 'Das Nachbarvolk', x: 'Rote Ameisen wollen eure Wiese. Zieht ein großes Volk auf, wehrt ihre Trupps ab und vertreibt sie.', karten: ['nachbarn', 'kampfameisen', 'saeure', 'bauten', 'futter'], neu: 'nachbarn' },
+  { t: 'Das Nachbarvolk', x: 'Rote Ameisen wollen eure Wiese. Zieht ein großes Volk auf, wehrt ihre Trupps ab und vertreibt sie.', karten: ['nachbarn', 'bestattung', 'kampfameisen', 'saeure', 'bauten', 'futter'], neu: 'nachbarn' },
   { t: 'Hochzeitsflug', x: 'Ein heißer Sommertag. Junge Königinnen mit Flügeln wollen los. Bring sie sicher zu den Startplätzen.', karten: ['flug', 'wetter', 'spinne', 'koenigin'], neu: 'flug' },
   { t: 'Vor dem Winter', x: 'Die Blätter fallen. Sammelt Futter für die Winterruhe. Und passt auf: Ein Vogel hat großen Hunger auf Ameisen.', karten: ['winter', 'specht', 'saeure', 'futter'], neu: 'winter' }
 ];

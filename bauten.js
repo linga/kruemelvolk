@@ -6,7 +6,7 @@ const BAU = {
   stube: { t: 'Kinderstube', kurz: 'Kinder', icon: 'brut', z: 20, e: 4, stufe: 1, max: 2, zeit: 36, x: 'Die Brut wächst schneller, und 15 Eier mehr haben Platz.' },
   vorrat: { t: 'Vorratskammer', kurz: 'Vorrat', icon: 'krug', z: 20, e: 2, stufe: 1, max: 1, zeit: 36, x: 'Der Zucker reicht länger, und Räuber finden nur die Hälfte.' },
   stall: { t: 'Läusegarten', kurz: 'Läuse', icon: 'laus', z: 25, e: 0, stufe: 2, max: 3, zeit: 30, x: 'Hier wächst eine Pflanze mit Blattläusen. Sie geben immer neuen Honigtau.' },
-  soldat: { t: 'Soldatenkammer', kurz: 'Soldaten', icon: 'kiefer', z: 25, e: 10, stufe: 2, max: 1, zeit: 44, x: 'Danach kann die Königin Kampfameisen und Säureschützinnen aufziehen.' },
+  soldat: { t: 'Soldatenkammer', kurz: 'Soldaten', icon: 'kiefer', z: 25, e: 10, stufe: 2, max: 1, zeit: 44, x: 'Hier wachsen Kampfameisen und Säureschützinnen heran. Tippe auf die Kammer und wähle.' },
   turm: { t: 'Säurehügel', kurz: 'Hügel', icon: 'turm', z: 20, e: 8, stufe: 2, max: 4, zeit: 40, x: 'Wächterinnen spritzen von hier Säure auf Feinde in der Nähe.' }
 };
 /* Welche Mission erlaubt welche Gebäude? */
@@ -31,7 +31,7 @@ Object.assign(M2, {
   /* Warum geht es nicht? Leerer Text heißt: es geht */
   bauGrund(art) {
     const b = BAU[art]; if (this.stufe < b.stufe) return this.nr >= 8 ? `${b.t}: Das geht ab der ${ZEIT[b.stufe - 1].t}.` : `${b.t}: Baue zuerst dein Nest auf Stufe ${b.stufe} aus.`; if (this.zahlBau(art) >= this.bauMax(art)) return `Mehr als ${this.bauMax(art)} geht nicht: ${b.t}.`;
-    const fz = Math.ceil(b.z - this.zucker), fe = Math.ceil(b.e - this.eiweiss); if (fz > 0 || fe > 0) return `${b.t} kostet ${b.z} Zucker${b.e ? ` und ${b.e} Eiweiß` : ''}. Es fehlen ${[fz > 0 ? fz + ' Zucker' : '', fe > 0 ? fe + ' Eiweiß' : ''].filter(Boolean).join(' und ')}.`; return '';
+    const fz = Math.ceil(b.z - this.zucker), fe = Math.ceil(b.e - this.eiweiss); if (fz > 0 || fe > 0) return `${b.t} kostet ${b.z} Zucker${b.e ? ` und ${b.e} Eiweiß` : ''}. Noch nötig: ${[fz > 0 ? fz + ' Zucker' : '', fe > 0 ? fe + ' Eiweiß' : ''].filter(Boolean).join(' und ')}.`; return '';
   },
   /* Passt das Gebäude an diese Stelle? */
   ortGrund(art, p) {
@@ -69,14 +69,22 @@ Object.assign(M2, {
     p.fertig = true; Ton.spiel('sieg'); const b = BAU[p.art]; Anzeige.meldung(`Fertig: ${b.t}! ${b.x}`, false, 7);
     if (p.art === 'stall') { this.posten.splice(this.posten.indexOf(p), 1); const o = { art: 'laeuse', x: p.x, y: p.y, n: 2, d: FUTTER.laeuse, laeuse: 4, geb: 25, stall: true, wuchs: .25 }; this.orte.push(o); if (this.selBau === p) this.selBau = null; return o; } return null;
   },
+  soldatenkammer() { return this.posten.find(p => p.art === 'soldat' && p.fertig); },
+  /* Fertige Kämpferinnen kommen aus der Soldatenkammer und warten davor */
+  schluepfe(k) { const p = this.soldatenkammer(), n = this.ameisen.length, s = this.sammel; if (p) this.sammel = null; /* der Treffpunkt am Nest gilt für Arbeiterinnen */ this.neueAmeise(k); this.sammel = s; const a = this.ameisen[n]; if (!p || !a) return; const q = this.schiebeRaus([p.x + 20, p.y + 88], 24); a.x = a.zx = p.x + (Math.random() - .5) * 30; a.y = a.zy = p.y + 30; if (a.st === 'nest') { a.b = { x: q[0], y: q[1] }; a.t = 0; } let z = p.treff; if (z && !this.gueltig(z)) z = p.treff = null; if (z) { let tr = this.spuren.find(t => !t.tot && (z.foe ? t.foe === z.foe : t.z === z)); if (!tr) { tr = this.mache(z); tr.nr = this.freieNr(tr); } this.geheDirekt(a, tr); } },
+  zurSoldatenkammer() {
+    const p = this.posten.find(p => p.art === 'soldat'); if (!p) { Ton.spiel('nein'); return Anzeige.meldung(this.stufe < 2 ? 'Baue zuerst das Nest auf Stufe 2 aus und dann eine Soldatenkammer.' : 'Baue zuerst eine Soldatenkammer. Du findest sie unter „Bauen“.', true, 6); }
+    this.waehleBau(p); const q = schirm(p.x, p.y); if (q[0] < 60 || q[1] < 120 || q[0] > vw - 60 || q[1] > vh - 200) { cam.x = p.x; cam.y = p.y; this.grenzen(); }
+  },
+  zuchtText() { const z = {}; for (const q of this.zucht) z[q.k] = (z[q.k] || 0) + 1; const q = this.zucht[0]; return `Es wachsen heran: ${Object.keys(z).map(k => `${z[k]} ${z[k] === 1 ? this.werte(k).t : this.werte(k).viele}`).join(', ')}. Die nächste in ${Math.max(1, Math.ceil(KASTE[q.k].zeit * this.brutZeit() - q.t))} s.`; },
   /* Kampfameisen und Säureschützinnen wachsen aus besonders gut gefütterten Larven */
   zuechte(k) {
     const q = KASTE[k]; if (!this.hatBau('soldat')) { Ton.spiel('nein'); return Anzeige.meldung(this.stufe < 2 ? 'Baue zuerst das Nest auf Stufe 2 aus und dann eine Soldatenkammer.' : 'Dafür brauchst du eine Soldatenkammer. Du findest sie unter „Bauen“.', true, 6); }
-    const fz = Math.ceil(q.z - this.zucker), fe = Math.ceil(q.e - this.eiweiss); if (fz > 0 || fe > 0) { Ton.spiel('nein'); return Anzeige.meldung(`${q.t}: ${q.z} Zucker und ${q.e} Eiweiß. Es fehlen ${[fz > 0 ? fz + ' Zucker' : '', fe > 0 ? fe + ' Eiweiß' : ''].filter(Boolean).join(' und ')}.`, true); }
+    const fz = Math.ceil(q.z - this.zucker), fe = Math.ceil(q.e - this.eiweiss); if (fz > 0 || fe > 0) { Ton.spiel('nein'); return Anzeige.meldung(`${q.t}: ${q.z} Zucker und ${q.e} Eiweiß. Noch nötig: ${[fz > 0 ? fz + ' Zucker' : '', fe > 0 ? fe + ' Eiweiß' : ''].filter(Boolean).join(' und ')}.`, true); }
     if (this.nr === 9 && this.voll()) return; if (this.brutZahl() >= this.platz()) { Ton.spiel('nein'); return Anzeige.meldung('Die Brutkammer ist voll.', true); } this.zucker -= q.z; this.eiweiss -= q.e; this.zucht.push({ k, t: 0 }); Ton.spiel('ei');
   },
   bautenTakt(dt) {
-    for (let i = this.zucht.length - 1; i >= 0; i--) { const q = this.zucht[i]; if ((q.t += dt) > KASTE[q.k].zeit * this.brutZeit()) { this.zucht.splice(i, 1); this.neueAmeise(q.k); Ton.vor('schluepf', this.nest.x, this.nest.y); if (!this.erst[q.k]) { this.erst[q.k] = 1; Anzeige.meldung(q.k === 'sonder' ? `Deine erste ${KASTE.sonder.t}! ${KASTE.sonder.x}` : q.k === 'kampf' ? 'Deine erste Kampfameise! Sie hält viel aus und beißt kräftig. Futter trägt sie nicht.' : 'Deine erste Säureschützin! Sie spritzt aus sicherem Abstand und ist stark gegen große Tiere und Nester.', false, 8); } } }
+    for (let i = this.zucht.length - 1; i >= 0; i--) { const q = this.zucht[i]; if ((q.t += dt) > KASTE[q.k].zeit * this.brutZeit()) { this.zucht.splice(i, 1); this.schluepfe(q.k); Ton.vor('schluepf', this.nest.x, this.nest.y); if (!this.erst[q.k]) { this.erst[q.k] = 1; Anzeige.meldung(q.k === 'sonder' ? `Deine erste ${KASTE.sonder.t}! ${KASTE.sonder.x}` : q.k === 'kampf' ? 'Deine erste Kampfameise! Sie hält viel aus und beißt kräftig. Futter trägt sie nicht.' : 'Deine erste Säureschützin! Sie spritzt aus sicherem Abstand und ist stark gegen große Tiere und Nester.', false, 8); } } }
     Boden.takt(this, dt); Voelker.takt(this, dt); for (const o of this.orte) if (o.stall) { o.n = Math.min(o.laeuse * 2.5, o.n + o.laeuse * .05 * (this.klima ? this.klima.laus : 1) * dt); if (o.laeuse < 8 && (o.geb -= dt) <= 0) { o.geb = 25; o.laeuse++; } }
     for (const s of this.strahlen) s.t -= dt; if (this.strahlen.length && this.strahlen[0].t <= 0) this.strahlen = this.strahlen.filter(s => s.t > 0);
     for (const p of this.posten) if ((p.art === 'turm' || p.art === 'festung') && p.fertig && (p.cd = (p.cd || 0) - dt) <= 0) { const F = p.art === 'festung'; let z = null, bd = this.turmWeite(p); for (const f of this.gegner) { if (f.st === 'weg' || (JAGD[f.art] && !JAGD[f.art].aggr) || f.h > 20 || f.art === 'feindnest' || (f.art === 'sammler' && !f.wut)) continue; const d = Math.hypot(f.x - p.x, f.y - p.y); if (d < bd) { bd = d; z = f; } } if (z) { p.cd = .8; z.hp -= (klein(z) ? 6 : 4) * (F ? 3 : 1) * (1 + .7 * ((p.lv || 1) - 1)) * (1 + this.plus('kiefer')) / zaeh(z); for (let i = 0; i < (F ? 3 : p.lv || 1); i++) this.strahl(p.x + (F ? (i - 1) * 24 : 0), p.y, F ? 112 : 68, z.x, z.y); } else p.cd = .25; }

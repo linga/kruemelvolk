@@ -51,13 +51,17 @@
 }
 const Abwehr = {
   neu: 0, f: null,
+  /* Diese Gefahr steht schon auf dem roten Knopf. Dann braucht sie kein zweites Schild. */
+  zeigtAuf(q) { const f = this.f; return !!f && !$('#abwehr').hidden && (q.f === f || (f.nachtjaeger && q.f.nachtjaeger) || (q.name === Alarm.name(f) && Math.hypot(q.f.x - f.x, q.f.y - f.y) < 260)); },
+  /* Pfeil im Knopf, wenn der Feind nicht im Bild ist */
+  pfeil() { const f = this.f, i = $('#abwehr i'); if (!f || !i) return; const p = schirm(f.x, f.y, 10), da = !(p[2] >= 1) && p[0] > 0 && p[1] > 0 && p[0] < vw && p[1] < vh; if (i.hidden !== da) i.hidden = da; if (da) return; const c = schirm(cam.x, cam.y, 0), dx = f.x - cam.x, dy = f.y - cam.y, L = Math.hypot(dx, dy) || 1, z = schirm(cam.x + dx / L * 50, cam.y + dy / L * 50, 0); i.style.transform = `rotate(${Math.atan2(z[1] - c[1], z[0] - c[0]).toFixed(2)}rad)`; },
   /* Ausgewählte greifen an, im Kampfmodus oder ohne Auswahl entscheidet das Volk */
   leute() { const l = M2.selNest || M2.selBau ? [] : [...M2.sel].filter(a => !a.tot && a.foe !== this.f); return l.length ? l : null; },
   los() { const f = M2.gegner.includes(this.f) ? this.f : M2.abwehrZiel(); if (!f) { Ton.spiel('nein'); return Anzeige.meldung('Gerade ist kein Feind in der Nähe.', false, 3); } const n = M2.abwehr(f, this.leute()); this.melde(n); this.neu = 0; M2.leiste(); },
   melde(n) { if (n) Anzeige.meldung(`${n} ${n === 1 ? 'Ameise lässt' : 'Ameisen lassen'} alles liegen und ${n === 1 ? 'greift' : 'greifen'} an!`, false, 3); },
   zeige() {
-    if (uhr < this.neu && uhr > this.neu - 1) return; this.neu = uhr + .25; const e = $('#abwehr'), G = M2; if (this.f && !G.gegner.includes(this.f)) this.f = null; const f = this.f = G.modus ? null : G.abwehrZiel(); if (e.hidden !== !f) e.hidden = !f; if (!f) return;
-    const l = this.leute(), schon = G.dabei(f).length, t = l ? `${l.length} ausgewählt: Angriff!` : schon ? 'Mehr Hilfe!' : 'Angreifen!', x = Alarm.name(f) + (schon ? `, ${schon} kämpfen` : ''), [b, s] = [e.querySelector('b'), e.querySelector('small')]; if (b.textContent !== t) b.textContent = t; if (s.textContent !== x) s.textContent = x; e.classList.toggle('ruhig', schon >= G.abwehrBraucht(f)); e.setAttribute('aria-label', `${t} Gegen: ${x}`);
+    this.pfeil(); const j = performance.now(); if (j < this.neu) return; this.neu = j + 250; /* echte Zeit, damit es auch in der Pause stimmt */ const e = $('#abwehr'), G = M2; if (this.f && !G.gegner.includes(this.f)) this.f = null; const f = this.f = G.modus ? null : G.abwehrZiel(); if (e.hidden !== !f) e.hidden = !f; if (!f) return;
+    const l = this.leute(), schon = G.dabei(f).length, t = l ? `${l.length} ausgewählt: Angriff!` : schon ? 'Mehr Hilfe!' : 'Angreifen!', x = (f.nachtjaeger && G.gegner.filter(q => q.nachtjaeger && !q.geht).length > 1 ? `${G.gegner.filter(q => q.nachtjaeger && !q.geht).length} Nachtjäger` : Alarm.name(f)) + (schon ? `, ${schon} kämpfen` : ''), [b, s] = [e.querySelector('b'), e.querySelector('small')]; if (b.textContent !== t) b.textContent = t; if (s.textContent !== x) s.textContent = x; e.classList.toggle('ruhig', schon >= G.abwehrBraucht(f)); e.setAttribute('aria-label', `${t} Gegen: ${x}`);
   }
 };
-{ const e = $('#abwehr'); e.innerHTML = `${ICON.schwert}<span><b></b><small></small></span>`; e.addEventListener('click', () => { if (szene === M2) { Ton.start(); Abwehr.los(); } }); const alt = Steuer.taste; Steuer.taste = function (ev) { if (ev.key.toLowerCase() === 'g' && !ev.ctrlKey && !ev.metaKey && !ev.repeat) { Abwehr.los(); return true; } return alt.call(this, ev); }; }
+{ const e = $('#abwehr'); e.innerHTML = `${ICON.schwert}<span><b></b><small></small></span><i hidden></i>`; e.addEventListener('click', () => { if (szene === M2) { Ton.start(); Abwehr.los(); } }); const alt = Steuer.taste; Steuer.taste = function (ev) { if (ev.key.toLowerCase() === 'g' && !ev.ctrlKey && !ev.metaKey && !ev.repeat) { Abwehr.los(); return true; } return alt.call(this, ev); }; }

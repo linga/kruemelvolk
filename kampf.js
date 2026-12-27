@@ -15,7 +15,7 @@ ICON.schwert = svg('<path d="M4 4l11 11M20 4L9 15" stroke="#ffd9a0"/><path d="M1
     /* Verletzte Kämpferinnen zum nächsten Nest oder Zweignest schicken */
     verletzte() { return this.heer(this.kampfModus || 'alle').filter(a => a.l < 75 && a.st !== 'nest'); },
     kampfAn(f = 'alle') {
-      const l = this.heer(f); if (!l.length) { Ton.spiel('nein'); return Anzeige.meldung(this.hatBau('soldat') ? 'Du hast noch keine. Tippe auf dein Nest und ziehe welche auf.' : 'Du hast noch keine Kämpferinnen. Baue eine Soldatenkammer, dann kann deine Königin welche aufziehen.', true, 6); }
+      const l = this.heer(f); if (!l.length) { Ton.spiel('nein'); return Anzeige.meldung(this.hatBau('soldat') ? 'Du hast noch keine. Tippe auf deine Soldatenkammer und ziehe welche auf.' : 'Du hast noch keine Kämpferinnen. Baue eine Soldatenkammer, dort wachsen welche heran.', true, 6); }
       if (this.modus) this.setzeModus(null); this.selNest = false; this.selBau = null; this.bauListe = false; const neu = !this.kampfModus; this.kampfModus = f; this.sel = new Set(l); document.body.classList.add('kampf'); Ton.spiel(neu ? 'los' : 'tipp'); if (neu && !this.erst.kampfmodus) { this.erst.kampfmodus = 1; Anzeige.meldung('Kampfmodus: Tippe auf einen Feind oder dorthin, wo dein Heer hin soll.', false, 7); } this.leiste();
     },
     kampfAus() { if (!this.kampfModus) return; this.kampfModus = null; document.body.classList.remove('kampf'); },
