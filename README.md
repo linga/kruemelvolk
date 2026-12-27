@@ -13,25 +13,35 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.9.1 mit allen 8 Missionen und dem Freien Spiel.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.10 mit allen 8 Missionen und dem Freien Spiel.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
 
-## Steuerung
+## Missionen im Überblick
 - Mission 1: Durch die Erde wischen markiert Felder zum Graben, Antippen hebt eine Markierung auf. Hungrige Larven antippen.
-- Mission 2: Ziel antippen (Futter, Feind), dann ¼, ½, ¾ oder alle freien Ameisen wählen. Der Weg wird automatisch gefunden.
 - Mission 3: Kammer als Rechteck aufziehen (Reihen × Felder), „Bauen“ tippen, Ameisen mit + und - auf Graben, Pflegen und Futter verteilen. Fertige Kammer antippen: Größe ansehen oder zuschütten.
-- Gruppen: unten antippen. „Danach“ hängt bis zu 5 weitere Aufgaben an, die der Reihe nach erledigt werden. Dazu: verstärken, zurückrufen, neue Ameisen automatisch zuteilen.
-- Kacheln: Eier legen, Nest ausbauen (Stufe 1 bis 3), Wache aufstellen, Zweignest bauen (ab Stufe 2, kurze Wege zum Futter)
 - Die Einführung startet beim ersten Mal von selbst und lässt sich später im Startfenster wiederholen.
 - Mission 5: Kammer antippen und dann die Zielkammer (oder hinüberziehen), dann die Zahl der Trägerinnen wählen.
 - Missionen 7 und 8: Auf den Schatten eines Vogels tippen, dann laufen die Ameisen weg.
-- Karte schieben: ziehen, WASD oder Pfeiltasten. Zoom: Knöpfe rechts, zwei Finger, Mausrad oder + und -. Taste 0 setzt die Ansicht zurück.
-- Maus: Linksklick wählt und befiehlt, Rechtsklick befiehlt ebenfalls oder bricht ab, rechts ziehen dreht die Karte (in Mission 1: schiebt sie).
-- 3D: drehen mit zwei Fingern, rechter Maustaste oder Q und E; Augen-Knopf = einer Ameise folgen
-- 1 bis 9 = Gruppe öffnen, Esc = abbrechen
-- Leertaste = Pause, B = Forscherbuch, 1 bis 4 = Anteil wählen
+
+## Steuerung
+Erst auswählen, dann Ziel antippen. Im Spiel steht alles unter Menü, „Steuerung“.
+
+| Finger | Maus und Tastatur | Wirkung |
+|---|---|---|
+| Tippen | Linksklick | auswählen (doppelt: alle gleichen im Bild) |
+| Ziel antippen | Rechtsklick | gehen, sammeln, angreifen, beim Bau helfen |
+| Halten und ziehen | Links ziehen | Rahmen |
+| 1 Finger ziehen | Rechts ziehen, Bildrand, WASD | Karte schieben |
+| 2 Finger auf und zu, drehen, hoch oder runter | Rad, Mitte ziehen, Q E, R F | zoomen, drehen, neigen |
+| „Danach“ | Umschalt + Rechtsklick | Aufgabe anhängen |
+| | Strg + 1 bis 9, dann 1 bis 9 | Auswahl merken und zurückholen |
+
+Ist nichts ausgewählt, öffnet ein Tipp auf Futter oder Feinde weiter das Rechenfenster mit Vierteln und Hälften.
+
+## Gebäude und Einheiten
+Zweignest, Kinderstube, Vorratskammer, Läusestall, Soldatenkammer und Säureturm, dazu Kampfameisen und Säureschützinnen. Kosten, Wirkung und die erlaubten Gebäude je Mission stehen oben in `bauten.js`.
 
 ## Freies Spiel
 Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, gewinnt. Die Computervölker sammeln echtes Futter, legen Eier und bekämpfen sich auch gegenseitig. Sammeltrupps sind friedlich, bis man sie angreift. Die Roten greifen früh an, die Gelben sammeln lange, die Blauen suchen sich gern das schwächste Volk. Damit Partien nicht ewig dauern, legen die fremden Königinnen ab Minute 10 weniger Eier (nicht auf Meister). Gleiche Karten-Nummer und gleiche Einstellungen ergeben dieselbe Karte.
@@ -45,6 +55,8 @@ Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das 
 | `texte.js` | Alle Lesekarten, Missionen und die Schwierigkeitsstufen (zum Anpassen reicht ein Texteditor) |
 | `spiel.js` | Rahmen, Menü, Mission 1, Eingabe |
 | `felder.js` | Karten, Ziele und Gegner der Missionen 2, 4, 6, 7 und 8 (zum Anpassen der Schwierigkeit) |
+| `steuer.js` | Auswahl, Befehle, Gesten, Maus, Tasten und die Leiste unten |
+| `bauten.js` | Gebäude und Einheiten |
 | `frei.js` | Freies Spiel: Zufallskarten und das Denken der Computervölker |
 | `mission2.js` | Spielkern für alle Missionen oben: Gruppen, Aufgaben, Wegsuche, Ausbau, Einführung |
 | `bild.js` | Alle Grafiken, per Code gezeichnet; hier stehen auch die Futterwerte |

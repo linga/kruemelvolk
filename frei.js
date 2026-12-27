@@ -5,7 +5,7 @@
 const VOELKER = [{ t: 'Die Roten', wen: 'die Roten', f: '#cf2f1f', art: 'Angreifer' }, { t: 'Die Gelben', wen: 'die Gelben', f: '#d99a00', art: 'Sammler' }, { t: 'Die Blauen', wen: 'die Blauen', f: '#2f6fd0', art: 'Schlaue' }];
 const GROESSEN = { klein: ['Klein', 1660, 1200], mittel: ['Mittel', 2220, 1600], gross: ['Groß', 2770, 2000] };
 const LAND = { zufall: 'Zufall', weg: 'Gehweg', wiese: 'Wiese', misch: 'Beides', herbst: 'Herbst' };
-const FREI = { karten: ['nachbarn', 'duft', 'futter', 'tragen', 'zweignest', 'spinne', 'laeuse'] };
+const FREI = { karten: ['nachbarn', 'kampfameisen', 'saeure', 'bauten', 'duft', 'futter', 'tragen', 'zweignest', 'spinne', 'laeuse'] };
 
 const Frei = {
   opt() { return stand.frei = Object.assign({ gegner: 1, groesse: 'mittel', land: 'zufall', karte: 1 + Math.floor(Math.random() * 9999), siege: 0 }, stand.frei || {}); },
@@ -47,7 +47,7 @@ FELD[8] = {
     /* Neues Futter irgendwo auf der Karte */
     if ((this.futterT -= dt) <= 0) { this.futterT = 26 / (1 + this.ki.length * .45); if (this.orte.length < 9 + this.ki.length * 5 || this.orte.filter(o => o.d.need <= 4).length < 5 + this.ki.length * 3) for (let v = 0; v < 40; v++) { const x = 80 + Math.random() * (this.W - 160), y = 80 + Math.random() * (this.H - 160); if (this.hind.some(h => Math.hypot(h.x - x, h.y - y) < h.r + 50) || this.fk.nester.some(q => Math.hypot(q.x - x, q.y - y) < 170) || this.orte.some(o => Math.hypot(o.x - x, o.y - y) < 140) || this.gegner.some(f => f.art === 'spinne' && Math.hypot(f.hx - x, f.hy - y) < 330)) continue; const zz = this.orte.filter(o => o.d.art === 'zucker').length, art = zz < this.orte.length * .45 ? (Math.random() < .5 ? 'eis' : 'krumen') : Math.random() < .85 ? 'fliege' : 'kaefer'; this.orte.push({ art, x, y, n: art === 'eis' ? 55 : 1 + Math.floor(Math.random() * 3), d: FUTTER[art] }); break; } }
     /* Fast ausgelöscht: Die Königin zieht aus eigener Kraft langsam neue Ameisen groß. Gilt für alle. */
-    if (this.ameisen.length + this.brut.length < 8 && (this.notEi = (this.notEi || 0) + dt) > 6) { this.notEi = 0; this.brut.push(0); }
+    if (this.ameisen.length + this.brutZahl() < 8 && (this.notEi = (this.notEi || 0) + dt) > 6) { this.notEi = 0; this.brut.push(0); }
     for (const k of this.ki) if (k.lebt) this.f.denke.call(this, k, dt); this.f.kampf.call(this, dt);
     if (!this.gegner.some(f => f.art === 'trupp' && Math.hypot(f.x - this.nest.x, f.y - this.nest.y) < 110)) this.nestHp = Math.min(1100, this.nestHp + 4 * dt);
     if (this.seh === undefined || (this.seh -= dt) <= 0) { this.seh = .5; for (const k of this.ki) if (this.ameisen.some(a => Math.hypot(a.x - k.x, a.y - k.y) < 430)) { if (k.gesehen < 0) Anzeige.meldung(`${k.t} ausgespäht! Oben siehst du ungefähr, wie viele es sind.`, false, 5); k.gesehen = this.t; } }
@@ -69,7 +69,7 @@ FELD[8] = {
     /* Reif für einen Angriff? Dann erst alle zusammenrufen */
     const plan = { Angreifer: [14, .65], Sammler: [28, .6], Schlaue: [20, .65] }[k.art], reif = Math.min(plan[0] + Math.min(k.wellen, 6) * 3, Math.max(12, alle * .6)), sammelRuf = this.t > k.angriff && !trupps.length && !(k.notT > 0) && alle >= plan[0] && k.zucker > 12;
     const heimwache = alle < 14 ? 1 : Math.min(6, 2 + Math.floor(alle / 12)); if (!sammelRuf && samm.length < Math.min(7, 2 + Math.floor(alle / 9)) && k.volk > heimwache) {
-      const z = k.zucker < alle * S().zucker * 70 + 12 ? 'zucker' : 'eiweiss'; let best = null, bw = 1e9; for (const o of this.orte) { if (!lebt(o) || o.n < 1) continue; const m = o.d.need > 1 ? o.d.need : Math.min(6, Math.floor(k.volk - heimwache), Math.floor(o.n)); if (m < 1 || k.volk - heimwache < m) continue; const da = samm.filter(f => f.ort === o).length; if (o.d.need > 1 ? da >= o.n : da >= 2) continue; let w = Math.hypot(o.x - k.x, o.y - k.y) / (o.d.need > 1 ? o.d.wert : m); if (o.d.art !== z) w *= 3; if (this.gegner.some(f => f.art === 'spinne' && Math.hypot(f.hx - o.x, f.hy - o.y) < 250)) w *= 9; if (w < bw) { bw = w; best = [o, m]; } }
+      const z = k.zucker < alle * S().zucker * 70 + 12 ? 'zucker' : 'eiweiss'; let best = null, bw = 1e9; for (const o of this.orte) { if (o.stall || !lebt(o) || o.n < 1) continue; const m = o.d.need > 1 ? o.d.need : Math.min(6, Math.floor(k.volk - heimwache), Math.floor(o.n)); if (m < 1 || k.volk - heimwache < m) continue; const da = samm.filter(f => f.ort === o).length; if (o.d.need > 1 ? da >= o.n : da >= 2) continue; let w = Math.hypot(o.x - k.x, o.y - k.y) / (o.d.need > 1 ? o.d.wert : m); if (o.d.art !== z) w *= 3; if (this.gegner.some(f => f.art === 'spinne' && Math.hypot(f.hx - o.x, f.hy - o.y) < 250)) w *= 9; if (w < bw) { bw = w; best = [o, m]; } }
       if (best) { const f = this.f.trupp.call(this, k, 'sammler', best[1], best[0].x, best[0].y); f.ort = best[0]; }
     }
     /* Angreifen */
@@ -90,7 +90,7 @@ FELD[8] = {
   kiTod(k) { k.lebt = false; this.besiegt++; for (const f of this.gegner) if (f.ki === k) { f.hp = -1; f.flucht = true; } this.eiweiss += 0; const p = this.schiebeRaus([k.x + 60, k.y + 40], 46); this.orte.push({ art: 'krumen', x: p[0], y: p[1], n: 4, d: FUTTER.krumen }); Ton.spiel('sieg'); Anzeige.meldung(`${k.t} sind besiegt! Ihr Futter liegt noch da.`, false, 7); },
   fertig() { return this.ki.every(k => !k.lebt); },
   verloren() { if (this.nestHp <= 0) return 'nest'; return ''; },
-  hinweis() { const an = this.gegner.find(f => f.art === 'trupp' && f.spieler && f.st === 'hin'); if (an) return `${an.ki.t} kommen! Tippe auf den Trupp oder stelle eine Wache ans Nest.`; if (this.ameisen.length >= 32 && this.ki.some(k => k.lebt && k.gesehen < 0)) return 'Tippe auf der Übersichtskarte ein fremdes Nest an und schicke eine große Gruppe hin.'; return ''; },
+  hinweis() { const an = this.gegner.find(f => f.art === 'trupp' && f.spieler && f.st === 'hin'); if (an) return `${an.ki.t} kommen! Wähle Ameisen aus und tippe auf den Trupp. Ein Säureturm hilft auch.`; if (this.ameisen.length >= 32 && this.ki.some(k => k.lebt && k.gesehen < 0)) return 'Tippe auf der Übersichtskarte ein fremdes Nest an und schicke eine große Gruppe hin.'; return ''; },
   ende(sieg) {
     Ton.gefahr = false; const o = Frei.opt(); if (sieg) o.siege++; sichern(); Ton.spiel(sieg ? 'sieg' : 'ende'); const s = [`Zeit: ${minuten(this.t)}`, `Deine Ameisen: ${this.ameisen.length}, verloren: ${this.verloren}`, `Besiegte Völker: ${this.besiegt} von ${this.ki.length}`];
     fenster(`<h2>${sieg ? 'Die Wiese gehört dir!' : 'Dein Nest ist gefallen'}</h2><p>${sieg ? `Kein anderes Volk ist mehr da. Karte ${o.karte} ist gewonnen!` : 'Diesmal waren die anderen stärker. Tipp: Sammelt am Anfang nur, legt viele Eier und lasst immer eine Wache am Nest.'}</p>` + s.map(q => `<p class="stern">${q}</p>`).join(''), [[sieg ? 'Neue Karte' : 'Nochmal versuchen', () => { if (sieg) o.karte = 1 + Math.floor(Math.random() * 9999); sichern(); starte(8); }, 'haupt'], [sieg ? 'Gleiche Karte' : 'Andere Einstellungen', () => sieg ? starte(8) : Frei.wahl()], ['Zum Bau', menue]]);

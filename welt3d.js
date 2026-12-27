@@ -4,7 +4,7 @@
 const Welt3D = (() => {
   const T = window.THREE, FOV = 38, HALB = Math.tan(FOV / 2 * Math.PI / 180);
   const ZW = Math.PI * 2, uZeit = { value: 0 };
-  let r, sc, kam, sonne, spiel, dreh = 0, sparStufe = 0, verfolgt = null, folgeAn = false, folgeW = 1;
+  let r, sc, kam, sonne, spiel, dreh = 0, kipp = 0, sparStufe = 0, verfolgt = null, folgeAn = false, folgeW = 1;
   const kamP = new T.Vector3(), kamZ = new T.Vector3();
 
   /* ---------- Boden: Höhe an jeder Stelle, ohne Tabelle ---------- */
@@ -44,6 +44,22 @@ const Welt3D = (() => {
     [[2.5, [6, 6, 5.5, 4], [10, 0, 10]], [0.5, [0, 6.5, 6.5, 4], [-0.5, 0, 11.5]], [-1.5, [-5, 6.5, 6, 4], [-10, 0, 11]]].forEach(([x, k, f], i) => { for (const s of [-1, 1]) { const b = [i * 2.1 + (s > 0 ? Math.PI : 0), 1.6, 9], K = [k[0], k[1], s * k[2]]; o.push(st([x, k[3], s * 1.6], K, .66, .56, '#4a2b20', b), st(K, [f[0], f[1], s * f[2]], .56, .34, '#4a2b20', b)); } });
     o.push(teil(kugel(8, 5), d, mat4(-8, 5.6, 0, 0, 0, .12, 6.4, 4.5, 4.7)), teil(kugel(6, 4), m, mat4(.4, 5, 0, 0, 0, 0, 4.4, 2.5, 2.4)), teil(kugel(6, 5), d, mat4(7.4, 5.6, 0, 0, 0, -.15, 3.6, 3, 3.3)));
     for (const s of [-1, 1]) o.push(st([9.5, 7, s], [16, 7.6, s * 4], .45, .35, m)); return eins(o);
+  }
+  /* Kampfameise: groß, dicker Kopf, kräftige Kiefer. Säureschützin: heller, praller Hinterleib. */
+  function kasteForm(k, g0) {
+    const o = [g0]; if (k === 'kampf') { o.push(teil(kugel(9, 6), '#8a2f1c', mat4(9, 6.4, 0, 0, 0, -.1, 5.4, 4.3, 5.4))); for (const s of [-1, 1]) o.push(stab([13, 5, s * 3], [18.5, 4.4, s * 4], 1, .8, '#d9a06a'), stab([18.5, 4.4, s * 4], [21, 4.2, s * .8], .8, .2, '#d9a06a')); }
+    else o.push(teil(kugel(9, 7), '#c9b52a', mat4(-9, 6.2, 0, 0, 0, .3, 7.4, 5.4, 5.6)), teil(kugel(6, 4), '#eaff6a', mat4(-15.6, 5, 0, 0, 0, 0, 2.2, 2, 2)));
+    return eins(o).applyMatrix4(mat4(0, 0, 0, 0, 0, 0, k === 'kampf' ? 1.42 : 1.14));
+  }
+  /* Gebäude: Erdhügel mit einem klaren Erkennungszeichen */
+  function bauForm(k) {
+    const z = zufall({ stube: 11, vorrat: 12, soldat: 13, turm: 14 }[k]), o = [], hoch = k === 'turm' ? 74 : 24, breit = k === 'turm' ? 30 : 46, erde = k === 'soldat' ? ['#7d5230', '#a8743f', '#5f3c22'] : ['#a87a3f', '#dcb878', '#8c6331'];
+    o.push(teil(new T.ConeGeometry(breit * .86, hoch, 18, 1), erde[0], mat4(0, hoch / 2 - 1, 0))); for (let i = 0; i < 90; i++) { const a = z() * ZW, q = Math.sqrt(z()), d = q * breit; o.push(teil(new T.IcosahedronGeometry(1, 0), erde[i % 3], mat4(Math.cos(a) * d, Math.max(1, (1 - q) * hoch * .97), Math.sin(a) * d, z(), z(), z(), 2.6 + z() * 2.8))); }
+    if (k === 'stube') { for (let i = 0; i < 9; i++) { const a = i * 2.4, d = 5 + i * 2.6; o.push(teil(kugel(9, 6), i % 3 ? '#fff6dd' : '#f3dfae', mat4(Math.cos(a) * d, 27 - d * .42, Math.sin(a) * d, 0, a, .2, 7.4, 4.3, 4.3))); } o.push(teil(kugel(16, 4), '#79b336', mat4(-14, 42, -8, .1, .5, .22, 30, 1.6, 15)), stab([14, 0, 4], [6, 44, -6], 1.6, 1, '#5f8d28', null, 5)); }
+    if (k === 'vorrat') { o.push(teil(kugel(18, 10), '#8a5a2c', mat4(0, 34, 0, 0, 0, 0, 24, 10, 24)), teil(kugel(10, 6), '#5f3c1c', mat4(0, 45, 0, 0, 0, 0, 3, 5, 3))); for (let i = 0; i < 9; i++) { const a = i / 9 * ZW; o.push(teil(kugel(8, 6), i % 2 ? '#ff9fbc' : '#ffc23d', mat4(Math.cos(a) * 25, 18, Math.sin(a) * 25, 0, 0, 0, 6.5))); } }
+    if (k === 'soldat') { for (let i = 0; i < 13; i++) { const a = i / 13 * ZW; o.push(teil(new T.ConeGeometry(3.4, 34, 6), '#c98a4a', mat4(Math.cos(a) * 41, 13, Math.sin(a) * 41, Math.sin(a) * .42, 0, -Math.cos(a) * .42))); } o.push(stab([0, 14, 0], [0, 62, 0], 1.8, 1.4, '#6b4526', null, 6), teil(new T.BoxGeometry(26, 15, 1.4), '#c22a1e', mat4(14, 53, 0)), teil(new T.CircleGeometry(10, 16).rotateX(-Math.PI / 2), '#1d0f08', mat4(0, 24.5, 0))); }
+    if (k === 'turm') { o.push(teil(new T.CylinderGeometry(17, 12, 10, 14), erde[1], mat4(0, 70, 0)), teil(kugel(14, 10), '#d8f04a', mat4(0, 82, 0, 0, 0, 0, 8.5, 10, 8.5)), teil(new T.ConeGeometry(5, 11, 10), '#d8f04a', mat4(0, 95, 0))); for (let i = 0; i < 5; i++) { const a = i / 5 * ZW; o.push(teil(new T.ConeGeometry(2.4, 13, 5), '#6b4526', mat4(Math.cos(a) * 16, 79, Math.sin(a) * 16))); } }
+    return eins(o);
   }
   function kaefer() {
     const s = '#121a30', o = []; beine(o, [[14, [24, 17, 17, 10], [32, 0, 30]], [2, [2, 18, 20, 10], [-2, 0, 36]], [-10, [-20, 18, 19, 10], [-34, 0, 34]]], s, 1.9, 6, 24);
@@ -162,13 +178,13 @@ const Welt3D = (() => {
       if (!verfolgt || verfolgt.tot || !spiel.ameisen.includes(verfolgt)) verfolgt = spiel.ameisen.find(a => a.tr && a.st !== 'trag' && a.st !== 'bereit') || spiel.ameisen.find(a => a.tr) || spiel.ameisen[0];
       const a = verfolgt; if (a) { const h = hoehe(a.x, a.y), c = Math.cos(a.a), s = Math.sin(a.a), f = dt ? 1 - Math.exp(-dt * 3.2) : 1, F = (a.st === 'trag' ? 150 : 88) * folgeW; kamP.lerp(V1.set(a.x - c * F, h + F * .55, a.y - s * F), f); kamZ.lerp(V1.set(a.x + c * 46, h + 6, a.y + s * 46), f); kamP.y = Math.max(kamP.y, hoehe(kamP.x, kamP.z) + 14); kam.position.copy(kamP); kam.lookAt(kamZ); cam.x = a.x; cam.y = a.y; }
     } else {
-      const t = clamp((cam.z - cam.min) / (2 - cam.min), 0, 1), e = (66 - t * 26) * Math.PI / 180, d = vh / (2 * HALB * cam.z); neig = e; kamZ.set(cam.x, 0, cam.y); kamP.set(cam.x + Math.sin(dreh) * Math.cos(e) * d, Math.sin(e) * d, cam.y + Math.cos(dreh) * Math.cos(e) * d); kam.position.copy(kamP); kam.lookAt(kamZ);
+      const t = clamp((cam.z - cam.min) / (2 - cam.min), 0, 1), e = clamp(66 - t * 26 + kipp, 27, 86) * Math.PI / 180, d = vh / (2 * HALB * cam.z); neig = e; kamZ.set(cam.x, 0, cam.y); kamP.set(cam.x + Math.sin(dreh) * Math.cos(e) * d, Math.sin(e) * d, cam.y + Math.cos(dreh) * Math.cos(e) * d); kam.position.copy(kamP); kam.lookAt(kamZ);
     }
     const abst = folgeAn ? 200 : kamP.distanceTo(kamZ); sc.fog.near = abst + 700; sc.fog.far = abst + 2300; kam.far = abst + 2600; kam.near = folgeAn ? 4 : Math.max(4, abst * .08); kam.updateProjectionMatrix();
     kam.updateMatrixWorld(); kam.matrixWorldInverse.copy(kam.matrixWorld).invert();
   }
   let bildNr = 0, schX = 0, schY = 0, schZ = 0;
-  let neig = 1; const V1 = new T.Vector3(), V2 = new T.Vector3(), strahl = new T.Raycaster();
+  let neig = 1, richte = false; const V1 = new T.Vector3(), V2 = new T.Vector3(), strahl = new T.Raycaster();
   function sonneFolgt() { const R = folgeAn ? 420 : clamp(Math.max(vw * .75, vh * .8) / cam.z, 320, 1300); if (Math.abs(sonne.shadow.camera.right - R) > R * .06) { Object.assign(sonne.shadow.camera, { left: -R, right: R, top: R, bottom: -R }); sonne.shadow.camera.updateProjectionMatrix(); } const px = sonne.shadow.camera.right * 2 / sonne.shadow.mapSize.x * 4, x = Math.round(cam.x / px) * px, y = Math.round(cam.y / px) * px; sonne.target.position.set(x, 0, y); sonne.position.set(x - 520, 1000, y - 420); sonne.target.updateMatrixWorld(); }
 
   /* ---------- Überschreibt die 2D-Ansicht ---------- */
@@ -179,13 +195,16 @@ const Welt3D = (() => {
     zoomFolge(f) { if (!folgeAn) return false; folgeW = clamp(folgeW / f, .5, 4); return true; },
     ueberblick() { if (folgeAn) this.d3.folge(); this.d3.gestellt = false; this.passe(); },
     drehe(w) { if (folgeAn) return; dreh += w; stelle(); },
+    /* Karte neigen: plus = steiler von oben, minus = flacher */
+    neige(grad) { if (folgeAn) return; const t = clamp((cam.z - cam.min) / (2 - cam.min), 0, 1), e = 66 - t * 26; kipp = clamp(kipp + grad, 27 - e, 86 - e); stelle(); },
     grenzen() { cam.x = clamp(cam.x, 120, this.W - 120); cam.y = clamp(cam.y, 120, this.H - 120); stelle(); },
-    passe() { cam.min = clamp(Math.min(vw / 1500, vh / 1150) * 1800 / this.W, .2, .6); cam.max = 5; if (!this.d3.gestellt) { cam.z = clamp(Math.min(vw / 640, vh / 640), .55, 1.35); if (this.f.zoom) cam.z = Math.max(cam.min, cam.z * this.f.zoom); [cam.x, cam.y] = this.f.blick || [this.nest.x + 40, this.nest.y + 20]; dreh = 0; this.d3.gestellt = true; } kam.aspect = vw / vh; kam.updateProjectionMatrix(); this.d3.guete(); this.grenzen(); },
+    passe() { cam.min = clamp(Math.min(vw / 1500, vh / 1150) * 1800 / this.W, .2, .6); cam.max = 5; if (!this.d3.gestellt) { cam.z = clamp(Math.min(vw / 640, vh / 640), .55, 1.35); if (this.f.zoom) cam.z = Math.max(cam.min, cam.z * this.f.zoom); [cam.x, cam.y] = this.f.blick || [this.nest.x + 40, this.nest.y + 20]; dreh = 0; kipp = 0; this.d3.gestellt = true; } kam.aspect = vw / vh; kam.updateProjectionMatrix(); this.d3.guete(); this.grenzen(); },
     sparen() { if (sparStufe >= 3) return false; this.d3.setzeStufe(sparStufe + 1); return true; },
     male() {
-      const jetzt = performance.now(), dt = Math.min(.1, (jetzt - (this.d3.vor || jetzt)) / 1000); this.d3.vor = jetzt; uZeit.value = uhr; stelle(dt); sonneFolgt(); blick(); fern = !folgeAn && cam.z < [.95, 1.3, 9, 9][sparStufe]; punktBild.offset.x = -uhr * .9;
+      const jetzt = performance.now(), dt = Math.min(.1, (jetzt - (this.d3.vor || jetzt)) / 1000); this.d3.vor = jetzt; uZeit.value = uhr; if (richte) { const k = Math.exp(-dt * 9); dreh *= k; kipp *= k; if (Math.abs(dreh) < .004 && Math.abs(kipp) < .2) { dreh = kipp = 0; richte = false; } } stelle(dt); sonneFolgt(); blick(); fern = !folgeAn && cam.z < [.95, 1.3, 9, 9][sparStufe]; punktBild.offset.x = -uhr * .9;
       for (const k in S3) S3[k].neu();
-      for (const a of this.ameisen) { const h = hoehe(a.x, a.y); a.h3 = a.h3 === undefined ? h : a.h3 + (h - a.h3) * .35; S3.ameise.setze(a.x, a.h3, a.y, a.a, 1, a.ph * 1.05); if (a.last) S3.tropfen.setze(a.x + Math.cos(a.a) * 14, a.h3 + 6, a.y + Math.sin(a.a) * 14, 0, 4.6); }
+      { const nah = folgeAn || cam.z > .45; S3.ameise.m.castShadow = S3.feind.m.castShadow = nah; } /* winzige Ameisen brauchen keinen Schatten */
+      for (const a of this.ameisen) { const h = hoehe(a.x, a.y); a.h3 = a.h3 === undefined ? h : a.h3 + (h - a.h3) * .35; S3[a.k === 'arb' ? 'ameise' : a.k].setze(a.x, a.h3, a.y, a.a, 1, a.ph * 1.05); if (this.sel.has(a)) S3.ring.setze(a.x, Math.max(0, a.h3) + 1.6, a.y, 0, a.k === 'kampf' ? 1.35 : 1); if (a.last) S3.tropfen.setze(a.x + Math.cos(a.a) * 14, a.h3 + 6, a.y + Math.sin(a.a) * 14, 0, 4.6); }
       for (const p of this.pr || []) S3.koenigin.setze(p.x, Math.max(0, hoehe(p.x, p.y)) + p.h, p.y, p.a, 1, p.ph * 1.05);
       for (const f of this.gegner) if (f.art === 'trupp' || f.art === 'sammler') { const fa = f.ki ? f.ki.f : '#cf2f1f'; if (f.last) { if (f.last.art) S3[f.last.art].setze(f.x, Math.max(0, hoehe(f.x, f.y)) + 8, f.y, 0, .95); else S3.tropfen.setze(f.x, Math.max(0, hoehe(f.x, f.y)) + 9, f.y, 0, 8); } const n = Math.min(40, Math.ceil(f.hp / 8)); for (let i = 0; i < n; i++) { const w = i * 2.4 + (f.n0 ? uhr * .5 : 0), q = 9 + Math.sqrt(i) * 12, x = f.x + Math.cos(w) * q, y = f.y + Math.sin(w) * q; S3.feind.setze(x, Math.max(0, hoehe(x, y)), y, f.n0 ? w + Math.sin(uhr * 9 + i) : f.a + Math.sin(uhr * 3 + i) * .3, 1.05, f.ph * 1.6 + uhr * 6 + i, fa); } }
       else if (f.art === 'feindnest') { S3.posten.setze(f.x, Math.max(0, hoehe(f.x, f.y)), f.y, 0, 1.7); const n = f.ki ? Math.min(34, Math.ceil(f.ki.volk)) : 6 + Math.ceil(f.hp / f.max * 16); for (let i = 0; i < n; i++) { const w = i * 2.4 + uhr * (.2 + i % 3 * .1), q = 34 + i % 5 * 12, x = f.x + Math.cos(w) * q, y = f.y + Math.sin(w) * q; S3.feind.setze(x, Math.max(0, hoehe(x, y)) + 6, y, w + 1.6, 1.05, uhr * 12 + i, f.ki ? f.ki.f : '#cf2f1f'); } }
@@ -195,9 +214,10 @@ const Welt3D = (() => {
       if (this.schnabel) { const k = this.schnabel; if ((k.t -= dt) <= 0) this.schnabel = null; else if (k.von === 'amsel') S3.amsel.setze(k.x - 130, Math.max(0, hoehe(k.x, k.y)) + Math.abs(k.t - .22) * 500, k.y, 0, .8); }
       for (const o of this.orte) { if (o.laeuse !== undefined) S3.laeuse.setze(o.x, Math.max(0, hoehe(o.x, o.y)), o.y, 0, 1); else if (o.d.need === 1) S3[o.art].setze(o.x, Math.max(0, hoehe(o.x, o.y)), o.y, 0, .5 + .5 * Math.min(1, o.n / 45)); else for (let i = Math.min(o.n, 4) - 1; i >= 0; i--) { const x = o.x + [0, 27, -23, 6][i], y = o.y + [0, -22, -19, -40][i]; S3[o.art].setze(x, Math.max(0, hoehe(x, y)), y, [0, .5, -.6, 2][i]); } }
       for (const l of this.lasten) S3[l.art].setze(l.x, Math.max(0, hoehe(l.x, l.y)) + (l.los ? 7 + Math.sin(uhr * 9) * 1.2 : 0), l.y, Math.sin(uhr * 4) * .06, .95);
-      for (const p of this.posten) S3.posten.setze(p.x, Math.max(0, hoehe(p.x, p.y)), p.y, 0, p.fertig ? 1 : .25 + p.bau * .7); if (this.stufe > 1) { S3.posten.setze(NX - 65, -3, NY - 48, 1, .62); if (this.stufe > 2) { S3.posten.setze(NX + 75, -3, NY + 52, 2, .62); S3.posten.setze(NX - 50, -3, NY + 70, 3, .5); } }
+      for (const p of this.posten) S3[p.art === 'zweig' ? 'posten' : p.art === 'stall' ? 'laeuse' : 'b_' + p.art].setze(p.x, Math.max(0, hoehe(p.x, p.y)), p.y, 0, p.fertig ? 1 : .25 + p.bau * .7);
+      if (this.modus === 'bauen' && this.geist && zeiger === 'mouse') { const p = this.schiebeRaus([this.geist[2], this.geist[3]], 46), k = this.bauArt; S3[k === 'zweig' ? 'posten' : k === 'stall' ? 'laeuse' : 'b_' + k].setze(p[0], Math.max(0, hoehe(p[0], p[1])), p[1], 0, .92 + Math.sin(uhr * 5) * .05); } if (this.stufe > 1) { S3.posten.setze(NX - 65, -3, NY - 48, 1, .62); if (this.stufe > 2) { S3.posten.setze(NX + 75, -3, NY + 52, 2, .62); S3.posten.setze(NX - 50, -3, NY + 70, 3, .5); } }
       for (const k in S3) S3[k].fertig();
-      for (const t of this.spuren) { let b = baender.get(t); if (b && b.userData.v !== t.v) { weg(b); b = null; } if (!b) { baender.set(t, b = band(t)); b.userData.v = t.v; } b.material.opacity = Math.max(0, t.alpha); } for (const [t, b] of baender) if (!this.spuren.includes(t)) { weg(b); baender.delete(t); }
+      for (const t of this.spuren) { let b = baender.get(t); if (b && b.userData.v !== t.v) { weg(b); b = null; } if (!b) { baender.set(t, b = band(t)); b.userData.v = t.v; } b.material.opacity = Math.max(0, t.alpha) * (t.ort ? 1 : .3); } for (const [t, b] of baender) if (!this.spuren.includes(t)) { weg(b); baender.delete(t); }
       const e = this.entwurf || (wahlOffen && wahlOffen.zeichne); if (entwurf) { weg(entwurf); entwurf = null; } let ziel = null;
       if (e && e.length > 1) { entwurf = new T.Mesh(bandGeo(e, 1e9, 14, 3), bandMat('#ff2f86')); entwurf.frustumCulled = false; entwurf.renderOrder = 2; sc.add(entwurf); ziel = this.ortBei(...e[e.length - 1]); }
       ring.visible = !!ziel; if (ziel) { ring.position.set(ziel.x, Math.max(0, hoehe(ziel.x, ziel.y)) + 3, ziel.y); ring.scale.setScalar(ziel.d.r + 20 + Math.sin(uhr * 6) * 3); }
@@ -235,7 +255,9 @@ const Welt3D = (() => {
     sc.add(new T.HemisphereLight('#eaf6ff', '#a98a5c', 1.75)); sonne = new T.DirectionalLight('#fff0d0', 2.5); sonne.castShadow = sparStufe < 3; sonne.shadow.mapSize.set(sparStufe ? 1024 : 2048, sparStufe ? 1024 : 2048); sonne.shadow.camera.near = 100; sonne.shadow.camera.far = 2600; sonne.shadow.bias = -.0006; sonne.shadow.normalBias = 1.2; sc.add(sonne, sonne.target);
     land = new T.Group();
     const P = (s, glanz, sp = '#8a7466') => { const m = new T.MeshPhongMaterial({ vertexColors: true, specular: sp, shininess: glanz }); m.userData.s = s; return lauf(m); };
-    S3.ameise = new Schwarm(ameise(), P(3.4, 45), 400, true, ameiseGrob()); S3.g_kaefer = new Schwarm(kaefer(), P(8, 70, '#9ab4ff'), 8); S3.g_spinne = new Schwarm(spinne(), P(7, 12, '#443322'), 4);
+    S3.ameise = new Schwarm(ameise(), P(3.4, 45), 400, true, ameiseGrob()); S3.kampf = new Schwarm(kasteForm('kampf', ameise()), P(3.4, 45), 160, true, kasteForm('kampf', ameiseGrob())); S3.saeure = new Schwarm(kasteForm('saeure', ameise()), P(3.4, 70), 160, true, kasteForm('saeure', ameiseGrob()));
+    { const m = lauf(Object.assign(new T.MeshBasicMaterial({ vertexColors: true }), { userData: { s: 0 } })); S3.ring = new Schwarm(teil(new T.RingGeometry(14.5, 17.5, 26).rotateX(-Math.PI / 2), '#e4ffb0'), m, 400, false); }
+    for (const k of ['stube', 'vorrat', 'soldat', 'turm']) S3['b_' + k] = new Schwarm(bauForm(k), P(0, 30), 6); S3.g_kaefer = new Schwarm(kaefer(), P(8, 70, '#9ab4ff'), 8); S3.g_spinne = new Schwarm(spinne(), P(7, 12, '#443322'), 4);
     for (const k in FUTTER3D) S3[k] = new Schwarm(FUTTER3D[k](), P(0, k === 'eis' || k === 'apfel' ? 60 : 25, k === 'eis' ? '#ffffff' : '#666666'), 40); S3.apfel.m.material.side = T.DoubleSide;
     { const z = zufall(5), o = [teil(new T.CircleGeometry(13, 18).rotateX(-Math.PI / 2), '#1d0f08', mat4(0, 9, 0))]; for (let i = 0; i < 150; i++) { const a = z() * ZW, d = 13 + z() * 34, q = 2.4 + z() * 3; o.push(teil(new T.IcosahedronGeometry(1, 0), ['#a87a3f', '#dcb878', '#f2dba8', '#8c6331'][i % 4], mat4(Math.cos(a) * d, Math.max(0, (47 - d) * .38) * Math.min(1, (d - 6) / 10), Math.sin(a) * d, z() * 3, z() * 3, 0, q))); } o.push(teil(new T.CylinderGeometry(46, 47, .8, 28), '#b98f50')); S3.posten = new Schwarm(eins(o), P(0, 5, '#222222'), 14); }
     { const hell = alt => { const c = alt.attributes.color; for (let i = 0; i < c.count; i++) { const v = Math.min(1, .5 + (c.getX(i) + c.getY(i) + c.getZ(i)) * 3.4); c.setXYZ(i, v, v, v); } return alt; }; S3.feind = new Schwarm(hell(ameise()), P(3.4, 45), 460, true, hell(ameiseGrob())); S3.feind.m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(460 * 3).fill(1), 3); }
@@ -254,21 +276,20 @@ const Welt3D = (() => {
       const los = p.getExtension('WEBGL_lose_context'); if (los) los.loseContext(); /* Probe wieder freigeben, Handys erlauben nur wenige */
       status.ok = true;
       spiel = m; const el = document.getElementById('bild3d');
-      const alt = { runter: m.runter, beginne: m.beginne }, vorher = {}; for (const k of [...Object.keys(ansicht), 'runter', 'beginne']) vorher[k] = m[k];
+      const alt = { beginne: m.beginne }, vorher = {}; for (const k of [...Object.keys(ansicht), 'beginne']) vorher[k] = m[k];
       const zurueck = e => { /* 3D ist gescheitert: Grund merken und sauber auf 2D umstellen */
         status.ok = false; status.grund = String(e && e.message || e).slice(0, 140); console.warn('3D aus:', e); if (r) { try { r.dispose(); } catch (x) { /* egal */ } r = null; } el.hidden = true; m.d3 = null;
         for (const k in vorher) if (vorher[k] === undefined) delete m[k]; else m[k] = vorher[k];
       };
       Object.assign(m, ansicht, {
         beginne(l) { if (!r) { try { baue(); } catch (e) { zurueck(e); tastenleiste(); m.beginne(l); setTimeout(() => Anzeige.meldung('3D startet hier nicht. Du spielst in 2D. Grund: ' + status.grund, true, 12), 60); return; } } this.d3.gestellt = false; folgeAn = false; verfolgt = null; for (const [, b] of baender) weg(b); baender.clear(); alt.beginne.call(this, l); if (landNr !== this.nr || this.nr === 8) landWechsel(); stelle(); },
-        runter(px, py) { if (folgeAn) { this.d3.folge(); return 'fertig'; } return alt.runter.call(this, px, py); }
       });
       m.d3 = {
         gestellt: false, zeige(an) { el.hidden = !an; if (!an) folgeAn = false; },
         folge() { folgeAn = !folgeAn; verfolgt = null; if (folgeAn) { kamP.copy(kam.position); Anzeige.meldung('Du läufst mit einer Ameise mit. Tippe ins Bild, um zurückzukehren.', false, 6); } else m.grenzen(); Ton.spiel('tipp'); },
         /* Bildgüte: 0 = voll, 3 = sparsam. Sehr große Bildschirme bekommen höchstens rund 3 Millionen Bildpunkte. */
         guete() { r.setPixelRatio(Math.min(dpr, [2, 1.5, 1.15, 1][sparStufe], Math.max(1, Math.sqrt(3.2e6 / (vw * vh))))); r.setSize(vw, vh, false); },
-        stufe: () => sparStufe,
+        stufe: () => sparStufe, folgt: () => folgeAn, blickW: () => [dreh, kipp], gerade() { dreh = Math.atan2(Math.sin(dreh), Math.cos(dreh)); richte = true; },
         setzeStufe(n) { sparStufe = clamp(n, 0, 3); if (!r) return; const g2 = sparStufe ? 1024 : 2048, s = sonne.shadow; if (s.mapSize.x !== g2) { s.mapSize.set(g2, g2); if (s.map) { s.map.dispose(); s.map = null; } } sonne.castShadow = sparStufe < 3; r.shadowMap.needsUpdate = true; this.guete(); },
         info: () => ({ dreiecke: r.info.render.triangles, aufrufe: r.info.render.calls, formen: r.info.memory.geometries, bilder: r.info.memory.textures, stufe: sparStufe })
       };

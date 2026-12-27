@@ -144,3 +144,30 @@ button.leise{background:none;box-shadow:none;text-decoration:underline;padding:8
 .optreihe button{min-height:44px;padding:6px 12px;font-size:15px;background:#dff0f7;box-shadow:none}.optreihe button[aria-pressed=true]{background:var(--erde);color:#fff}
 .optreihe input{width:96px;min-height:44px;font:700 18px Andika,sans-serif;border:2px solid var(--erde);border-radius:12px;padding:4px 10px;background:#fff;color:var(--tinte)}
 @media(max-width:560px){.optreihe b{flex-basis:100%}}
+
+/* ---------- Schlanke Oberfläche ---------- */
+button{box-shadow:0 2px 0 rgba(43,26,23,.3)}button:active{transform:translateY(1px);box-shadow:none}
+#tasten{position:relative}#tasten>button,#kompass{width:44px;min-height:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:rgba(58,33,25,.82);color:#fff;box-shadow:none;font-size:15px}
+#mehr{position:absolute;right:0;top:50px;z-index:5;display:grid;gap:2px;background:var(--papier);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(43,26,23,.4)}
+#mehr button{display:flex;gap:10px;align-items:center;background:none;box-shadow:none;justify-content:flex-start;white-space:nowrap;min-height:44px;padding:6px 14px 6px 10px;font-size:16px}
+#kompass{position:fixed;right:8px;top:calc(60px + var(--ob))}#kompass svg{width:30px;height:30px}
+#spiel:not(.schnitt) #zoom{display:none}
+.wert{background:rgba(58,33,25,.82);border-radius:11px;padding:3px 10px;font-size:17px}
+#hinweis{box-shadow:0 2px 8px rgba(43,26,23,.3);padding:6px 14px;font-size:16px;border-radius:12px}
+#ziele{pointer-events:auto;cursor:pointer;background:rgba(58,33,25,.74);border-radius:11px}#ziele.zu div:not(:first-child){display:none}
+#spiel:not(.schnitt) #unten{left:0;right:0;bottom:0;gap:6px}#spiel:not(.schnitt) #hinweis{margin:0 8px}
+#spiel:not(.schnitt) #feldzeile{max-width:none;padding:0 8px;gap:8px}
+#mini{border-width:2px;border-radius:9px}
+#rechts{display:flex;flex-direction:column;gap:5px;align-items:flex-start;flex:1;min-width:0}
+#gruppen{padding:0;gap:5px;max-height:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:none;touch-action:pan-x}
+#gruppen button{min-height:40px;padding:0 9px 0 3px;border-radius:20px;background:rgba(58,33,25,.82);color:#fff;box-shadow:none;gap:5px;flex:none}#gruppen b{min-width:30px;height:30px;padding:0;font-size:16px}#gruppen .an{background:var(--gelb);color:var(--tinte)}
+#info{background:rgba(58,33,25,.86);color:#fff;border-radius:11px;padding:4px 11px;font-size:15px;line-height:1.3;max-width:100%}#info small{font-size:14px;opacity:.9}#info .leben{width:52px;height:9px;border-color:#fff;vertical-align:1px;background:#6a4a3c}#info .leben i{background:#8fe05a}
+#aktionen:has([data-b]){width:100%;max-width:none;gap:0;justify-content:center;background:rgba(58,33,25,.9);padding:3px 4px calc(3px + var(--un));flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
+#aktionen .kachel[data-b]{flex:0 1 84px;min-width:46px;min-height:54px;background:none;box-shadow:none;color:#fff;border-radius:9px;padding:3px 1px;font-size:13px;align-content:start;gap:1px}
+#aktionen .kachel[data-b] span{font-size:13px;white-space:nowrap;letter-spacing:-.01em}#aktionen .kachel[data-b] small{font-size:12px;min-height:13px;opacity:.95;white-space:nowrap}#aktionen .kachel[data-b]>svg{width:23px;height:23px;display:block}
+#aktionen .kachel[data-b].arm{color:#c9b8ab;opacity:.75}#aktionen .kachel[data-b].an{background:var(--gelb);color:var(--tinte)}#aktionen .kachel[data-b].bereit{color:var(--gelb);animation:none;outline:0}#aktionen .kachel[data-b].zeig{animation:zeig 1s ease-in-out infinite alternate}#aktionen .kachel[data-b]:active{background:rgba(255,255,255,.18);transform:none}
+.hilfe{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:16px;line-height:1.35}.hilfe th,.hilfe td{text-align:left;padding:6px 8px 6px 0;vertical-align:top;border-bottom:1px solid #d9cfc0}.hilfe th{width:44%}
+@media(min-width:900px){#spiel:not(.schnitt) #aktionen{max-width:760px;border-radius:14px 14px 0 0}#spiel:not(.schnitt) #feldzeile{position:fixed;left:0;bottom:8px;width:min(330px,24vw);flex-direction:column-reverse;align-items:flex-start}#mini{width:176px;height:127px}}
+@media(max-height:480px){#spiel:not(.schnitt) #feldzeile{position:fixed;left:0;bottom:6px;width:230px;flex-direction:column-reverse;align-items:flex-start}#spiel:not(.schnitt) #aktionen{width:auto;max-width:calc(100vw - 250px);margin-left:240px;border-radius:12px 12px 0 0}#spiel:not(.schnitt) #hinweis{margin-left:240px}#aktionen .kachel[data-b]>svg{display:block;width:20px;height:20px}#aktionen .kachel[data-b]{min-height:48px;flex:0 0 auto;min-width:62px;padding:3px 5px}#info small{font-size:13px}}
+@media(max-width:560px){#kompass{top:calc(106px + var(--ob))}#aktionen .kachel[data-b]{flex:1 0 auto}#aktionen .kachel[data-b] span,#aktionen .kachel[data-b] small{font-size:12px}#aktionen .kachel[data-b] small svg{width:11px!important;height:11px!important}}
+@media(max-width:400px){#werte{flex-wrap:nowrap;gap:4px}.wert{padding:3px 7px;font-size:15px;gap:4px}.wert small{font-size:12px}}

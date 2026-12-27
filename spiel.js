@@ -23,6 +23,8 @@ const ICON = {
   kraft: svg('<path d="M13 2L5 14h6l-1 8 9-13h-6z" fill="#ffcf3f" stroke="#ffcf3f"/>'), zucker: svg('<path d="M12 3l8 4.5v9L12 21l-8-4.500v-9z" fill="#ff9db8" stroke="#ffd3df"/>'), eiweiss: svg('<path d="M12 3c5 5 7 8 7 11a7 7 0 0 1-14 0c0-3 2-6 7-11z" fill="#4cc4ba" stroke="#b9efe9"/>'),
   ameise: svg('<circle cx="5" cy="12" r="3.600" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.500" cy="12" r="2.600" fill="currentColor"/><path d="M11 10L8 5M13 10l2-5M11 14l-3 5M13 14l2 5" stroke-width="1.700"/>'), brut: svg('<ellipse cx="12" cy="12" rx="6" ry="8.500" fill="#fff6dd" stroke="#e8cf9a"/>'),
   hoch: svg('<path d="M4 20h16M6 20l2-7h8l2 7M12 10V3M8.500 6L12 2.500 15.500 6"/>'), fahne: svg('<path d="M6 21V4M6 4c4-2 7 2 12 0v8c-5 2-8-2-12 0" fill="#ffb35c"/>'), huegel: svg('<path d="M2 19c4 0 5-9 10-9s6 9 10 9z" fill="#d9b77c"/><path d="M10 10.500c0-1.500 4-1.500 4 0"/>'),
+  haken: svg('<path d="M4 13l5 5L20 6"/>'), weg: svg('<path d="M6 6l12 12M18 6L6 18"/>'), liste: svg('<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 5v3M3 12h2M3 18h2"/>'), rahmen: svg('<path d="M4 8V4h4M12 4h3M20 8V4h-2M4 12v3M4 18v2h4M12 20h3M20 12v3M20 18v2h-2"/>'), mehr: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'), kompass: svg('<circle cx="12" cy="12" r="9.500"/><path d="M12 4l3 8H9z" fill="#ff6a55"/><path d="M12 20l-3-8h6z" fill="#fff"/>'),
+  krug: svg('<path d="M8 3h8M9 3v3c-4 2-5 5-5 8 0 5 3 7 8 7s8-2 8-7c0-3-1-6-5-8V3" fill="#ffb7cb"/><path d="M5 13h14"/>'), laus: svg('<ellipse cx="11" cy="13" rx="6.500" ry="5" fill="#a9d86e"/><path d="M17 10l4-4M18 12l4-1M7 18l-1 3M11 18v3M15 17l1 3"/>'), kiefer: svg('<circle cx="12" cy="8" r="5.500" fill="#ff9a6a"/><path d="M8 12c-3 3-2 7 2 9 0-3 0-4-1-6M16 12c3 3 2 7-2 9 0-3 0-4 1-6"/>'), turm: svg('<path d="M5 21c2-4 3-9 4-14h6c1 5 2 10 4 14z" fill="#d9b77c"/><path d="M12 6C10 4 11 2 12 1c1 1 2 3 0 5z" fill="#d8f04a"/>'), spritz: svg('<ellipse cx="7" cy="16" rx="5" ry="4" fill="#d8f04a"/><path d="M12 12l3-3M16 8l1-1M14 14l4-1M12 9l1-4M20 12l1 0M14 3l0-1"/>'),
   schaufel: svg('<path d="M14 4l6 6M17 7l-8 8M4 20c0-4 2-7 5-8l3 3c-1 3-4 5-8 5z" fill="#ffb35c"/>'),
   fluegel: svg('<path d="M12 20C4 16 2 8 5 4c5 1 7 7 7 16zM12 20c8-4 10-12 7-16-5 1-7 7-7 16z" fill="#d9ecf7"/>'), mond: svg('<path d="M19 14A8 8 0 1 1 10 5a7 7 0 0 0 9 9z" fill="#ffe48a"/>'),
   auge: svg('<path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'),
@@ -53,10 +55,14 @@ function tastenleiste() {
   const t = $('#tasten'); t.innerHTML = '';
   const ps = knopf(t, ICON.pause, () => setzePause(!pause), '', 'Pause'); ps.id = 'bPause';
   const tp = knopf(t, '1×', () => { tempo = tempo === 1 ? 2 : 1; tp.textContent = tempo + '×'; }, '', 'Spieltempo'); tempo = 1;
-  if (szene === M2 && M2.d3) knopf(t, ICON.auge, () => M2.d3.folge(), '', 'Einer Ameise folgen');
-  knopf(t, ICON.buch, () => buch(), '', 'Forscherbuch');
-  tonKnopf(t);
-  knopf(t, ICON.heim, () => fenster(`<h2>Zurück zum Bau?</h2><p>Diese Mission fängt dann von vorne an.</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Bau', menue]]), '', 'Zum Hauptmenü');
+  const m = document.createElement('div'); m.id = 'mehr'; m.hidden = true; const zu = f => (...a) => { m.hidden = true; f(...a); }, reihe = (icon, text, f) => { const b = knopf(m, `${icon}<span>${text}</span>`, f); return b; };
+  const mk = knopf(t, ICON.mehr, () => { m.hidden = !m.hidden; }, '', 'Menü: Buch, Ton, Beenden'); mk.id = 'bMehr'; t.append(m); if (szene === M2 && M2.d3) reihe(ICON.auge, 'Ameise folgen', zu(() => M2.d3.folge())); reihe(ICON.buch, 'Forscherbuch', zu(() => buch()));
+  if (szene === M2) reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
+  reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Zurück zum Bau?</h2><p>Diese Mission fängt dann von vorne an.</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Bau', menue]])));
+}
+function steuerHilfe() {
+  const f = [['Tippen', 'Ameisen auswählen, dann Ziel antippen'], ['Doppelt tippen', 'alle gleichen im Bild auswählen'], ['Halten und ziehen', 'Rahmen um Ameisen aufziehen'], ['1 Finger ziehen', 'Karte schieben'], ['2 Finger auf und zu', 'näher heran oder weiter weg'], ['2 Finger drehen', 'Karte drehen'], ['2 Finger hoch oder runter', 'Karte neigen']], m = [['Linksklick', 'auswählen, doppelt: alle gleichen'], ['Links ziehen', 'Rahmen um Ameisen'], ['Rechtsklick', 'Befehl: gehen, sammeln, angreifen'], ['Umschalt + Rechtsklick', 'Aufgabe hinten anhängen'], ['Mausrad', 'zoomen'], ['Rechts ziehen, Bildrand, WASD', 'Karte schieben'], ['Mitte ziehen, Q E, R F', 'drehen und neigen'], ['Strg + 1 bis 9', 'Auswahl speichern, 1 bis 9 holt sie'], ['B, H, Punkt', 'Bauen, Nest, freie Ameisen'], ['Leertaste', 'Pause']], t = l => `<table class="hilfe">${l.map(q => `<tr><th>${q[0]}</th><td>${q[1]}</td></tr>`).join('')}</table>`;
+  fenster(`<h2>Steuerung</h2>${zeiger === 'mouse' ? t(m) + '<details><summary>Mit den Fingern</summary>' + t(f) : t(f) + '<details><summary>Mit Maus und Tastatur</summary>' + t(m)}</details>`, [['Weiterspielen', null, 'haupt']]);
 }
 function tonKnopf(e) { const b = knopf(e, stand.ton ? ICON.an : ICON.aus, () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); b.innerHTML = stand.ton ? ICON.an : ICON.aus; sichern(); }, '', 'Ton an oder aus'); }
 function setzePause(p) { pause = p; const b = $('#bPause'); if (b) b.innerHTML = p ? ICON.los : ICON.pause; if (szene !== Menue) { if (p) { Anzeige.bis = 0; Anzeige.zeige('Pause. Schau dich in Ruhe um und plane.', true); } else Anzeige.zeige(Anzeige.grund, false); } }
@@ -296,7 +302,7 @@ const M1 = {
 /* Öffnet sich das Fenster unter dem Finger, darf derselbe Tipp nicht gleich einen Knopf darin drücken */
 let wahlSeit = 0; $('#wahl').addEventListener('click', e => { if (e.isTrusted && performance.now() - wahlSeit < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
 function zeigeWahl(w) {
-  if (w && !wahlOffen) wahlSeit = performance.now(); wahlOffen = w; const e = $('#wahl'); e.hidden = !w; $('#unten').hidden = !!w; if (!w || !w.gruppe) M2.blatt = null; if (!w) return;
+  if (w && !wahlOffen) wahlSeit = performance.now(); wahlOffen = w; const e = $('#wahl'); e.hidden = !w; $('#unten').hidden = !!w; if (!w) return;
   e.querySelector('h3').textContent = w.t; e.querySelector('p').innerHTML = w.x; const t = $('#teile'), u = $('#wahlEnde'), pl = $('#plan'); t.innerHTML = u.innerHTML = pl.innerHTML = ''; t.hidden = !w.wahl; pl.hidden = !w.plan;
   if (w.plan) w.plan.forEach((n, i) => { const b = knopf(pl, `<b>${i + 1}</b>${n}${i ? '<i>×</i>' : ''}`, () => { if (i) w.weg(i); }, i ? '' : 'jetzt', i ? `Aufgabe ${i + 1} streichen` : 'Aktuelle Aufgabe'); b.disabled = !i; });
   const me = $('#menge'); me.innerHTML = ''; me.hidden = !w.wahl; w.sende = null;
@@ -316,13 +322,16 @@ function hand(x, y) { const q = (uhr * 1.1) % 1, d = Math.abs(Math.sin(uhr * 3.4
 /* ================= EINGABE ================= */
 const finger = new Map(); let modus = null, kniff = 0, weit = 0;
 cv.addEventListener('pointerdown', e => {
+  { const m = $('#mehr'); if (m) m.hidden = true; }
   zeiger = e.pointerType; M2.hover = null;
   Ton.start(); if (szene === Menue || fensterOffen) return; if (wahlOffen) { zeigeWahl(null); return; } try { cv.setPointerCapture(e.pointerId); } catch (x) { /* egal */ }
+  if (szene === M2) return Steuer.runter(e);
   finger.set(e.pointerId, [e.clientX, e.clientY]);
   if (finger.size === 1) { weit = 0; modus = e.button === 2 && szene.drehe ? 'drehen' : e.button === 1 || e.button === 2 ? 'schieben' : szene.runter(e.clientX, e.clientY); }
   else if (finger.size === 2) { if (modus === 'zeichnen') szene.abbruch(); modus = 'kniff'; zoomZiel = null; const [a, b] = [...finger.values()]; kniff = Math.hypot(a[0] - b[0], a[1] - b[1]); }
 });
 cv.addEventListener('pointermove', e => {
+  if (szene === M2 && !fensterOffen) return Steuer.bewege(e);
   const v = finger.get(e.pointerId); if (!v) { if (e.pointerType === 'mouse') { zeiger = 'mouse'; schwebe(e.clientX, e.clientY); } return; } if (weit > 6 && modus !== 'zeichnen') cv.style.cursor = 'grabbing'; const n = [e.clientX, e.clientY];
   if (modus === 'kniff' && finger.size === 2) { const vor = [...finger.values()], mx = (vor[0][0] + vor[1][0]) / 2, my = (vor[0][1] + vor[1][1]) / 2; finger.set(e.pointerId, n); const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; schiebe(x - mx, y - my); if (szene.drehe) { const w0 = Math.atan2(vor[1][1] - vor[0][1], vor[1][0] - vor[0][0]), w1 = Math.atan2(b[1] - a[1], b[0] - a[0]); szene.drehe(Math.atan2(Math.sin(w1 - w0), Math.cos(w1 - w0))); } if (kniff > 0) zoome(d / kniff, x, y); kniff = d; return; }
   finger.set(e.pointerId, n); weit += Math.hypot(n[0] - v[0], n[1] - v[1]);
@@ -331,26 +340,31 @@ cv.addEventListener('pointermove', e => {
   else if (modus === 'drehen') szene.drehe((v[0] - n[0]) * .006);
 });
 /* Maus über dem Spielfeld: zeigen, was ein Klick tut */
-function schwebe(px, py) { let c = 'default'; if (szene === M2 && !fensterOffen && !wahlOffen) { M2.schwebe(px, py); c = M2.modus ? 'crosshair' : M2.hover ? 'pointer' : 'grab'; } else if (szene === M5) c = M5.kammerBei(px, py) ? 'pointer' : 'grab'; else if (szene === M3) c = M3.kannPlanen() && M3.feld(px, py) ? 'crosshair' : 'grab'; else if (szene === M1) c = M1.feld(px, py) ? 'cell' : 'default'; if (cv.style.cursor !== c) cv.style.cursor = c; }
-cv.addEventListener('pointerleave', () => { M2.hover = null; M2.geist = null; });
-function los(e) { if (!finger.delete(e.pointerId)) return; if (finger.size) { modus = finger.size === 1 ? 'warten' : modus; return; } const m = modus; modus = null; if (e.pointerType === 'mouse') cv.style.cursor = ''; if (m === 'drehen' && weit <= 6 && e.type === 'pointerup') { /* Rechtsklick: Befehl geben oder abbrechen */ if (M2.modus) M2.setzeModus(null); else szene.tipp(e.clientX, e.clientY); return; } if (e.type === 'pointercancel') { szene.abbruch && szene.abbruch(); return; } if (m === 'zeichnen') szene.hoch(e.clientX, e.clientY); else if (m === 'schieben' && weit <= 8 && szene.tipp) szene.tipp(e.clientX, e.clientY); }
+function schwebe(px, py) { let c = 'default'; if (szene === M2 && !fensterOffen && !wahlOffen) { M2.schwebe(px, py); c = M2.modus || (M2.sel.size && M2.hover) ? 'crosshair' : M2.hover ? 'pointer' : 'default'; } else if (szene === M5) c = M5.kammerBei(px, py) ? 'pointer' : 'grab'; else if (szene === M3) c = M3.kannPlanen() && M3.feld(px, py) ? 'crosshair' : 'grab'; else if (szene === M1) c = M1.feld(px, py) ? 'cell' : 'default'; if (cv.style.cursor !== c) cv.style.cursor = c; }
+cv.addEventListener('pointerleave', () => { M2.hover = null; M2.geist = null; Steuer.rand = null; });
+function los(e) { if (Steuer.finger.has(e.pointerId)) return Steuer.hoch(e); if (!finger.delete(e.pointerId)) return; if (finger.size) { modus = finger.size === 1 ? 'warten' : modus; return; } const m = modus; modus = null; if (e.pointerType === 'mouse') cv.style.cursor = ''; if (m === 'drehen' && weit <= 6 && e.type === 'pointerup') { /* Rechtsklick: Befehl geben oder abbrechen */ if (M2.modus) M2.setzeModus(null); else szene.tipp(e.clientX, e.clientY); return; } if (e.type === 'pointercancel') { szene.abbruch && szene.abbruch(); return; } if (m === 'zeichnen') szene.hoch(e.clientX, e.clientY); else if (m === 'schieben' && weit <= 8 && szene.tipp) szene.tipp(e.clientX, e.clientY); }
 cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); addEventListener('contextmenu', e => { if (szene !== Menue) e.preventDefault(); });
-cv.addEventListener('wheel', e => { e.preventDefault(); if (szene !== Menue && !fensterOffen) zoomZu(Math.exp(-clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? .009 : .0019), -.6, .6)), e.clientX, e.clientY); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); if (szene === M2 && !fensterOffen && Steuer.rad(e)) return; if (szene !== Menue && !fensterOffen) zoomZu(Math.exp(-clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? .009 : .0019), -.6, .6)), e.clientX, e.clientY); }, { passive: false });
 let gruppeNr = null; /* Die Knöpfe werden laufend neu gebaut, darum die Nummer beim Drücken merken und erst beim Klick öffnen */
 $('#gruppen').addEventListener('pointerdown', e => { const b = e.target.closest('button'); gruppeNr = b ? +b.dataset.nr : null; });
-$('#gruppen').addEventListener('click', e => { const b = e.target.closest('button'), nr = gruppeNr !== null ? gruppeNr : b ? +b.dataset.nr : null; gruppeNr = null; if (nr === null || szene !== M2) return; Ton.start(); if (!nr) { Ton.spiel('tipp'); M2.zeigBis = uhr + 4; Anzeige.meldung(M2.freie() ? 'Tippe auf ein Ziel, das leuchtet.' : 'Alle Ameisen haben zu tun.'); return; } const t = M2.gruppen().find(q => q.nr === nr); if (!t) return; const a = M2.ameisen.find(q => q.tr === t); if (a && M2.lehre < 0) { cam.x = a.x; cam.y = a.y; M2.grenzen(); } M2.gruppenBlatt(t); });
+$('#gruppen').addEventListener('click', e => { const b = e.target.closest('button'), nr = gruppeNr !== null ? gruppeNr : b ? +b.dataset.nr : null; gruppeNr = null; if (nr === null || szene !== M2) return; Ton.start(); const t = M2.gruppen().find(q => q.nr === nr); if (!t) return; const schon = M2.gewaehlt === t; M2.waehleGruppe(t); if (schon) Steuer.zeige([...M2.sel]); });
+/* Auch die Befehle werden laufend erneuert: beim Drücken merken, beim Loslassen ausführen */
+let befehlId = null; $('#aktionen').addEventListener('pointerdown', e => { const b = szene === M2 && e.target.closest('[data-b]'); befehlId = b ? b.dataset.b : null; }); $('#aktionen').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (szene !== M2) return; const id = befehlId || (b && b.dataset.b); befehlId = null; if (id) M2.tu(id); });
+$('#ziele').addEventListener('click', () => $('#ziele').classList.toggle('zu'));
 const miniTipp = e => { if (szene !== M2 || (e.type === 'pointermove' && !e.buttons)) return; const r = $('#mini').getBoundingClientRect(); cam.x = (e.clientX - r.left) / r.width * M2.W; cam.y = (e.clientY - r.top) / r.height * M2.H; M2.grenzen(); }; $('#mini').addEventListener('pointerdown', miniTipp); $('#mini').addEventListener('pointermove', miniTipp);
 const taste = new Set();
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { if (wahlOffen) zeigeWahl(null); else if (szene === M2 && M2.modus) M2.setzeModus(null); return; } if (szene === Menue || fensterOffen) return;
+  if (e.key === 'Escape') { if (wahlOffen) zeigeWahl(null); else if (szene === M2) { if (M2.modus) M2.setzeModus(null); else M2.abwaehlen(); } return; } if (szene === Menue || fensterOffen || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return; if (szene === M2 && !wahlOffen && Steuer.taste(e)) { e.preventDefault(); return; } if (e.ctrlKey || e.metaKey) return;
   if (wahlOffen && '1234'.includes(e.key)) { const b = $('#teile').children[e.key - 1]; if (b) b.click(); return; }
   if (wahlOffen && e.key === 'Enter' && wahlOffen.sende) { e.preventDefault(); wahlOffen.sende(); return; }
-  if (szene === M2 && e.key >= '1' && e.key <= '9') { const t = M2.gruppen().find(q => q.nr === +e.key); if (t) M2.gruppenBlatt(t); return; }
-  if (e.key === ' ') { e.preventDefault(); if (!e.repeat) setzePause(!pause); } else if (e.key === 'b') buch(); else if (e.key === '0') $('#zoom').lastChild.click(); else if (e.key === '+') zoomZu(1.35); else if (e.key === '-') zoomZu(1 / 1.35); else taste.add(e.key.toLowerCase());
+  if (e.key === ' ') { e.preventDefault(); if (!e.repeat) setzePause(!pause); } else if (e.key === 'l') buch(); else if (e.key === '0') $('#zoom').lastChild.click(); else if (e.key === '+') zoomZu(1.35); else if (e.key === '-') zoomZu(1 / 1.35); else taste.add(e.key.toLowerCase());
 });
 addEventListener('keyup', e => taste.delete(e.key.toLowerCase())); addEventListener('blur', () => taste.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden && szene !== Menue && !pause) setzePause(true); });
 { const z = $('#zoom'); knopf(z, svg('<path d="M12 5v14M5 12h14"/>'), () => zoomZu(1.5), '', 'Näher heran (Taste +)'); knopf(z, svg('<path d="M5 12h14"/>'), () => zoomZu(1 / 1.5), '', 'Weiter weg (Taste -)'); knopf(z, svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>'), () => { zoomZiel = null; if (szene.ueberblick) szene.ueberblick(); else szene.passe(); }, '', 'Ansicht zurücksetzen (Taste 0)'); }
+/* Kompass: taucht auf, wenn die Karte gedreht oder geneigt ist, und stellt sie wieder gerade */
+{ const k = $('#kompass'); k.innerHTML = ICON.kompass; k.onclick = () => { if (M2.d3) M2.d3.gerade(); wecke(); }; }
+function kompassTakt() { const k = $('#kompass'), [d, n] = szene === M2 && M2.d3 ? M2.d3.blickW() : [0, 0], an = Math.abs(Math.sin(d / 2)) > .02 || Math.abs(n) > 3; if (k.hidden === an) k.hidden = !an; if (an) k.firstChild.style.transform = `rotate(${d}rad)`; }
 let groesseT = 0; addEventListener('resize', () => { clearTimeout(groesseT); groesseT = setTimeout(groesse, 80); });
 
 /* ================= SCHLEIFE ================= */
@@ -361,14 +375,14 @@ let letzte = 0, rest = 0, anzT = 0, mess = 0, messN = 0;
 /* Strom sparen: Bildschirme mit 120 Hz bekommen 60 Bilder, das Menü 30. In der Pause und hinter Fenstern wird nur gezeichnet, wenn sich etwas tut. */
 let wachBis = 0, ruheBild = 0; const wecke = () => { wachBis = performance.now() + 600; }; for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'resize']) addEventListener(e, wecke, { passive: true, capture: true });
 function bild(t) {
-  requestAnimationFrame(bild); const still = szene !== Menue && (pause || fensterOffen) && !zoomZiel && !taste.size && performance.now() > wachBis;
+  requestAnimationFrame(bild); const still = szene !== Menue && (pause || fensterOffen) && !zoomZiel && !taste.size && !Steuer.aktiv() && performance.now() > wachBis;
   if (t - letzte < (szene === Menue ? 30 : 10.5)) return; if (still && t - ruheBild < 500) { letzte = t; mess = messN = 0; return; } ruheBild = t;
   const roh = (t - letzte) / 1000; letzte = t; const dt = Math.min(.1, Math.max(0, roh)); if (szene === Menue || !(pause || fensterOffen)) uhr += dt;
   if (szene === Menue) { Menue.schritt(dt); Menue.male(); return; }
   if (!pause && !fensterOffen) { rest += dt * tempo * (wahlOffen ? (stand.stufe === 'entdecker' ? 0 : .2) : szene.modus ? .4 : 1); let n = 0; while (rest >= 1 / 60 && n++ < 14) { rest -= 1 / 60; szene.schritt(1 / 60); if (szene.fertig) { rest = 0; break; } } if (n >= 14) rest = 0; }
-  if (!fensterOffen) { const v = 520 * dt / cam.z, x = (taste.has('arrowright') || taste.has('d') ? 1 : 0) - (taste.has('arrowleft') || taste.has('a') ? 1 : 0), y = (taste.has('arrowdown') || taste.has('s') ? 1 : 0) - (taste.has('arrowup') || taste.has('w') ? 1 : 0); if (x || y) schiebe(-x * v * cam.z, -y * v * cam.z); if (szene.drehe) { const q = (taste.has('e') ? 1 : 0) - (taste.has('q') ? 1 : 0); if (q) szene.drehe(q * dt * 1.6); }
-    if (szene === M2 && M2.maus && M2.entwurf) { const [mx, my] = M2.maus, R = 46, a = mx < R ? -1 : mx > vw - R ? 1 : 0, b = my < R ? -1 : my > vh - R ? 1 : 0; if (a || b) { schiebe(-a * v * .7 * cam.z, -b * v * .7 * cam.z); M2.ziehe(mx, my); } } }
-  zoomTakt(dt); szene.male(); if ((anzT += dt) > .15) { anzT = 0; szene.anzeige(); Anzeige.takt(); }
+  if (szene === M2) { if (!fensterOffen) Steuer.takt(dt); } else if (!fensterOffen) { const v = 520 * dt / cam.z, x = (taste.has('arrowright') || taste.has('d') ? 1 : 0) - (taste.has('arrowleft') || taste.has('a') ? 1 : 0), y = (taste.has('arrowdown') || taste.has('s') ? 1 : 0) - (taste.has('arrowup') || taste.has('w') ? 1 : 0); if (x || y) schiebe(-x * v * cam.z, -y * v * cam.z); if (szene.drehe) { const q = (taste.has('e') ? 1 : 0) - (taste.has('q') ? 1 : 0); if (q) szene.drehe(q * dt * 1.6); }
+}
+  zoomTakt(dt); szene.male(); kompassTakt(); if ((anzT += dt) > .15) { anzT = 0; szene.anzeige(); Anzeige.takt(); }
   /* Langsames Gerät: Auflösung senken statt ruckeln */
   if (roh < .2 && !still) { mess += roh; if (++messN >= 90) { const zeit = mess / messN; if (szene.sparen) guete(zeit); else if (zeit > .024 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - .5); const c = { ...cam }; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); Object.assign(cam, c); } mess = messN = 0; } }
 }

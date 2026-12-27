@@ -72,7 +72,7 @@ Object.assign(KARTEN, {
   laeuse: {
     t: 'Die Kühe der Ameisen',
     x: 'Blattläuse saugen Saft aus Pflanzen. Sie trinken mehr Zucker, als sie brauchen. Den Rest geben sie als süße Tropfen ab. Das ist Honigtau. Ameisen streicheln die Läuse mit den Fühlern und bekommen einen Tropfen.',
-    regel: 'Honigtau wächst nach. Je mehr Läuse leben, desto mehr Tropfen gibt es. Stelle Wachen neben die Herden!',
+    regel: 'Honigtau wächst nach. Je mehr Läuse leben, desto mehr Tropfen gibt es. Schicke Wachen neben die Herden!',
     mehr: 'Wenn beide Seiten einen Vorteil haben, heißt das Symbiose. Die Läuse werden bewacht, die Ameisen bekommen Zucker. Manche Ameisen tragen Läuse sogar auf bessere Pflanzen.'
   },
   marienkaefer: {
@@ -143,14 +143,33 @@ Object.assign(KARTEN, {
   }
 });
 
+KARTEN.kampfameisen = {
+  t: 'Kampfameisen',
+  x: 'Bei manchen Arten sehen nicht alle Arbeiterinnen gleich aus. Einige sind viel größer und haben einen dicken Kopf mit starken Kiefern. Sie knacken Samen und verteidigen das Nest. Ob eine Larve so groß wird, hängt auch vom Futter ab.',
+  regel: 'Baue eine Soldatenkammer. Eine Kampfameise kostet 6 Zucker und 3 Eiweiß. Sie beißt so stark wie 3 Arbeiterinnen.',
+  mehr: 'Ein Beispiel sind die Großkopfameisen. Kampfameisen sind Schwestern der Arbeiterinnen, also auch Weibchen. Nicht jede Ameisenart hat sie: Das Volk im Spiel ist aus mehreren Arten gemischt.'
+};
+KARTEN.saeure = {
+  t: 'Säure als Waffe',
+  x: 'Waldameisen haben keinen Stachel. Sie spritzen Ameisensäure aus dem Hinterleib. Das brennt Feinden in Augen und Wunden. Greift ein großes Tier das Nest an, spritzen viele Ameisen gleichzeitig.',
+  regel: 'Säureschützinnen treffen aus der Entfernung. Gegen große Tiere und Nester sind sie am stärksten. Ein Säureturm schützt eine Stelle auch ohne Truppe.',
+  mehr: 'Manche Vögel setzen sich absichtlich in einen Ameisenhaufen. Forscher vermuten, dass die Säure Milben und andere Plagegeister im Gefieder vertreibt. Man nennt das „Einemsen“.'
+};
+KARTEN.bauten = {
+  t: 'Bauten für jeden Zweck',
+  x: 'Ameisen bauen mehr als nur ein Nest. Wegameisen errichten kleine Ställe aus Erde über ihren Blattläusen. So sind die Läuse vor Regen und Räubern geschützt. Im Nest gibt es Kammern für Brut und Vorräte.',
+  regel: 'Tippe auf „Bauen“. Mit mehr Arbeiterinnen geht es schneller: Doppelt so viele brauchen nur die halbe Zeit.',
+  mehr: 'Kampfkammern und Türme gibt es in echten Nestern nicht, die haben wir für das Spiel erfunden. Dass Ameisen Brut dorthin tragen, wo es gerade warm genug ist, stimmt aber wirklich.'
+};
+
 const MISSIONEN = [
   { t: 'Die Königin', x: 'Du bist ganz allein. Grabe dich ein und ziehe deine ersten Töchter groß.', karten: ['koenigin', 'erde', 'eingang', 'verwandlung'], neu: 'koenigin' },
-  { t: 'Erste Arbeiterinnen', x: 'Ein paar Wochen später sind es acht Ameisen. Jetzt öffnet ihr das Nest und sucht Futter.', karten: ['duft', 'futter', 'tragen', 'spinne', 'kaefer', 'zweignest'], neu: 'duft' },
+  { t: 'Erste Arbeiterinnen', x: 'Ein paar Wochen später sind es acht Ameisen. Jetzt öffnet ihr das Nest und sucht Futter.', karten: ['duft', 'futter', 'tragen', 'spinne', 'kaefer', 'bauten', 'zweignest'], neu: 'duft' },
   { t: 'Der Bau wächst', x: 'Im Nest wird es eng. Plane Kammern für Vorräte, Brut und Abfall und verteile die Arbeit.', karten: ['kammern', 'arbeit', 'abfall', 'fischchen'], neu: 'kammern' }, { t: 'Die Läuseherde', x: 'Auf der Wiese sitzen Blattläuse. Sie geben süßen Honigtau. Hol ihn heim und beschütze die Herde.', karten: ['laeuse', 'marienkaefer', 'futter', 'zweignest'], neu: 'laeuse' },
   { t: 'Sommerregen', x: 'Dunkle Wolken! Das Wasser steigt im Bau. Bring die Brut rechtzeitig in höhere Kammern.', karten: ['regen', 'verwandlung', 'kammern'], neu: 'regen' },
-  { t: 'Das Nachbarvolk', x: 'Rote Ameisen wollen eure Wiese. Zieht ein großes Volk auf, wehrt ihre Trupps ab und vertreibt sie.', karten: ['nachbarn', 'arbeit', 'futter'], neu: 'nachbarn' },
+  { t: 'Das Nachbarvolk', x: 'Rote Ameisen wollen eure Wiese. Zieht ein großes Volk auf, wehrt ihre Trupps ab und vertreibt sie.', karten: ['nachbarn', 'kampfameisen', 'saeure', 'bauten', 'futter'], neu: 'nachbarn' },
   { t: 'Hochzeitsflug', x: 'Ein heißer Sommertag. Junge Königinnen mit Flügeln wollen los. Bring sie sicher zu den Startplätzen.', karten: ['flug', 'wetter', 'spinne', 'koenigin'], neu: 'flug' },
-  { t: 'Vor dem Winter', x: 'Die Blätter fallen. Sammelt Futter für die Winterruhe. Und passt auf: Ein Vogel hat großen Hunger auf Ameisen.', karten: ['winter', 'specht', 'futter'], neu: 'winter' }
+  { t: 'Vor dem Winter', x: 'Die Blätter fallen. Sammelt Futter für die Winterruhe. Und passt auf: Ein Vogel hat großen Hunger auf Ameisen.', karten: ['winter', 'specht', 'saeure', 'futter'], neu: 'winter' }
 ];
 
 /* Schwierigkeit: hier lässt sich das Spiel feinjustieren */
