@@ -106,7 +106,7 @@ Object.assign(M2, {
   },
   leiste() {
     if (szene !== M2) return; for (const a of this.sel) if (a.tot || !this.ameisen.includes(a)) this.sel.delete(a); if (this.selBau && !this.posten.includes(this.selBau)) this.selBau = null; if (this.modus === 'danach' && !this.selTr()) { this.modus = null; } this.gewaehlt = this.selTr();
-    const e = $('#aktionen'), b = this.befehle(), key = b.map(q => q[0]).join(); if (key !== this.leisteKey || e.dataset.m2 !== '1') { this.leisteKey = key; e.dataset.m2 = '1'; e.innerHTML = b.map(q => `<button type="button" class="kachel" data-b="${q[0]}" aria-label="${q[2]}">${q[1]}<span></span><small></small></button>`).join(''); }
+    const e = $('#aktionen'), b = this.befehle(), key = b.map(q => q[0]).join(); if (key !== this.leisteKey || e.dataset.m2 !== '1') { this.leisteKey = key; e.dataset.m2 = '1'; e.innerHTML = b.map(q => `<button type="button" class="kachel" data-b="${q[0]}"${TASTE[q[0]] ? ` data-h="${TASTE[q[0]]}"` : ''} aria-label="${q[2]}">${q[1]}<span></span><small></small></button>`).join(''); }
     b.forEach((q, i) => { const c = e.children[i], [s, p] = [c.children[1], c.children[2]]; if (s.textContent !== q[2]) s.textContent = q[2]; if (c.dataset.p !== q[3]) { c.dataset.p = q[3]; p.innerHTML = q[3]; } for (const k of ['arm', 'bereit', 'an']) if (c.classList.contains(k) !== (q[4] === k)) c.classList.toggle(k, q[4] === k); });
     const h = this.info(), n = $('#info'); if (n.dataset.h !== h) { n.dataset.h = h; n.innerHTML = h; n.hidden = !h; }
     const gr = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [n, this.trupp(n)]).filter(q => q[1].length).map(([n, l]) => `<button type="button" data-trupp="${n}" class="trupp${this.sel.size === l.length && l.every(a => this.sel.has(a)) ? ' an' : ''}" aria-label="Trupp ${n}: ${l.length} Ameisen, ${Math.round(l.reduce((u, a) => u + a.l, 0) / l.length)} Prozent Leben"><b>${n}</b><span>${l.length}</span><i style="width:${Math.round(l.reduce((u, a) => u + a.l, 0) / l.length / 5) * 5}%"></i></button>`).join('') + this.gruppen().slice(0, 9).map(t => `<button type="button" data-nr="${t.nr}" class="${t === this.gewaehlt ? 'an' : ''}" style="--f:${t.f}" aria-label="Gruppe ${t.nr}: ${this.kurz(t.z)}, ${this.zahl(t)} Ameisen"><b>${t.nr}</b><span>${this.zahl(t)}</span></button>`).join(''); if (gr !== this.gruppenHtml) { this.gruppenHtml = gr; $('#gruppen').innerHTML = gr; }
@@ -124,6 +124,8 @@ Object.assign(M2, {
   }
 });
 
+/* Tastenkürzel, die auf den Knöpfen stehen (nur mit Maus sichtbar) */
+const TASTE = { bauen: 'B', nest: 'H', innen: 'K', kampfmodus: 'F', k_aus: 'F', weg: 'Entf' };
 const Steuer = {
   finger: new Map(), art: null, anker: null, rahmen: null, uhrLang: 0, v: [0, 0], proben: [], letzter: null, rand: null, randBis: Infinity, tast: [0, 0],
   aktiv() { return this.finger.size > 0 || Math.hypot(...this.v) > 8 || Math.hypot(...this.tast) > 2 || !!this.rand; },

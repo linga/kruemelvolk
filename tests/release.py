@@ -17,15 +17,15 @@ def server():
     s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Still, directory=str(WURZEL))); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 def pruefe(ok, was):
     if not ok: raise AssertionError(was)
-def seite(c, fehler, url, vorher=None):
-    s = c.new_page(); s.set_default_timeout(120000); s.on('pageerror', lambda e: fehler.append((str(e) + ' ' + str(getattr(e, 'stack', '') or ''))[:500])); s.on('console', lambda m: fehler.append(m.text[:300]) if m.type == 'error' else None)
+def seite(c, fehler, url, vorher=None, titel=False):
+    s = c.new_page(); s.set_default_timeout(120000); titel or s.add_init_script('window.OHNE_TITEL=1'); s.on('pageerror', lambda e: fehler.append((str(e) + ' ' + str(getattr(e, 'stack', '') or ''))[:500])); s.on('console', lambda m: fehler.append(m.text[:300]) if m.type == 'error' else None)
     if vorher is not None: s.add_init_script("if(!sessionStorage.getItem('da')){sessionStorage.setItem('da',1);" + f"localStorage.setItem('kruemelvolk3d.v1',{json.dumps(vorher)})}}")
-    s.goto(url); s.wait_for_timeout(500); return s
+    s.goto(url); s.wait_for_function("typeof Titel!=='undefined'"); s.wait_for_timeout(500); return s
 HEIL = "G=>{const z=v=>Number.isFinite(v);return z(G.zucker)&&z(G.eiweiss)&&z(G.nest.x)&&G.ameisen.length>0&&G.ameisen.every(a=>z(a.x)&&z(a.y)&&z(a.a)&&z(a.l))&&G.gegner.every(f=>z(f.x)&&z(f.y)&&z(f.hp))&&G.orte.every(o=>z(o.x)&&z(o.n))}"
 
 def dateien(b, u):
     """Alles, was die Seite lädt, liegt im Offline-Speicher; Icons und Bilder haben die angegebene Größe."""
-    sw = (WURZEL / 'sw.js').read_text('utf8'); liste = set(re.findall(r"'([^']+)'", sw[sw.index('DATEIEN = ['):sw.index('];')])); html = (WURZEL / 'index.html').read_text('utf8'); css = (WURZEL / 'style.css').read_text('utf8')
+    sw = (WURZEL / 'sw.js').read_text('utf8'); liste = set(re.findall(r"'([^']+)'", sw[sw.index('DATEIEN = ['):sw.index('];')])); html = (WURZEL / 'index.html').read_text('utf8'); css = (WURZEL / 'style.css').read_text('utf8') + (WURZEL / 'ui.css').read_text('utf8')
     braucht = set(re.findall(r'(?:src|href)="([^"#:]+)"', html)) | {q.strip('\'"') for q in re.findall(r'url\(([^)]+)\)', css) if 'data:' not in q}; pruefe(not braucht - liste, f'fehlt in sw.js: {braucht - liste}'); pruefe(all((WURZEL / d).exists() for d in liste if d != './'), 'Datei aus sw.js fehlt')
     m = json.loads((WURZEL / 'manifest.webmanifest').read_text('utf8'))
     for i in m['icons'] + m['screenshots']: d = (WURZEL / i['src']).read_bytes(); pruefe('%dx%d' % struct.unpack('>II', d[16:24]) == i['sizes'], i['src'] + ' hat die falsche Größe')
@@ -33,7 +33,7 @@ def dateien(b, u):
 def offline(b, u):
     """Installieren, Netz weg, neu laden, Stadt spielen, Speicherstand noch da."""
     srv = server(); url = f'http://127.0.0.1:{srv.server_port}/kruemelvolk/'; f = []; c = b.new_context(); s = seite(c, f, url); s.evaluate('navigator.serviceWorker.ready'); s.wait_for_function('!!navigator.serviceWorker.controller'); s.wait_for_timeout(500); srv.shutdown(); srv.server_close()
-    s.reload(); s.wait_for_timeout(600); pruefe(s.locator('h1').inner_text() == 'Krümelvolk', 'startet offline nicht'); pruefe(s.evaluate("document.fonts.load('700 16px Andika').then(l=>l.length)") > 0, 'Schrift fehlt offline'); s.evaluate('stand.lehre=1;starte(9);for(let i=0;i<600;i++)M2.schritt(1/60);Stadt.sichere()'); s.reload(); s.wait_for_timeout(500); pruefe(s.evaluate('!!stand.stadt'), 'Stadt offline nicht gespeichert')
+    s.reload(); s.wait_for_timeout(600); pruefe(s.locator('#menue h1').inner_text() == 'Krümelvolk', 'startet offline nicht'); pruefe(s.evaluate("document.fonts.load('700 16px Andika').then(l=>l.length)") > 0, 'Schrift fehlt offline'); s.evaluate('stand.lehre=1;starte(9);for(let i=0;i<600;i++)M2.schritt(1/60);Stadt.sichere()'); s.reload(); s.wait_for_timeout(500); pruefe(s.evaluate('!!stand.stadt'), 'Stadt offline nicht gespeichert')
     pruefe(not [x for x in f if 'ERR_CONNECTION' not in x], f); c.close()
 def netz(b, u):
     """Keine einzige Verbindung nach außen."""
@@ -132,6 +132,10 @@ def natur(b, u):
     r = s.evaluate("""(()=>{const G=M2,erg={arten:new Set(G.hind.map(h=>h.art)).size};G.stufe=1;const k1=G.werte('arb').kraft;G.stufe=5;erg.volk=G.werte('arb').kraft/k1;G.jagdT=1e9;G.posten=[];G.gegner=[];const p=G.f.nahe.call(G,700);for(const art of ['spinne','wolfsspinne','hundertfuesser']){const a=G.neuerGegner(art,p[0],p[1]),b=G.neuerGegner('larve',p[0]+130,p[1]);if(JAGD[art]){a.hp=a.max=JAGD[art].hp;a.st='frei'}b.hp=b.max=15;b.st='frei';b.ruht=true;b.zt=1e9;G.gegner=[a,b];const n=G.orte.length;let t=0;while(G.gegner.includes(b)&&t++<60*25){G.zucker=200;G.schritt(1/60)}erg['frisst_'+art]=!G.gegner.includes(b)&&G.gegner.includes(a)&&G.orte.length===n}
       G.gegner=[];while(G.ameisen.length<14)G.neueAmeise();for(let i=0;i<24;i++)G.neueAmeise(i%3?'kampf':'saeure');erg.tot=[];for(const art in JAGD){const q=G.f.nahe.call(G,330)||[G.nest.x+330,G.nest.y],a=G.neuerGegner(art,q[0],q[1]);a.hp=a.max=JAGD[art].hp;a.st='frei';G.gegner.push(a);G.ordne(G.heer(),{foe:a});let t=0;while(G.gegner.includes(a)&&t++<60*90){G.zucker=200;for(const x of G.ameisen)x.l=Math.max(60,x.l);G.schritt(1/60)}if(G.gegner.includes(a))erg.tot.push(art);G.gegner=[]}
       delete stand.stadt;starte(9);Stadt.opt().an.spinne=true;const arten=new Set();for(let i=0;i<60*60*8;i++){while(G.ameisen.length<60)G.neueAmeise();G.zucker=200;G.schritt(1/60);if(i%300===0){for(const f of G.gegner)if(JAGD[f.art])arten.add(f.art);if(i%2400===0)G.gegner=G.gegner.filter(f=>!JAGD[f.art])}}erg.kommen=arten.size;return erg})()"""); print('         ', r); pruefe(r['arten'] >= 9 and 1.25 < r['volk'] < 1.4 and all(r['frisst_' + k] for k in ('spinne', 'wolfsspinne', 'hundertfuesser')) and r['tot'] == [] and r['kommen'] >= 7, r); pruefe(not f, f); c.close()
+def titel(b, u):
+    """Titelbildschirm: alle Knöpfe führen richtig, Weiterspielen erscheint, passt auf jeden Bildschirm."""
+    for w, h, touch in ((1920, 1080, False), (1366, 768, False), (390, 780, True), (360, 640, True), (800, 370, True)):
+        c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch); f = []; s = seite(c, f, u, None, True); r = s.evaluate("[...document.querySelectorAll('#titel button,#titel h1')].every(e=>{const q=e.getBoundingClientRect();return q.left>=0&&q.top>=0&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1&&q.height>=40})"); pruefe(r, f'{w}x{h}: ragt raus'); s.locator('#titel .knoepfe button', has_text='Ameisenstadt').click(); s.get_by_role('button', name='Los gehts').click(); s.wait_for_timeout(300); pruefe(s.evaluate('szene===M2&&M2.nr===9&&!Titel.offen()'), 'Stadt startet nicht'); s.evaluate('Rundgang.ende(true);Stadt.sichere();menue();Titel.auf()'); pruefe(s.locator('#titel .knoepfe button').count() == 4, 'Weiterspielen fehlt'); r = s.evaluate("[...document.querySelectorAll('#titel button')].every(e=>{const q=e.getBoundingClientRect();return q.top>=0&&q.bottom<=innerHeight+1})"); pruefe(r, f'{w}x{h}: vier Knöpfe ragen raus'); s.locator('#titel .knoepfe .haupt').click(); pruefe(s.evaluate('M2.nr===9&&szene===M2'), 'Weiterspielen'); s.evaluate('menue();Titel.auf()'); s.locator('#titel .knoepfe button', has_text='Abenteuer').click(); s.get_by_role('button', name='Zurück').click(); s.locator('#fuss button').last.click(); pruefe(s.evaluate('Titel.offen()'), 'zurück zum Titel'); pruefe(not f, f); c.close()
 def lang(b, u):
     """Alle Spielarten im Zeitraffer (je 12 Minuten): keine Fehler, keine ungültigen Werte, flott genug."""
     c = b.new_context(); f = []; s = seite(c, f, u)
@@ -156,7 +160,7 @@ def affe(b, u):
                     if 'Timeout' not in str(e) and 'not visible' not in str(e) and 'detached' not in str(e): raise
             s.evaluate('if(szene!==Menue){if(pause)setzePause(false);if(fensterOffen)schliesse()}'); s.wait_for_timeout(120); pruefe(not f, f'Spielart {i}, {"Finger" if touch else "Maus"}: {f}'); pruefe(s.evaluate('szene!==M2||(' + HEIL + ')(M2)||!M2.ameisen.length'), f'Spielart {i}: ungültige Werte'); pruefe('kruemelvolk' in s.url, 'Seite verlassen')
         c.close()
-ALLE = [dateien, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, lang, affe]
+ALLE = [dateien, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, titel, lang, affe]
 if __name__ == '__main__':
     nur = sys.argv[1:]; srv = server(); u = f'http://127.0.0.1:{srv.server_port}/kruemelvolk/'; schlecht = 0
     with sync_playwright() as p:

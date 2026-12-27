@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.1.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.2.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -92,6 +92,8 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `jagd.js` | Tiere zum Jagen, Beute heimtragen |
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |
+| `ui.css` | Aussehen der Oberfläche (Farben, Knöpfe, Titelbild), liegt über `style.css` |
+| `titel.js` | Titelbildschirm |
 | `version.js` | Versionsnummer, einzige Stelle zum Hochzählen |
 | `sw.js`, `manifest.webmanifest` | Installierbare App, offline |
 | `privacy.html` | Datenschutz (Deutsch und Englisch) |

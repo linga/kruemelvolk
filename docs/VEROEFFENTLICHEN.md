@@ -6,7 +6,7 @@ Stand: 27.12.2026 · Diese Datei im Repo ist die maßgebliche Fassung. Aufbau wi
 
 | Was | Stand |
 | --- | --- |
-| Spiel 1.1.0 mit acht Missionen, Freiem Spiel und Ameisenstadt | fertig |
+| Spiel 1.2.0 mit acht Missionen, Freiem Spiel und Ameisenstadt | fertig |
 | Läuft offline, installierbar als App (Manifest, Service Worker, Icons) | fertig |
 | Datenschutzseite (Deutsch, Englisch) | fertig, bitte lesen |
 | Sieben Bilder (1920 × 1080) und Store-Texte | fertig |
@@ -56,7 +56,7 @@ Welche Stufe daraus wird, entscheidet der Fragebogen.
 
 **Notes for certification** (zum Kopieren):
 ```text
-Real-time strategy game about an ant colony for children and families. Game texts are in German. No account, no ads, no purchases, no data collection. Works offline after the first start. To test quickly: on the start screen press the pink button "Ameisenstadt", then "Los gehts". Tap food to send ants, "Bauen" to build, the menu button (top right) for settings.
+Real-time strategy game about an ant colony for children and families. Game texts are in German. No account, no ads, no purchases, no data collection. Works offline after the first start. To test quickly: on the title screen press "Ameisenstadt", then "Los gehts". Tap food to send ants, "Bauen" to build, the menu button (top right) for settings.
 ```
 
 - [ ] Alle Bereiche ausgefüllt, **Submit to the Store** gedrückt
