@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.11 mit allen 8 Missionen und dem Freien Spiel.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 0.12 mit allen 8 Missionen dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -52,6 +52,9 @@ Zufallskarte gegen 1 bis 3 Computervölker. Wer alle anderen Nester zerstört, g
 ## Leistung
 Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das Spiel eine einfache Ameise (rund 240 statt 870 Dreiecke). Bildschirme mit 120 Hz bekommen 60 Bilder pro Sekunde, das Menü 30, Pause und Fenster nur 2. Ruckelt es, schaltet das Spiel in bis zu drei Stufen auf sparsamere Grafik und merkt sich das.
 
+## Ameisenstadt
+Endlos bauen ohne andere Völker, vom Lager bis zur Metropole (200 Ameisen). Man kann nicht verlieren. Ein Tag dauert 80 Sekunden, ein Jahr 12 Tage. Freie Ameisen sammeln und die Königin legt auf Wunsch von allein. Gefahren (Regen, Hitze, Winter, Ameisenbär, Grünspecht, Schuh, Laufkäfer, Springspinne, Marienkäfer) lassen sich einzeln an- und ausschalten oder unter „Stadt“ selbst auslösen. Die Stadt speichert sich alle 20 Sekunden und beim Verlassen im Browser. Es gibt einen Speicherplatz.
+
 ## Dateien
 | Datei | Inhalt |
 |---|---|
@@ -60,6 +63,7 @@ Gezeichnet wird nur, was im Bild ist. Aus der Ferne und für Schatten nutzt das 
 | `felder.js` | Karten, Ziele und Gegner der Missionen 2, 4, 6, 7 und 8 (zum Anpassen der Schwierigkeit) |
 | `steuer.js` | Auswahl, Befehle, Gesten, Maus, Tasten und die Leiste unten |
 | `bauten.js` | Gebäude und Einheiten |
+| `stadt.js` | Ameisenstadt: Wetter, Gefahren, Stimmung, Speichern |
 | `nest.js` | Nest von innen: Kammern verbessern |
 | `frei.js` | Freies Spiel: Zufallskarten und das Denken der Computervölker |
 | `mission2.js` | Spielkern für alle Missionen oben: Gruppen, Aufgaben, Wegsuche, Ausbau, Einführung |

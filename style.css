@@ -139,7 +139,7 @@ button.leise{background:none;box-shadow:none;text-decoration:underline;padding:8
 @media(max-height:480px){#wetter{top:calc(56px + var(--ob));width:170px;height:80px}}
 
 /* Freies Spiel */
-#freiKnopf{position:absolute;left:8px;top:calc(8px + var(--ob));pointer-events:auto}
+#freiKnopf{position:absolute;left:8px;top:calc(8px + var(--ob));pointer-events:auto;display:flex;gap:7px}#freiKnopf button{padding:8px 13px;font-size:16px}
 .optreihe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.optreihe b{flex:0 0 112px;font-size:16px}
 .optreihe button{min-height:44px;padding:6px 12px;font-size:15px;background:#dff0f7;box-shadow:none}.optreihe button[aria-pressed=true]{background:var(--erde);color:#fff}
 .optreihe input{width:96px;min-height:44px;font:700 18px Andika,sans-serif;border:2px solid var(--erde);border-radius:12px;padding:4px 10px;background:#fff;color:var(--tinte)}
@@ -186,3 +186,9 @@ button{box-shadow:0 2px 0 rgba(43,26,23,.3)}button:active{transform:translateY(1
 @media(max-height:480px){#innen{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 270px;gap:6px 14px}#innen .kopf{grid-column:1/-1}#innen .kammern{grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-top:8px}#innen .kammer{font-size:14px;gap:1px}#innen .kammer>svg{width:22px;height:22px}#innen .detail{min-height:0;overflow:auto;padding:9px 13px}#innen .detail p{font-size:15px;line-height:1.3;margin-bottom:5px}#innen h3{font-size:18px}}
 @media(min-width:900px) and (min-height:481px){#innen{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;gap:12px 24px;padding:14px 24px 24px}#innen .kopf{grid-column:1/-1}#innen .kammern{grid-template-columns:repeat(3,1fr);max-width:900px;gap:34px 38px;margin-top:40px}#innen .kammer{font-size:18px}#innen .kammer>svg{width:42px;height:42px}#innen .detail{align-self:center}}
 #innen .kopf h2{font-family:Lilita,sans-serif;font-weight:400}
+
+/* ---------- Ameisenstadt ---------- */
+#kurve{width:100%;height:auto;border-radius:12px;margin:0 0 10px;display:block}.optreihe span{font-weight:700}
+#aktionen:has(.kachel[data-b]:nth-child(9)){flex-wrap:wrap}#aktionen:has(.kachel[data-b]:nth-child(9)) .kachel[data-b]{flex:1 0 19%}@media(min-width:900px),(max-height:480px){#aktionen:has(.kachel[data-b]:nth-child(9)) .kachel[data-b]{flex:1 0 auto}}
+@media(min-width:900px),(max-height:480px){#spiel:not(.schnitt) #rechts{width:100%;flex:none}}
+@media(max-height:480px){#aktionen:has(.kachel[data-b]:nth-child(9)) .kachel[data-b]{flex:1 0 17%}}
