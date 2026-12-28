@@ -63,7 +63,8 @@ def lauf(pw, art, geraet):
         for _ in range(60):
             if s.evaluate('M5.fertig'): break
             a = s.evaluate("(()=>{if(M5.leck&&!M5.abdichter&&M5.freie()>=3)M5.kDicht.click();const a=[...M5.kammern].filter(q=>!M5.sicher(q)&&q.brut&&!M5.auftraege.some(o=>o.a===q)).sort((x,y)=>y.r-x.r)[0],b=M5.kammern.filter(q=>M5.sicher(q)&&M5.platz(q)>0).sort((x,y)=>M5.platz(y)-M5.platz(x))[0];return M5.freie()>1&&a&&b?[a.n,b.n]:null})()")
-            if a: auf(*mit(a[0])); auf(*mit(a[1])); klick('#teile button:nth-child(4)'); klick('#losKnopf')
+            if a: auf(*mit(a[0])); auf(*mit(a[1])); s.wait_for_timeout(200)
+            if a and s.evaluate('!!wahlOffen'): klick('#teile button:nth-child(4)'); klick('#losKnopf')  # auf langsamen Rechnern kann sich die Lage zwischen beiden Tippern ändern: nächste Runde
             vor(3)
             if _ == 4: bild('m5')
         siegen(5)
