@@ -24,8 +24,8 @@ const Boden = {
     return k;
   },
   /* Neues Futter. In der Wiese keimt ab und zu eine junge Pflanze mit den ersten Läusen. */
-  neu(G, art, x, y, n) {
-    const b = this.bei(G, x, y); if (b !== 'weg' && G.nr >= 8 && FUTTER[art].art === 'zucker' && !G.winterAlt && Math.random() < .16 && G.orte.filter(o => o.laeuse && Math.hypot(o.x - x, o.y - y) < 900).length < 2) { G.orte.push({ art: 'laeuse', x, y, n: 2, d: FUTTER.laeuse, laeuse: 3, geb: 20, wuchs: .12 }); return; }
+  neu(G, art, x, y, n, sofort) {
+    const b = this.bei(G, x, y); if (!sofort && b !== 'weg' && G.nr >= 8 && FUTTER[art].art === 'zucker' && !G.winterAlt && Math.random() < .16 && G.orte.filter(o => o.laeuse && Math.hypot(o.x - x, o.y - y) < 900).length < 2) { G.orte.push({ art: 'laeuse', x, y, n: 2, d: FUTTER.laeuse, laeuse: 3, geb: 20, wuchs: .12 }); return; }
     art = this.tausch(b, art); G.orte.push({ art, x, y, n, d: FUTTER[art] });
   },
   /* Pflanzen wachsen in gut einer Minute heran, mit ihnen die Herde */
