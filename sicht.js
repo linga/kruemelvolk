@@ -67,7 +67,7 @@ const Sani = {
 KARTEN.sanitaeter = {
   t: 'Sanitäterinnen', x: 'In Afrika leben Matabele-Ameisen. Sie jagen Termiten, und das ist gefährlich. Wird eine Ameise verletzt, tragen die anderen sie nach Hause. Im Nest lecken sie ihre Wunden sauber. Viele werden wieder gesund.',
   regel: 'Das rosa Kreuz zeigt eine Verletzte. Vertreibt zuerst die Feinde. Dann trägt eine Schwester sie heim.',
-  mehr: 'Das haben Forscher der Universität Würzburg herausgefunden. Fast alle anderen Ameisenarten lassen Verletzte liegen. Im Spiel dürfen es alle Völker.'
+  mehr: 'Das haben Forscher der Universität Würzburg herausgefunden. Bei den meisten anderen Ameisenarten hat das noch niemand gesehen. Im Spiel dürfen es alle Völker.'
 };
 FREI.karten.push('sanitaeter'); STADT.karten.push('sanitaeter');
 
