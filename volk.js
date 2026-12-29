@@ -6,13 +6,13 @@ const VOLK = {
   weg: { t: 'Wegameisen', plus: 'Läuse geben 40 % mehr Honigtau.', farbe: ['#2a1812', '#4a2b20'], ki: { x: 'Sie wachsen schnell.', wuchs: 1.12 },
     einheit: { t: 'Pflegerin', viele: 'Pflegerinnen', kurz: 'Pflege', icon: 'heil', z: 8, e: 4, zeit: 24, kraft: .5, gross: .5, haut: .6, zaehlt: 1, weit: 0, tat: 'heilen', x: 'Sie läuft mit in den Kampf und heilt alle Ameisen in ihrer Nähe.' } },
   wald: { t: 'Waldameisen', plus: 'Säure fliegt 20 % weiter.', farbe: ['#33201a', '#b04a2c'], ki: { x: 'Sie spritzen Säure aus der Entfernung.', reich: 100 },
-    einheit: { t: 'Säurewolke', viele: 'Säurewolken', kurz: 'Wolke', icon: 'wolke', z: 9, e: 9, zeit: 30, kraft: 1.4, gross: 2.2, haut: 1, zaehlt: 2, weit: 78, tat: 'wolke', x: 'Ihre Säure trifft alle Feinde rund um das Ziel.' } },
+    einheit: { t: 'Säurewolke', viele: 'Säurewolken', kurz: 'Wolke', icon: 'wolke', z: 9, e: 9, zeit: 30, kraft: 1.4, gross: 2.2, haut: .55, zaehlt: 2, weit: 78, tat: 'wolke', x: 'Ihre Säure trifft alle Feinde rund um das Ziel.' } },
   blatt: { t: 'Blattschneider', plus: 'Pilze geben Eiweiß, und alle brauchen 15 % weniger Zucker.', farbe: ['#9c4a26', '#c2703a'], ki: { x: 'Sie sind langsam, aber sehr zäh.', zaeh: 1.2, tempo: .85 },
-    einheit: { t: 'Riesin', viele: 'Riesinnen', kurz: 'Riesin', icon: 'schwert', z: 16, e: 9, zeit: 38, kraft: 6, gross: 4.5, haut: .14, zaehlt: 4, weit: 0, tat: '', x: 'Sie hält fast alles aus. Ihre Kiefer schneiden sogar Leder.' } },
+    einheit: { t: 'Riesin', viele: 'Riesinnen', kurz: 'Riesin', icon: 'schwert', z: 16, e: 9, zeit: 38, kraft: 5.5, gross: 4.5, haut: .18, zaehlt: 4, weit: 0, tat: '', x: 'Sie hält fast alles aus. Ihre Kiefer schneiden sogar Leder.' } },
   schnapp: { t: 'Schnappkiefer', plus: 'Alle laufen 12 % schneller.', farbe: ['#5c2238', '#86384f'], ki: { x: 'Sie sind sehr schnell.', tempo: 1.3, zaeh: .95 },
     einheit: { t: 'Springerin', viele: 'Springerinnen', kurz: 'Sprung', icon: 'sprung', z: 9, e: 6, zeit: 26, kraft: 2.4, gross: 2, haut: .6, zaehlt: 2, weit: 0, tat: 'springen', x: 'Sie springt den Feind an. Ihr erster Biss ist gewaltig.' } },
   weber: { t: 'Weberameisen', plus: 'Alle Gebäude sind 50 % schneller fertig.', farbe: ['#7d9c3a', '#d39a3c'], ki: { x: 'Sie halten fest zusammen und beißen kräftig.', zaeh: 1.1 },
-    einheit: { t: 'Fesslerin', viele: 'Fesslerinnen', kurz: 'Fessel', icon: 'faden', z: 8, e: 6, zeit: 26, kraft: 1.6, gross: 1.6, haut: .55, zaehlt: 2, weit: 34, tat: 'fesseln', x: 'Sie hält Feinde mit Seidenfäden fest. Die können kaum laufen und beißen seltener.' } }
+    einheit: { t: 'Fesslerin', viele: 'Fesslerinnen', kurz: 'Fessel', icon: 'faden', z: 8, e: 6, zeit: 26, kraft: 1.8, gross: 1.6, haut: .42, zaehlt: 2, weit: 34, tat: 'fesseln', x: 'Sie hält Feinde mit Seidenfäden fest. Die können kaum laufen und beißen seltener.' } }
 };
 Object.defineProperty(KASTE, 'sonder', { enumerable: true, get: () => VOLK[M2.volkArt || 'weg'].einheit });
 ICON.wolke = svg('<path d="M6 17a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 0 1 1 9z" fill="#d8f04a"/><path d="M8 21v-1M12 22v-2M16 21v-1"/>'); ICON.sprung = svg('<path d="M3 20c2-13 13-16 17-7" fill="none"/><path d="M21 7l-1 7-6-3"/><path d="M3 21h5"/>'); ICON.faden = svg('<circle cx="12" cy="12" r="8" fill="#fff6ea"/><path d="M5 9c5 1 9 4 11 10M8 5c5 2 9 6 11 11M4.5 14c3 0 6 2 8 6"/>');
@@ -36,12 +36,12 @@ const Voelker = {
   tat(G, a, f, d, R, dt) {
     const q = KASTE.sonder.tat; if (q === 'heilen') { if (d > 95) G.gehe(a, f.x + (a.x - f.x) / d * 82, f.y + (a.y - f.y) / d * 82, 120, dt); else { a.a = Math.atan2(f.y - a.y, f.x - a.x); a.ph += dt * 5; } return true; }
     if (q !== 'springen') return false; a.spT = (a.spT || 0) - dt;
-    if (a.sprung) { const s = a.sprung; s.t += dt / .36; const u = Math.min(1, s.t); a.x = s.x + (s.zx - s.x) * u; a.y = s.y + (s.zy - s.y) * u; a.h4 = Math.sin(u * Math.PI) * 46; if (u >= 1) { a.sprung = null; a.h4 = 0; a.spT = 3.5; if (f.hp > 0 && Math.hypot(f.x - a.x, f.y - a.y) < R + 30 && !(f.h > 20)) { f.hp -= 15 * (1 + .5 * G.einheitStufe('sonder')) / zaeh(f); f.n += 3; Ton.vor('biss', f.x, f.y); G.texte.push({ x: f.x, y: f.y - 24, t: .7, s: 'Schnapp!', f: '#b3261e' }); } } return true; }
+    if (a.sprung) { const s = a.sprung; s.t += dt / .36; const u = Math.min(1, s.t); a.x = s.x + (s.zx - s.x) * u; a.y = s.y + (s.zy - s.y) * u; a.h4 = Math.sin(u * Math.PI) * 46; if (u >= 1) { a.sprung = null; a.h4 = 0; a.spT = 3.5; if (f.hp > 0 && Math.hypot(f.x - a.x, f.y - a.y) < R + 30 && !(f.h > 20)) { f.hp -= 10 * (1 + .4 * G.einheitStufe('sonder')) / zaeh(f); f.n += 2; Ton.vor('biss', f.x, f.y); G.texte.push({ x: f.x, y: f.y - 24, t: .7, s: 'Schnapp!', f: '#b3261e' }); } } return true; }
     if (d > R + 6 && d < 215 && a.spT <= 0 && !(f.h > 20)) { const w = Math.atan2(a.y - f.y, a.x - f.x), p = G.schiebeRaus([f.x + Math.cos(w) * R * .6, f.y + Math.sin(w) * R * .6], 8); a.sprung = { t: 0, x: a.x, y: a.y, zx: p[0], zy: p[1] }; a.a = w + Math.PI; return true; } return false;
   },
   /* Wirkung beim Treffen */
   treffer(G, a, f, dt) {
-    const q = KASTE.sonder.tat; if (q === 'fesseln') f.fest = .7; if (q !== 'wolke' || (a.wo = (a.wo || 0) - dt) > 0) return; a.wo = .8; const kraft = 3.2 * (1 + .5 * G.einheitStufe('sonder'));
+    const q = KASTE.sonder.tat; if (q === 'fesseln') f.fest = .7; if (q !== 'wolke' || (a.wo = (a.wo || 0) - dt) > 0) return; a.wo = .8; const kraft = 3 * (1 + .4 * G.einheitStufe('sonder'));
     for (const e of G.gegner) if (e !== f && e.hp > 0 && e.st !== 'weg' && !(e.h > 20) && !(e.art === 'sammler' && !e.wut) && !(JAGD[e.art] && !JAGD[e.art].aggr) && Math.hypot(e.x - f.x, e.y - f.y) < 95) { e.hp -= kraft / zaeh(e); e.n += 1; }
     if (klein(f)) f.hp -= kraft * .6 / zaeh(f); for (let i = 0; i < 4; i++) { const w = i * 1.57 + a.ph; G.strahl(a.x, a.y, 14, f.x + Math.cos(w) * 44, f.y + Math.sin(w) * 44); }
   }

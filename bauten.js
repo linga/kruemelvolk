@@ -15,7 +15,7 @@ const BAUBAR = { 1: ['stube', 'vorrat', 'zweig'], 3: ['stube', 'vorrat', 'zweig'
 const KASTE = {
   arb: { t: 'Arbeiterin', viele: 'Arbeiterinnen', kraft: 1, gross: 1, haut: 1, zaehlt: 1, weit: 0 },
   kampf: { t: 'Kampfameise', viele: 'Kampfameisen', icon: 'kiefer', z: 6, e: 3, zeit: 24, kraft: 3, gross: 2, haut: .35, zaehlt: 2, weit: 0 },
-  saeure: { t: 'Säureschützin', viele: 'Säureschützinnen', icon: 'spritz', z: 4, e: 4, zeit: 24, kraft: 1.6, gross: 3.4, haut: 1, zaehlt: 2, weit: 88 }
+  saeure: { t: 'Säureschützin', viele: 'Säureschützinnen', icon: 'spritz', z: 4, e: 4, zeit: 24, kraft: 1.8, gross: 3.4, haut: .65, zaehlt: 2, weit: 88 }
 };
 /* So viel stärker und zäher ist ein Computervolk durch seine Kammern */
 const zaeh = f => f.ki ? (1 + .15 * (f.ki.kraft || 0)) * (f.ki.rasse && Voelker.ki(f.ki).zaeh || 1) : 1;
@@ -84,7 +84,7 @@ Object.assign(M2, {
     if (this.nr === 9 && this.voll()) return; if (this.brutZahl() >= this.platz()) { Ton.spiel('nein'); return Anzeige.meldung('Die Brutkammer ist voll.', true); } this.zucker -= q.z; this.eiweiss -= q.e; this.zucht.push({ k, t: 0 }); Ton.spiel('ei');
   },
   bautenTakt(dt) {
-    for (let i = this.zucht.length - 1; i >= 0; i--) { const q = this.zucht[i]; if ((q.t += dt) > KASTE[q.k].zeit * this.brutZeit()) { this.zucht.splice(i, 1); this.schluepfe(q.k); Ton.vor('schluepf', this.nest.x, this.nest.y); if (!this.erst[q.k]) { this.erst[q.k] = 1; Anzeige.meldung(q.k === 'sonder' ? `Deine erste ${KASTE.sonder.t}! ${KASTE.sonder.x}` : q.k === 'kampf' ? 'Deine erste Kampfameise! Sie hält viel aus und beißt kräftig. Futter trägt sie nicht.' : 'Deine erste Säureschützin! Sie spritzt aus sicherem Abstand und ist stark gegen große Tiere und Nester.', false, 8); } } }
+    for (let i = this.zucht.length - 1; i >= 0; i--) { const q = this.zucht[i]; if ((q.t += dt) > KASTE[q.k].zeit * this.brutZeit()) { this.zucht.splice(i, 1); this.schluepfe(q.k); Ton.vor('schluepf', this.nest.x, this.nest.y); if (!this.erst[q.k]) { this.erst[q.k] = 1; Anzeige.meldung(q.k === 'sonder' ? `Deine erste ${KASTE.sonder.t}! ${KASTE.sonder.x}` : q.k === 'kampf' ? 'Deine erste Kampfameise! Sie hält viel aus und beißt kräftig. Futter trägt sie nicht.' : 'Deine erste Säureschützin! Sie spritzt aus der Ferne und ist stark gegen große Tiere und Nester. Stelle Kampfameisen vor sie!', false, 8); } } }
     Boden.takt(this, dt); Voelker.takt(this, dt); for (const o of this.orte) if (o.stall) { o.n = Math.min(o.laeuse * 2.5, o.n + o.laeuse * .05 * (this.klima ? this.klima.laus : 1) * dt); if (o.laeuse < 8 && (o.geb -= dt) <= 0) { o.geb = 25; o.laeuse++; } }
     for (const s of this.strahlen) s.t -= dt; if (this.strahlen.length && this.strahlen[0].t <= 0) this.strahlen = this.strahlen.filter(s => s.t > 0);
     for (const p of this.posten) if ((p.art === 'turm' || p.art === 'festung') && p.fertig && (p.cd = (p.cd || 0) - dt) <= 0) { const F = p.art === 'festung'; let z = null, bd = this.turmWeite(p); for (const f of this.gegner) { if (f.st === 'weg' || (JAGD[f.art] && !JAGD[f.art].aggr) || f.h > 20 || f.art === 'feindnest' || (f.art === 'sammler' && !f.wut)) continue; const d = Math.hypot(f.x - p.x, f.y - p.y); if (d < bd) { bd = d; z = f; } } if (z) { p.cd = .8; z.hp -= (klein(z) ? 6 : 4) * (F ? 3 : 1) * (1 + .7 * ((p.lv || 1) - 1)) * (1 + this.plus('kiefer')) / zaeh(z); for (let i = 0; i < (F ? 3 : p.lv || 1); i++) this.strahl(p.x + (F ? (i - 1) * 24 : 0), p.y, F ? 112 : 68, z.x, z.y); } else p.cd = .25; }

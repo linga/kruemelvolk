@@ -29,6 +29,7 @@ Fünf Zeitalter von der Erdzeit bis zur Bergzeit, jedes mit eigenem Aussehen und
 Bis zu 620 Ameisen mit eigenen Aufgaben: sammeln, tragen, bauen, pflegen und verteidigen
 Trupps wie in großen Strategiespielen: Kampfameisen und Säureschützinnen, die sich bis zur Supersoldatin und Säurekanone entwickeln
 Duftspuren wie in der Natur: Belebte Straßen werden kräftig, verlassene verfliegen
+Tauschen statt kämpfen: Beschütze eine Raupe, bis ein blauer Falter schlüpft, und pflanze Veilchen
 Kurze Lesekarten mit Wissen über echte Ameisen, auf Wunsch vorgelesen
 3D-Welt zum Drehen und Zoomen, die sich an dein Gerät anpasst
 Keine Werbung, keine Käufe, kein Konto, keine Datensammlung. Funktioniert offline

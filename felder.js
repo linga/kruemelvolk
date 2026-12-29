@@ -2,7 +2,7 @@
 /* ================= Karten und Regeln für alle Missionen, die oben spielen (2, 4, 6, 7, 8) =================
    Der Spielkern steht in mission2.js (Objekt M2). Hier steht nur, was jede Mission besonders macht.
    In allen Funktionen ist „this“ das Objekt M2. Nummern zählen ab 0: FELD[3] ist Mission 4. */
-const lebt = o => o.laeuse !== undefined ? o.laeuse > 0 : o.n > 0;
+const lebt = o => o.d && o.d.tausch ? !o.weg : o.laeuse !== undefined ? o.laeuse > 0 : o.n > 0;
 const K = () => S().k;
 const GEGNERTEXT = {
   spinne: ['Springspinne', 'Die Springspinne ist gefährlich. Ab 8 Ameisen wirkt eure Säure richtig.'], kaefer: ['Laufkäfer', 'Der Laufkäfer will eure Vorräte. Ab 8 Ameisen wirkt eure Säure richtig.'],
@@ -96,7 +96,7 @@ const FELD = {
 /* ---------- Verhalten der neuen Gegner: liefert Ziel und Tempo ---------- */
 const GEGNER = {
   marienkaefer(f, dt, kampf) { if (f.st === 'weg') { f.h = (f.h || 0) + 90 * dt; if (f.h > 420) { f.hp = -1; f.flucht = true; } return [f.x + 200, f.y - 200, 120]; } const o = f.herde; if (!o || !lebt(o)) { const l = this.orte.filter(q => q.laeuse > 0); if (!l.length || f.satt >= 4) { f.st = 'weg'; return [f.x, f.y, 0]; } f.herde = l[Math.floor(Math.random() * l.length)]; return [f.herde.x, f.herde.y, 70]; } const d = Math.hypot(o.x - f.x, o.y - f.y); f.h = d > 150 ? 46 : Math.max(0, (f.h || 0) - 70 * dt); f.frisst = d < 74; if (!f.frisst) return [o.x, o.y, d > 150 ? 105 : 46]; f.zt += dt * (kampf ? .4 : 1); if (f.zt > 2.4) { f.zt = 0; o.laeuse--; f.satt = (f.satt || 0) + 1; this.texte.push({ x: o.x, y: o.y - 40, t: 1.2, s: '−1 Laus', f: '#b3261e' }); if (o.laeuse <= 0) Anzeige.meldung('Eine Läuseherde ist aufgefressen!', true, 5); if (f.satt >= 4) f.st = 'weg'; } return [o.x, o.y, 0]; },
-  trupp(f, dt, kampf) { const N = this.nest, d = Math.hypot(f.x - N.x, f.y - N.y), n = Math.ceil(f.hp / 8); if (d < 70) { f.zt += dt; if (f.zt > 1.2) { f.zt = 0; const art = this.zucker >= this.eiweiss ? 'zucker' : 'eiweiss', k = Math.min(Math.ceil(n / 4), Math.floor(this[art])); this[art] -= k; if (k) this.texte.push({ x: f.x, y: f.y - 40, t: 1.2, s: '−' + k, f: '#b3261e' }); } return [N.x, N.y, 0]; } return [N.x, N.y, kampf ? 12 : 50]; },
+  trupp(f, dt, kampf) { const N = this.nest, d = Math.hypot(f.x - N.x, f.y - N.y), n = Math.ceil(f.hp / 8); if (d < 70) { f.zt += dt; if (f.zt > 1.2) { f.zt = 0; const art = this.zucker >= this.eiweiss ? 'zucker' : 'eiweiss', k = Math.min(Math.ceil(n / 4), Math.floor(this[art])); this[art] -= k; if (k) this.texte.push({ x: f.x, y: f.y - 40, t: 1.2, s: '−' + k, f: '#b3261e' }); } return [N.x, N.y, 0]; } const z = kampf && this.stuermt(f); return z ? [z.x, z.y, 66] : [N.x, N.y, kampf ? 12 : 50]; },
   feindnest(f) { return [f.x, f.y, 0]; },
   specht(f, dt) { if (f.st === 'weg') { f.h += 260 * dt; if (f.h > 700) { f.hp = -1; f.flucht = true; } return [f.x, f.y, 0]; } if (f.h > 0) { f.h = Math.max(0, f.h - 330 * dt); return [f.x, f.y, 0]; } f.bleibt -= dt; if (f.bleibt <= 0) { f.st = 'weg'; return [f.x, f.y, 0]; }
     if ((f.pick -= dt) <= 0 && !this.stoss) { f.pick = (f.finale ? 3.4 : 4.2) * Math.sqrt(S().gegnerTakt); let z = null, b = 0; for (const a of this.ameisen) { if (Math.hypot(a.x - f.x, a.y - f.y) > 330) continue; let k = 0; for (const c of this.ameisen) if (Math.abs(c.x - a.x) < 60 && Math.abs(c.y - a.y) < 60) k++; k *= .6 + Math.random() * .8; if (k > b) { b = k; z = a; } } if (z) { this.neuerStoss(z.x, z.y, 74, 'specht', 2.3); f.a = Math.atan2(z.y - f.y, z.x - f.x); f.zack = 2.3; } } if (f.zack > 0) f.zack -= dt; return [f.x, f.y, 0]; }

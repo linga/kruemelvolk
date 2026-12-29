@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.6.2 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.7.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -66,6 +66,12 @@ Feste Tasten und die Reihenfolge für die Kacheln stehen als `TASTE` und `GITTER
 ## Tote Ameisen
 Gefallene bleiben liegen. Eine einzelne Ameise trägt eine Tote heim, das bringt 1 Eiweiß. In der Ameisenstadt geschieht das beim automatischen Sammeln von allein. Nach drei Minuten räumt die Natur auf (`leiche` in `mission2.js`).
 
+## Tauschpartner
+Symbiosen, die es wirklich gibt, im Freien Spiel und in der Ameisenstadt (`tausch.js`). Zeichen: zwei Pfeile. Bezahlt wird mit Arbeit. Eine **Bläulings-Raupe** gibt süßen Saft (jeder vierte Tropfen ist Eiweiß), wenn vier Ameisen sie bewachen. Die Freundschaft wächst, bis nach gut drei Minuten ein blauer Falter schlüpft. Eine Schlupfwespe braucht drei Wächterinnen als Gegenwehr, sonst ist die Raupe weg. **Veilchen** geben je Samen 1 Eiweiß. Aus acht heimgetragenen Samen wächst ein neues Veilchen, höchstens fünf. Am Veilchen warten höchstens drei Trägerinnen, an der Raupe fünf, der Rest geht heim. Computervölker tauschen nicht.
+
+## Kräfteverhältnisse
+Richtwerte gegen einen Trupp aus 20 fremden Ameisen: 15 bis 20 Arbeiterinnen, 6 Kampfameisen oder 8 Säureschützinnen gewinnen. Wer aus der Ferne getroffen wird, stürmt auf die Schützinnen zu (`stuermt` in `mission2.js`), darum sind gemischte Heere am besten. Werte stehen in `KASTE` (`bauten.js`), `VOLK` (`volk.js`) und `werte` (`zeit.js`). Der Test `kraefte` prüft sie bei jeder Änderung.
+
 ## Leben der Tiere
 Beutetiere schlüpfen klein, wachsen knapp drei Minuten lang und sterben nach fünf bis neun Minuten. Je größer, desto mehr Leben, Futter und Trägerinnen (`jagdZug` und `beuteD` in `jagd.js`). Wer flieht, läuft bis über den Rand der Karte (`raus` in `mission2.js`).
 
@@ -109,6 +115,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `alarm.js` | Gefahren anzeigen, Klänge aus der Nähe |
 | `abwehr.js` | Roter Knopf bei Gefahr: Arbeit liegen lassen, angreifen, danach weiterarbeiten |
 | `jagd.js` | Tiere zum Jagen, Beute heimtragen |
+| `tausch.js` | Tauschpartner: Bläulings-Raupe und Veilchen |
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |
 | `ui.css` | Aussehen der Oberfläche (Farben, Knöpfe, Titelbild), liegt über `style.css` |
