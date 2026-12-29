@@ -7,7 +7,7 @@ const Alarm = {
   /* Wer ist gerade gefährlich? Friedliche Tiere, fremde Nester und Räuber weit weg zählen nicht. */
   gefahr(G, f) {
     if (f.hp <= 0 || f.st === 'weg' || f.geht || f.art === 'feindnest' || f.art === 'sammler' || (JAGD[f.art] && !JAGD[f.art].aggr) || f.traege) return 0;
-    const nest = Math.min(...G.basen().map(b => Math.hypot(b.x - f.x, b.y - f.y))), kampf = f.n0 > 0 || G.ameisen.some(a => Math.abs(a.x - f.x) < 190 && Math.hypot(a.x - f.x, a.y - f.y) < 190); if (f.art === 'trupp') { if (!f.spieler && f.ki && !kampf) return 0; return nest < 1400 || kampf ? nest < 420 || kampf ? 2 : 1 : 0; }
+    const nest = Math.min(...G.basen().map(b => Math.hypot(b.x - f.x, b.y - f.y))), kampf = f.n0 > 0 || G.ameisen.some(a => Math.abs(a.x - f.x) < 190 && Math.hypot(a.x - f.x, a.y - f.y) < 190); if (f.art === 'trupp') { if ((!f.spieler && f.ki && !kampf) || (f.ki && !Sicht.kennt(G, f))) return 0; return nest < 1400 || kampf ? nest < 420 || kampf ? 2 : 1 : 0; }
     if (JAGD[f.art] || f.art === 'spinne') return kampf ? 2 : nest < 420 ? 1 : 0; return nest < 420 || kampf ? 2 : 1;
   },
   name: f => f.ki ? f.ki.t : f.art === 'baer' ? baerName(f) : (GEGNERTEXT[f.art] || ['Feind'])[0],

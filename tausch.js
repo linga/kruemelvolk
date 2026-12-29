@@ -65,7 +65,7 @@ const Tausch = {
   },
   /* Zeichen über dem Partner: zwei Pfeile = Tausch */
   male(G) {
-    g.textAlign = 'center'; for (const o of G.orte) if (o.d.tausch) {
+    g.textAlign = 'center'; for (const o of Sicht.orte(G)) if (o.d.tausch) {
       const p = schirm(o.x, o.y, G.d3 ? 74 : 0); if (p[2] >= 1 || p[0] < -60 || p[1] < -60 || p[0] > vw + 60 || p[1] > vh + 60) continue; const x = p[0], y = p[1] - (G.d3 ? 12 : 58), not = o.wespe && !o.wespe.weg, f = not ? '#c22a1e' : o.art === 'veilchen' ? '#7a3fb0' : '#2f6fc4', r = cam.z < .4 ? 11 : 14;
       if (o.art === 'veilchen' && o.bekannt === undefined && G.spuren.some(t => t.ort === o)) o.bekannt = 1; g.fillStyle = '#fffdf4'; oval(g, x, y, r + 2.5, r + 2.5); g.fillStyle = f; oval(g, x, y, r, r); g.strokeStyle = '#fff'; g.lineWidth = 2.4; const k = r / 14; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x - 7 * k * s, y + 3.6 * k * s); g.lineTo(x + 7 * k * s, y + 3.6 * k * s); g.lineTo(x + 3 * k * s, y + (3.6 * s - 3.4) * k); g.moveTo(x + 7 * k * s, y + 3.6 * k * s); g.lineTo(x + 3 * k * s, y + (3.6 * s + 3.4) * k); g.stroke(); }
       if (cam.z < .4 && !not) continue; const t = this.stand(G, o); g.font = '400 16px Lilita, sans-serif'; g.lineWidth = 4; g.strokeStyle = '#fffdf4'; g.strokeText(t, x, y + r + 18); g.fillStyle = f; g.fillText(t, x, y + r + 18);

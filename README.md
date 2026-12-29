@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.8.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.9.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -75,6 +75,8 @@ Richtwerte gegen einen Trupp aus 20 fremden Ameisen: 15 bis 20 Arbeiterinnen, 6 
 ## Feinde als einzelne Ameisen
 Ein Trupp (`einzeln.js`) hat Weg und Ziel, gekämpft wird einzeln: `f.leute` sind Arbeiterinnen, Kampfameisen und Säureschützinnen mit eigenem Leben, `f.hp` ist ihre Summe. Drei gegen eine heißt umzingelt und geht 60 % schneller. Computervölker (`frei.js`) ziehen ein Heer auf (`aufziehen`), überfallen Straßen und Läuse (`ueberfall`) und stürmen bei Belagerung aus dem Nest (`ausfall`). Die Roten rauben oft, die Gelben wachsen stark, die Blauen setzen auf Säure. Auf Entdecker gibt es weder Heer noch Überfälle. Arbeiterinnen schaden bewachten Nestern nur zu 45 %. Der Alarmduft (Kampfleiste) ruft Helferinnen und stärkt alle im Umkreis 12 Sekunden lang.
 
+Im Freien Spiel ist die Wiese anfangs dunkel (`sicht.js`, nicht auf Entdecker): Futter und Nester bleiben nach dem Entdecken sichtbar, fremde Ameisen nur in Sicht. Computervölker gründen ab etwa 5½ Minuten ein Zweignest (`k.zw`). Fällt eine Ameise im Kampf, ist sie oft nur verletzt (`G.wunde`) und wird heimgetragen, sobald kein Feind mehr in der Nähe ist. Alte Speicherstände ohne Sichtdaten laden mit ganz erforschter Karte.
+
 ## Leben der Tiere
 Beutetiere schlüpfen klein, wachsen knapp drei Minuten lang und sterben nach fünf bis neun Minuten. Je größer, desto mehr Leben, Futter und Trägerinnen (`jagdZug` und `beuteD` in `jagd.js`). Wer flieht, läuft bis über den Rand der Karte (`raus` in `mission2.js`).
 
@@ -120,6 +122,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `jagd.js` | Tiere zum Jagen, Beute heimtragen |
 | `tausch.js` | Tauschpartner: Bläulings-Raupe und Veilchen |
 | `einzeln.js` | Feindtrupps aus einzelnen Ameisen, Alarmduft |
+| `sicht.js` | Unerforschte Wiese (Raster 64 × 64), Verwundete heimtragen, Festhalten |
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |
 | `ui.css` | Aussehen der Oberfläche (Farben, Knöpfe, Titelbild), liegt über `style.css` |

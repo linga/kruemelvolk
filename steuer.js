@@ -81,7 +81,7 @@ Object.assign(M2, {
     if (doppelt && amNest && !dazu && !(z && z.foe)) return Innen.auf();
     if (z && z.foe) return this.befehl(z); if (z && z.ort) return this.befehl(z); if (pl && !dazu) return this.f.platzBlatt.call(this, pl);
     if (a && (dazu || !(kern || (amNest && a.st === 'nest' && !maus)))) { this.tippA = a; this.tippT = jetzt; return this.waehle(this.mitGruppe(a), dazu); } if (amNest) return this.waehleNest(); const b = this.bauBei(x, y); if (b) return this.waehleBau(b);
-    const t = this.gruppeBei(x, y); if (t) return this.waehleGruppe(t); if (this.selNest || this.selBau || this.bauListe) return this.abwaehlen(); if (doppelt) zoomZu(1.7, px, py);
+    const t = this.gruppeBei(x, y); if (t) return this.waehleGruppe(t); if (!doppelt && Sicht.schicke(this, x, y, boden())) return; if (this.selNest || this.selBau || this.bauListe) return this.abwaehlen(); if (doppelt) zoomZu(1.7, px, py);
   },
   mitGruppe(a) { const t = this.spurVon(a); return t ? this.ameisen.filter(q => this.spurVon(q) === t) : [a]; },
   /* Rechtsklick: immer ein Befehl */
