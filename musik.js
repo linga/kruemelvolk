@@ -98,7 +98,7 @@ Object.assign(Ton, {
   staerke() { try { const G = M2; if (szene !== G) return .5; let f = 0; for (const q of G.gegner) if (q.hp > 0 && q.art !== 'feindnest' && q.art !== 'sammler' && !(JAGD[q.art] && !JAGD[q.art].aggr)) f += q.hp; return clamp(f / Math.max(60, G.ameisen.length * 6), .15, 1); } catch (e) { return .5; } },
   /* Spielt einen Schritt (ein Sechzehntel) zur Zeit t und liefert dessen Länge */
   schritt(t) {
-    this.mischpult(); const ruhig = typeof pause !== 'undefined' && (pause || fensterOffen); if (this.gefahr && !ruhig) this.ruheBis = t + 5;
+    this.mischpult(); const ruhig = typeof pause !== 'undefined' && (pause || (fensterOffen && !(typeof Innen !== 'undefined' && Innen.lebt()))); if (this.gefahr && !ruhig) this.ruheBis = t + 5;
     const ziel = ruhig ? 0 : t < this.ruheBis ? 1 : this.spannung ? 0.5 : 0, d = ziel - this.energie; this.energie += Math.abs(d) < 0.02 ? d : d * (d > 0 ? 0.22 : 0.035); const E = this.energie;
     let neu = false; if (E > .7 && !this.wild) { this.wild = true; this.schlag = this.takt = 0; neu = true; this.macht = this.staerke(); } else if (E < .35 && this.wild) { this.wild = false; this.schlag = this.takt = 0; this.formNr = 0; this.wuerfle(); this.entwarnung = 1; }
     const W = this.wild, s = this.schlag % 16; if (!this.abschnitt || (s === 0 && !W && (this.takt % 8 === 0 && !this.entwarnung || ((this.st === 'titel') !== (this.wunsch() === 'titel') && !(this.takt = 0))))) this.wuerfle();

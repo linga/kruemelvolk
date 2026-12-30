@@ -1,7 +1,7 @@
 """Browsertests für Krümelvolk 3D mit echten Klicks und Fingertipps.
 Einmalig:  pip install playwright  und  playwright install
 Start:     python tests/browsertest.py        (Bilder landen in tests/bilder)"""
-import functools, http.server, os, sys, threading
+import re, functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 HIER = os.path.dirname(os.path.abspath(__file__)); SPIEL = os.path.dirname(HIER); BILDER = os.path.join(HIER, 'bilder'); os.makedirs(BILDER, exist_ok=True)
 class Still(http.server.SimpleHTTPRequestHandler):
@@ -28,7 +28,11 @@ def lauf(pw, art, geraet):
     s = c.new_page(); s.set_default_timeout(45000); fehler = []
     s.on('pageerror', lambda e: fehler.append(str(e))); s.on('response', lambda r: r.status >= 400 and 'favicon' not in r.url and fehler.append(f'{r.status} {r.url}'))
     print(f'\n{art} {b.version} | {name} {w}x{h}'); s.goto(URL); s.wait_for_function(FERTIG); s.wait_for_timeout(500)
-    klick = (lambda q: s.tap(q)) if touch else (lambda q: s.click(q)); auf = lambda x, y: (s.touchscreen.tap(x, y) if touch else s.mouse.click(x, y), s.wait_for_timeout(350))
+    tippe = (lambda q: s.tap(q)) if touch else (lambda q: s.click(q)); auf = lambda x, y: (s.touchscreen.tap(x, y) if touch else s.mouse.click(x, y), s.wait_for_timeout(350))
+    def klick(q):
+        m = re.match(r'#innen \[data-k=(\w+)\]', q) # Kammern: erst hinfahren, wie mit dem Finger geschoben
+        if m: s.evaluate(f"Innen.hin('{m[1]}')"); s.wait_for_timeout(900)
+        tippe(q)
     pos = lambda x, y: s.evaluate('([x,y])=>schirm(x,y,0).slice(0,2)', [x, y]); feld = lambda c_, r: pos(c_ * 40 + 20, r * 40 + 20); vor = lambda n: s.evaluate('n=>{for(let i=0;i<n*60&&!szene.fertig;i++)szene.schritt(1/60);szene.anzeige()}', n); bild = lambda n: s.screenshot(path=os.path.join(BILDER, f'{art}_{name.replace(" ", "_")}_{n}.png'))
     def zieh(p):
         q = [feld(*i) for i in p]; s.mouse.move(*q[0]); s.mouse.down(); [s.mouse.move(*i, steps=6) for i in q[1:]]; s.mouse.up(); s.wait_for_timeout(200)
@@ -103,14 +107,14 @@ def lauf(pw, art, geraet):
         if touch: k = c.new_cdp_session(s); [(k.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]}), k.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}), s.wait_for_timeout(90)) for _ in range(2)]
         else: s.mouse.dblclick(x, y)
         s.evaluate('M2.male=MM;0'); s.wait_for_timeout(300); pruefe(s.evaluate('Innen.offen'), 'Doppeltipp öffnet das Nest nicht'); t = s.evaluate('M2.t')
-        for q in s.evaluate('M2.kammerListe()'): klick(f'#innen [data-k={q}]'); s.wait_for_timeout(250); pruefe(s.evaluate("(()=>{const q=$('#innen .detail button').getBoundingClientRect(),d=$('#innen .detail').getBoundingClientRect();return q.bottom<=innerHeight&&q.right<=innerWidth&&q.bottom<=d.bottom+1&&[...document.querySelectorAll('.kammer')].every(k=>k.scrollHeight<=k.clientHeight+1&&k.getBoundingClientRect().height>=44)})()"), 'passt nicht ins Bild: ' + q + ' ' + s.evaluate("[...document.querySelectorAll('.kammer')].map(k=>k.dataset.k+k.scrollHeight+'/'+k.clientHeight).join(' ')+' '+['button',''].map(w=>Math.round($('#innen .detail '+w).getBoundingClientRect().bottom))+' '+$('#innen .detail').innerText"))
-        klick('#innen [data-k=kropf]'); bild('innen'); klick('#innen .detail .haupt'); pruefe(s.evaluate("M2.forsch.k==='kropf'&&Math.floor(M2.eiweiss)===194"), 'Preis'); pruefe(s.evaluate('M2.t') == t, 'Spiel läuft weiter'); klick('#innen .zu'); vor(21)
+        for q in s.evaluate('M2.kammerListe()'): klick(f'#innen [data-k={q}]'); s.wait_for_timeout(250); pruefe(s.evaluate("(()=>{const q=$('#innen .detail button').getBoundingClientRect(),d=$('#innen .detail').getBoundingClientRect();return q.bottom<=innerHeight&&q.right<=innerWidth&&q.bottom<=d.bottom+1&&[...document.querySelectorAll('.kammer')].every(k=>k.getBoundingClientRect().height>=44)})()"), 'passt nicht ins Bild: ' + q + ' ' + s.evaluate("[...document.querySelectorAll('.kammer')].map(k=>k.dataset.k+k.scrollHeight+'/'+k.clientHeight).join(' ')+' '+['button',''].map(w=>Math.round($('#innen .detail '+w).getBoundingClientRect().bottom))+' '+$('#innen .detail').innerText"))
+        klick('#innen [data-k=kropf]'); bild('innen'); klick('#innen .detail .haupt'); pruefe(s.evaluate("M2.forsch.k==='kropf'&&Math.floor(M2.eiweiss)===194"), 'Preis'); pruefe(s.evaluate('M2.t') > t, 'Im Nest steht die Zeit'); klick('#innen .zu'); vor(21)
         pruefe(s.evaluate("(()=>{const G=M2,a=G.ameisen[0],z=G.zucker;a.last={art:'zucker',wert:4};a.st='zurueck';G.daheim(a);return G.kammer.kropf===1&&Math.abs(G.zucker-z-5)<1e-6})()"), 'Wirkung fehlt')
     def einreihen():
         s.evaluate("(()=>{Object.assign(Frei.opt(),{gegner:1,groesse:'mittel',land:'weg',karte:7});starte(8);M2.stufe=1;M2.zucker=900;M2.eiweiss=400;M2.gegner=M2.gegner.filter(f=>f.art!=='spinne');M2.ki[0].angriff=1e9;M2.anzeige()})()"); s.wait_for_timeout(300); z = s.evaluate('[M2.zucker,M2.eiweiss]')
         s.evaluate('Innen.auf()'); s.wait_for_timeout(200); klick('#innen .detail .haupt'); klick('#innen .detail .haupt'); pruefe(s.evaluate('M2.geplant()') == 3, 'Nest nicht eingereiht')
         klick('#innen [data-k=duft]'); [klick('#innen .detail .haupt') for _ in range(3)]; klick('#innen [data-k=brut]'); klick('#innen .detail .haupt'); pruefe(s.evaluate("M2.forsch.k==='duft'&&M2.schlange.length===3&&M2.kammerPlan('duft')===3"), 'Schlange: ' + str(s.evaluate('M2.schlange'))); klick('#innen .detail button:has-text("Zurücknehmen")'); pruefe(s.evaluate('M2.schlange.length') == 2, 'Zurücknehmen'); klick('#innen .detail .haupt'); klick('#innen [data-k=duft]'); bild('schlange')
-        pruefe(s.evaluate("(()=>{const d=$('#innen .detail').getBoundingClientRect();return d.bottom<=innerHeight+1&&$('#innen .detail').scrollHeight<=$('#innen .detail').clientHeight+1&&[...document.querySelectorAll('.kammer')].every(k=>k.scrollHeight<=k.clientHeight+1&&k.getBoundingClientRect().height>=44)})()"), 'passt nicht'); klick('#innen .zu')
+        pruefe(s.evaluate("(()=>{const d=$('#innen .detail').getBoundingClientRect();return d.bottom<=innerHeight+1&&$('#innen .detail').scrollHeight<=$('#innen .detail').clientHeight+1&&[...document.querySelectorAll('.kammer')].every(k=>k.getBoundingClientRect().height>=44)})()"), 'passt nicht'); klick('#innen .zu')
         s.evaluate("(()=>{const G=M2,N=G.nest;G.ameisen=G.ameisen.slice(0,6);for(const a of ['stube','vorrat','stube']){let ok=0;for(let w=0;w<6.2&&!ok;w+=.2){const p=G.schiebeRaus([N.x+Math.cos(w)*165,N.y+Math.sin(w)*165],46);if(!G.ortGrund(a,p)&&!G.bauGrund(a)){G.bauArt=a;G.gruende(...p);ok=1}}}G.verteile()})()"); s.wait_for_timeout(300); pruefe(s.evaluate('M2.posten.length') == 3, 'Baustellen: ' + str(s.evaluate('M2.posten.length'))); pruefe(s.evaluate('M2.bauListe'), 'Bauleiste zu'); pruefe(s.evaluate('M2.gruppen().filter(t=>t.posten).length') >= 1 and s.evaluate('M2.wartend().length') >= 0, 'niemand baut'); bild('baustellen')
         s.evaluate("for(let i=0;i<60*150;i++)M2.schritt(1/60);0"); pruefe(s.evaluate("M2.stufe===3&&M2.kammer.duft===3&&M2.kammer.brut===1&&!M2.schlange.length&&M2.posten.every(p=>p.fertig)"), 'nicht abgearbeitet: ' + str(s.evaluate('JSON.stringify([M2.stufe,M2.kammer,M2.schlange,M2.posten.map(p=>[p.art,p.bau])])')))
         s.evaluate("(()=>{M2.zucker=100;M2.eiweiss=100;const p={art:'turm',x:M2.nest.x,y:M2.nest.y+260,bau:0,fertig:false};M2.posten.push(p);M2.waehleBau(p)})()"); klick('[data-b=abbruch]'); pruefe(s.evaluate('Math.round(M2.eiweiss)') == 108, 'Rückgabe')

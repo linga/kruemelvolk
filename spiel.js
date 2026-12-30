@@ -416,14 +416,14 @@ let letzte = 0, rest = 0, anzT = 0, mess = 0, messN = 0;
 /* Strom sparen: Bildschirme mit 120 Hz bekommen 60 Bilder, das Menü 30. In der Pause und hinter Fenstern wird nur gezeichnet, wenn sich etwas tut. */
 var wachBis = 0, ruheBild = 0; function wecke() { wachBis = performance.now() + 600; } for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'resize']) addEventListener(e, wecke, { passive: true, capture: true });
 function bild(t) {
-  requestAnimationFrame(bild); const still = szene !== Menue && (pause || fensterOffen) && !zoomZiel && !taste.size && !Steuer.aktiv() && performance.now() > wachBis;
+  requestAnimationFrame(bild); const steht = pause || (fensterOffen && !Innen.lebt()), still = szene !== Menue && steht && !zoomZiel && !taste.size && !Steuer.aktiv() && performance.now() > wachBis;
   if (t - letzte < (szene === Menue ? 30 : 10.5)) return; if (still && t - ruheBild < 500) { letzte = t; mess = messN = 0; return; } ruheBild = t;
-  const roh = (t - letzte) / 1000; letzte = t; const dt = Math.min(.1, Math.max(0, roh)); if (szene === Menue || !(pause || fensterOffen)) uhr += dt;
+  const roh = (t - letzte) / 1000; letzte = t; const dt = Math.min(.1, Math.max(0, roh)); if (szene === Menue || !steht) uhr += dt;
   if (szene === Menue) { Menue.schritt(dt); Menue.male(); return; }
-  if (!pause && !fensterOffen) { rest += dt * tempo * (wahlOffen ? (stand.stufe === 'entdecker' ? 0 : .2) : szene.modus ? .4 : 1); let n = 0; const grenze = tempo > 2 ? 26 : 14, bis = performance.now() + 24; /* lieber etwas langsamer als ruckeln */ while (rest >= 1 / 60 && n++ < grenze && (n < 5 || performance.now() < bis)) { rest -= 1 / 60; szene.schritt(1 / 60); if (szene.fertig) { rest = 0; break; } } if (rest > .25) rest = 0; }
+  if (!steht) { rest += dt * tempo * (wahlOffen ? (stand.stufe === 'entdecker' ? 0 : .2) : szene.modus ? .4 : 1); let n = 0; const grenze = tempo > 2 ? 26 : 14, bis = performance.now() + 24; /* lieber etwas langsamer als ruckeln */ while (rest >= 1 / 60 && n++ < grenze && (n < 5 || performance.now() < bis)) { rest -= 1 / 60; szene.schritt(1 / 60); if (szene.fertig) { rest = 0; break; } } if (rest > .25) rest = 0; }
   if (szene === M2) { if (!fensterOffen) Steuer.takt(dt); } else if (!fensterOffen) { const v = 520 * dt / cam.z, x = (taste.has('arrowright') || taste.has('d') ? 1 : 0) - (taste.has('arrowleft') || taste.has('a') ? 1 : 0), y = (taste.has('arrowdown') || taste.has('s') ? 1 : 0) - (taste.has('arrowup') || taste.has('w') ? 1 : 0); if (x || y) schiebe(-x * v * cam.z, -y * v * cam.z); if (szene.drehe) { const q = (taste.has('e') ? 1 : 0) - (taste.has('q') ? 1 : 0); if (q) szene.drehe(q * dt * 1.6); }
 }
-  zoomTakt(dt); szene.male(); kompassTakt(); if ((anzT += dt) > .15) { anzT = 0; szene.anzeige(); Anzeige.takt(); }
+  zoomTakt(dt); if (Innen.lebt()) Innen.sorge(); else { szene.male(); kompassTakt(); } if ((anzT += dt) > .15) { anzT = 0; szene.anzeige(); Anzeige.takt(); if (Innen.offen) Innen.stand(); }
   /* Langsames Gerät: Auflösung senken statt ruckeln */
   if (roh < .2 && !still) { mess += roh; if (++messN >= 90) { const zeit = mess / messN; if (szene.sparen) guete(zeit); else if (zeit > .024 && Schnitt.geht() && (!stand.grafik || !stand.grafik.q || stand.grafik.q === 'auto') && M2.sparen()) { /* unter der Erde: 3D eine Stufe sparsamer */ } else if (zeit > .024 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - .5); const c = { ...cam }; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); Object.assign(cam, c); } mess = messN = 0; } }
 }

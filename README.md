@@ -13,7 +13,7 @@ Dreizehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Zehn davon 
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.7.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.8.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -151,6 +151,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `tools/bilder.py` | Erzeugt Icons und Store-Bilder |
 | `stadt.js` | Ameisenstadt: Wetter, Gefahren, Stimmung, Speichern |
 | `nest.js` | Nest von innen: Kammern verbessern |
+| `nestleben.js` | Das lebende Nest: Ameisen, Brut, Vorräte, Graben und Eindringlinge im Querschnitt |
 | `frei.js` | Freies Spiel: Zufallskarten und das Denken der Computervölker |
 | `mission2.js` | Spielkern für alle Missionen oben: Gruppen, Aufgaben, Wegsuche, Ausbau, Einführung |
 | `bild.js` | Alle Grafiken, per Code gezeichnet; hier stehen auch die Futterwerte |
