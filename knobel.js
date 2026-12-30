@@ -88,7 +88,7 @@ const Knobel = {
 
 /* ---------- Das Spielfeld für die Aufgaben: nutzt den Baukasten aus geschichte.js ---------- */
 const KNOBELDEF = {
-  t: 'Knobeln', x: '', karten: ['duft', 'tragen'].filter(k => KARTEN[k]).concat(Object.keys(KARTEN)[0]).slice(0, 2), land: 'wiese', W: 1300, H: 1200, nest: { x: 650, y: 600 }, bauen: [], zeit: 1e9, hind: [], frei: [], tipp: 'Drücke Pause, wenn du in Ruhe planen willst. Tippe dann auf „Freie“ und auf ein Ziel.', pech: '', vorrede: [], skript: [],
+  t: 'Knobeln', x: '', karten: ['duft', 'tragen'].filter(k => KARTEN[k]).concat(Object.keys(KARTEN)[0]).slice(0, 2), land: 'wiese', W: 1300, H: 1200, nest: { x: 650, y: 600 }, bauen: [], zeit: 1e9, hind: [], frei: [], tipp: 'Drücke Pause, wenn du in Ruhe planen willst. Tippe dann auf „Alle Freien“ und auf ein Ziel.', pech: '', vorrede: [], skript: [],
   start(f) { this.gegner = []; for (const [art, x, y, n] of Knobel.a.o) f(art, x, y, n); return { volk: Knobel.a.n, zucker: .001, eiweiss: 0, stufe: 1 }; },
   ziele: G => { const a = Knobel.a, rest = Math.max(0, Knobel.DAUER - G.t), los = G.los20; if (a.art === 'zeit') return [[`Sammelt so viel ihr könnt (${Knobel.wert(G)})`, false], [`Noch ${minuten(Math.ceil(rest))}`, false]]; const da = KNOBELDEF.liegt(G); return [...(a.art === 'heim' ? [[`Alles heimbringen (noch ${da})`, !da]] : [[`${a.z[0]} Zucker (${Math.floor(G.zucker)})`, G.zucker >= a.z[0]], [`${a.z[1]} Eiweiß (${Math.floor(G.eiweiss)})`, G.eiweiss >= a.z[1]]]), [los ? `Zeit: ${minuten(Math.floor(G.t))}` : 'Die Uhr wartet auf euch', false]]; },
   liegt: G => { let n = G.lasten.length; for (const o of G.orte) if (o.art !== 'tote') n += Math.max(0, o.n); for (const q of G.ameisen) if (q.last) n++; return n; }
@@ -103,7 +103,7 @@ function def20(a) {
   const F = FELD[Knobel.NR]; Object.assign(F, {
     takt(dt) { if (!this.los20) { if (this.spuren.length) this.los20 = true; else this.t = 0; } },
     fertig() { const a = Knobel.a, leer = KNOBELDEF.liegt(this) === 0; return leer || (a.art === 'zeit' ? this.t >= Knobel.DAUER : a.art === 'bestell' && this.zucker >= a.z[0] && this.eiweiss >= a.z[1]); },
-    ende() { Knobel.ende(this); }, verloren: () => '', zeilen: () => [], hinweis() { const n = this.freie(); return n ? `${n} Ameisen warten noch. Tippe auf „Freie“ und dann auf ein Ziel.` : 'Ihr dürft umplanen: Tippe unterwegs Ameisen an und dann ein neues Ziel.'; }, nachschub: false, raub: false
+    ende() { Knobel.ende(this); }, verloren: () => '', zeilen: () => [], hinweis() { const n = this.freie(); return n ? `${n} Ameisen warten noch. Tippe auf „Alle Freien“ und dann auf ein Ziel.` : 'Ihr dürft umplanen: Tippe unterwegs Ameisen an und dann ein neues Ziel.'; }, nachschub: false, raub: false
   });
   const ist = G => G.nr === Knobel.NR, alt = {}; for (const k of ['beginne', 'versorge', 'spar', 'eier', 'ausbau', 'befehle', 'reicht', 'anzeige']) alt[k] = M2[k];
   const AUS = new Set(['ei', 'ei5', 'innen', 'stufe', 'bauen', 'weg', 'nest', 'treff', 'zursoldat']), nein = () => { Ton.spiel('nein'); Anzeige.meldung('Hier zählt nur, wie ihr euch einteilt. Es gibt keine neuen Ameisen.', true, 4); };
