@@ -61,7 +61,9 @@ const Anzeige = {
   setze(id, v, knapp = false) { const f = this.felder[id]; if (!f) return; v = String(v); if (f.v !== v) { f.v = v; f.s.textContent = v; } if (f.k !== knapp) { f.k = knapp; f.d.classList.toggle('knapp', knapp); } },
   zielText: '', ziele(liste) { const h = liste.map(([t, ok]) => `<div class="${ok ? 'ok' : ''}">${t}</div>`).join(''); if (h !== this.zielText) { this.zielText = h; $('#ziele').innerHTML = h; } },
   grund: '', bis: 0,
-  hinweis(t) { if (this.grund === t) return; this.grund = t; if (this.bis) return; if (szene === M2 && M2.nr >= 8 && !pause && t) { const j = performance.now(); if (j - this.hinweisT < 45000) { if (!$('#hinweis').hidden) $('#hinweis').hidden = true; return; } this.hinweisT = j; } this.zeige(t, false); },
+  /* Steht gerade ein Schritt des Ratgebers da? Der bleibt stehen, bis er geschafft ist. */
+  rat() { return typeof Ratgeber !== 'undefined' && !!Ratgeber.an && Ratgeber.an.t === this.grund; },
+  hinweis(t) { if (this.grund === t) return; this.grund = t; if (this.bis) return; if (szene === M2 && M2.nr >= 8 && !pause && t && !this.rat()) { const j = performance.now(); if (j - this.hinweisT < 45000) { if (!$('#hinweis').hidden) $('#hinweis').hidden = true; return; } this.hinweisT = j; } this.zeige(t, false); },
   /* Meldungen aus dem laufenden Spiel werden gesiebt: Gleiches nicht dauernd, Nebensachen nur ins Nachrichtenbuch.
      Antworten auf eigene Befehle kommen immer. */
   log: [], arten: {}, zuletztSim: 0, hinweisT: 0,
@@ -74,7 +76,7 @@ const Anzeige = {
   leiseMeldung(k, t, warn, dauer) { if (!M2.erst['g_' + k]) { M2.erst['g_' + k] = 1; return this.meldung(t, warn, dauer); } this.log.unshift([M2.t, t]); this.log.length = Math.min(this.log.length, 25); },
   meldung(t, warn = false, dauer = 4.5) { if (szene === M2 && M2.imSchritt && M2.lehre < 0 && !this.sieb(t, warn)) return; this.bis = performance.now() + dauer * 1000; this.zeige(t, warn); },
   zeige(t, warn) { this.seit = performance.now(); const h = $('#hinweis'); h.textContent = t; h.hidden = !t; h.classList.toggle('warn', warn); },
-  takt() { if (!this.bis && (szene === M2 || szene === M3 || szene === M5) && !pause && performance.now() - this.seit > 9000) $('#hinweis').hidden = true; if (this.bis && performance.now() > this.bis) { this.bis = 0; if (szene === M2 && M2.nr >= 8 && !pause) $('#hinweis').hidden = true; else this.zeige(this.grund, false); } }
+  takt() { if (!this.bis && (szene === M2 || szene === M3 || szene === M5) && !pause && !this.rat() && performance.now() - this.seit > 9000) $('#hinweis').hidden = true; if (this.bis && performance.now() > this.bis) { this.bis = 0; if (szene === M2 && M2.nr >= 8 && !pause && !this.rat()) $('#hinweis').hidden = true; else this.zeige(this.grund, false); } }
 };
 function nachrichten() { fenster('<h2>Nachrichten</h2>' + (Anzeige.log.length ? `<ul class="nachrichten">${Anzeige.log.map(([t, x]) => `<li><small>${M2.nr === 9 ? 'Tag ' + Stadt.datum(t).tag : minuten(t)}</small>${x}</li>`).join('')}</ul>` : '<p>Noch ist nichts passiert.</p>'), [['Weiterspielen', null, 'haupt']]); }
 /* Genug Platz für zusätzliche Werte? */

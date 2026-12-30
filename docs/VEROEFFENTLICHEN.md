@@ -6,10 +6,10 @@ Stand: 27.12.2026 · Diese Datei im Repo ist die maßgebliche Fassung. Aufbau wi
 
 | Was | Stand |
 | --- | --- |
-| Spiel 2.3.0 mit dreizehn Missionen, Freiem Spiel und Ameisenstadt | fertig |
+| Spiel 2.4.0 mit dreizehn Missionen, Freiem Spiel und Ameisenstadt | fertig |
 | Läuft offline, installierbar als App (Manifest, Service Worker, Icons) | fertig |
 | Datenschutzseite (Deutsch, Englisch) | fertig, bitte lesen |
-| Sieben Bilder (1920 × 1080) und Store-Texte | fertig |
+| Zehn Bilder (1920 × 1080) und Store-Texte | fertig |
 | Automatische Tests, laufen bei jedem Upload | fertig |
 | Öffentlich im Netz | https://linga.github.io/kruemelvolk/ |
 | Selbst auf Windows ausprobieren | **Schritt 1** |
@@ -44,7 +44,7 @@ Das Entwicklerkonto ist dasselbe wie für Keyfever.
 | System requirements | Mindestens 4 GB Arbeitsspeicher. Empfohlen 8 GB und eine Grafikkarte mit WebGL 2. Maus oder Touch, Tastatur optional |
 | Age ratings (IARC) | Ehrlich ausfüllen, siehe unten |
 | Packages | `.msixbundle` hochladen. Grund für *runFullTrust*: `Needed for PWA Hosted App model, created by pwabuilder.com` |
-| Store listings | Texte aus `STORE-TEXTE.md`, Bilder `screenshots/1-…` bis `7-…`, Logo `store/kachel-300.png` |
+| Store listings | Texte aus `STORE-TEXTE.md`, Bilder `screenshots/1-…` bis `10-…`, Logo `store/kachel-300.png` |
 | Notes for certification | siehe unten |
 
 **Fragebogen zur Altersfreigabe.** Anders als bei Keyfever gibt es hier Kämpfe:

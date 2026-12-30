@@ -51,7 +51,7 @@ const Knobel = {
   futter(a) { return `<ul class="futterliste">${a.o.map(([f, , , n]) => { const d = FUTTER[f]; return `<li><b>${d.need === 1 ? `${d.t}, ${n} Portionen` : `${n} × ${d.t}`}</b><span>${d.need === 1 ? 'Jede Ameise trägt 1' : `${d.need} Trägerinnen, bringt ${d.wert}`}${ICON[d.art]}</span></li>`; }).join('')}</ul>`; },
   /* ---------- Spielstand ---------- */
   daten() {
-    if (!istObj(stand.knobel)) stand.knobel = {}; const k = stand.knobel; if (!istObj(k.m)) k.m = {}; for (const i in k.m) if (!KNOBELN.some(a => a.id === i) || !Array.isArray(k.m[i]) || !zahlIn(k.m[i][0], 0, 3) || !zahlIn(k.m[i][1], 0, 1e5)) delete k.m[i];
+    if (!istObj(stand.knobel)) stand.knobel = {}; const k = stand.knobel; if (!istObj(k.m)) k.m = {}; if (!zahlIn(k.s, 0, 999)) k.s = 0; for (const i in k.m) if (!KNOBELN.some(a => a.id === i) || !Array.isArray(k.m[i]) || !zahlIn(k.m[i][0], 0, 3) || !zahlIn(k.m[i][1], 0, 1e5)) delete k.m[i];
     if (!Array.isArray(k.namen)) k.namen = []; k.namen = k.namen.filter(q => typeof q === 'string' && q).map(q => q.slice(0, 14)).slice(0, 8); if (!istObj(k.tag) || !Array.isArray(k.tag.l) || k.tag.d !== this.tag()) k.tag = { d: this.tag(), l: [] }; k.tag.l = k.tag.l.filter(q => Array.isArray(q) && typeof q[0] === 'string' && zahlIn(q[1], 0, 1e5)); return k;
   },
   /* ---------- Fenster ---------- */
@@ -79,8 +79,8 @@ const Knobel = {
   wert(G) { return this.mehr(this.a) ? Math.floor(G.zucker + G.eiweiss + .01) : Math.ceil(G.t); },
   ende(G) {
     const a = this.a, w = this.wert(G), n = this.medaille(a, w), k = this.daten(), m = KNOBELMASS[a.id]; let rekord = false; Ton.gefahr = false; Ton.spiel(n ? 'sieg' : 'ende');
-    if (a.tag) { if (a.tag !== k.tag.d) k.tag = { d: a.tag, l: [] }; const e = k.tag.l.find(q => q[0] === this.wer); if (!e) k.tag.l.push([this.wer, w]); else if (this.besser(a, w, e[1])) { e[1] = w; rekord = true; } } else { const e = k.m[a.id]; if (!e || this.besser(a, w, e[1])) { rekord = !!e; k.m[a.id] = [Math.max(n, e ? e[0] : 0), w]; } } sichern();
-    const s = this.geschaetzt, dif = s === null ? 0 : Math.abs(s - w), gut = dif <= Math.max(3, w * .1), i = KNOBELN.findIndex(q => q.id === a.id), nx = KNOBELN[i + 1];
+    if (a.tag) { if (a.tag !== k.tag.d) k.tag = { d: a.tag, l: [] }; const e = k.tag.l.find(q => q[0] === this.wer); if (!e) k.tag.l.push([this.wer, w]); else if (this.besser(a, w, e[1])) { e[1] = w; rekord = true; } } else { const e = k.m[a.id]; if (!e || this.besser(a, w, e[1])) { rekord = !!e; k.m[a.id] = [Math.max(n, e ? e[0] : 0), w]; } } 
+    const s = this.geschaetzt, dif = s === null ? 0 : Math.abs(s - w), gut = s !== null && dif <= Math.max(3, w * .1), i = KNOBELN.findIndex(q => q.id === a.id), nx = KNOBELN[i + 1]; if (gut) k.s = Math.min(999, (k.s || 0) + 1); sichern();
     const b = fenster(`<div class="erg">${this.bild(n, 92)}<h2>${n ? MEDAILLE[n] + '!' : 'Knapp vorbei!'}</h2><p class="gross">${this.text(a, w)}${rekord ? '. Neuer Rekord!' : ''}</p></div>${n < 3 && m ? `<p>Für ${MEDAILLE[n + 1]} ${this.mehr(a) ? `braucht ihr ${m[n]} Futter` : `dürft ihr höchstens ${minuten(m[n])} brauchen`}.</p>` : ''}${s === null ? '' : `<p>Geschätzt: ${this.text(a, s)}. ${dif === 0 ? 'Genau getroffen!' : gut ? 'Sehr gut geschätzt!' : `Das war ${dif} ${this.mehr(a) ? 'Futter' : 'Sekunden'} daneben.`}</p>`}${n < 3 ? `<p class="regel">${KNOBELART[a.art].tipp}</p>` : ''}`,
       a.tag ? [['Zur Rangliste', () => { menue(); this.tagesfenster(this.wer); }, 'haupt'], ['Nochmal', () => { menue(); this.vor(a, this.wer); }]] : [...(nx && n ? [['Nächste Aufgabe', () => { menue(); this.vor(nx); }, 'haupt']] : []), ['Nochmal', () => { menue(); this.vor(a); }, nx && n ? '' : 'haupt'], ['Alle Aufgaben', () => { menue(); this.auf(); }]]); return b;
   }

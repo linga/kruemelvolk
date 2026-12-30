@@ -25,12 +25,18 @@ def screenshots(p):
         if vor: s.evaluate(STADT, vor)
         if nach: s.evaluate(nach)
         if z: s.evaluate("([z,x,y])=>{pause=true;const K=M2.kampfModus&&M2.ki?M2.ki[0]:M2.nest;cam.z=z;cam.x=K.x+x;cam.y=K.y+y;M2.grenzen();$('#hinweis').hidden=true;M2.anzeige();$('#hinweis').hidden=true;M2.male()}", [z, dx, dy])
-        s.wait_for_timeout(2500); s.evaluate("$('#bPause')&&($('#bPause').innerHTML=ICON.pause)"); s.screenshot(path=str(W / f'screenshots/{name}.png')); c.close(); print(name, flush=True)
+        s.add_style_tag(content='#wegknopf,#fund{display:none!important}#hinweis{visibility:hidden}'); s.wait_for_timeout(2500); s.evaluate("$('#bPause')&&($('#bPause').innerHTML=ICON.pause)"); s.screenshot(path=str(W / f'screenshots/{name}.png')); c.close(); print(name, flush=True)
     B = ['stube', 'vorrat', 'heil', 'garten', 'soldat', 'turm', 'wache', 'stall', 'garten', 'stube', 'vorrat', 'turm']; L = (1536, 864, 1.25)
     bild('1-stadt', *L, dict(karte=9, land='misch', volk=110, stufe=5, bauten=B), .95); bild('2-nest', *L, dict(karte=21, land='weg', volk=60, bauten=B[:5]), 0, "(()=>{Object.assign(M2.kammer,{duft:2,kropf:1,brut:3,kiefer:1});Innen.auf()})()")
     bild('3-gefahr', *L, dict(karte=9, land='wiese', volk=120, stufe=4, bauten=B[:8]), .95, "(()=>{const G=M2;G.f.gefahr.call(G,'baer');const f=G.gegner.find(f=>f.art==='baer');f.x=G.nest.x-250;f.y=G.nest.y-30;for(let i=0;i<60*5;i++)G.schritt(1/60)})()", -90, -10)
-    bild('4-abend', *L, dict(karte=33, land='wiese', volk=90, stufe=4, bauten=B, stunde=.53), .8); bild('5-herbst', *L, dict(karte=12, land='herbst', volk=80, bauten=B[:9], stunde=.35, tag=4), .8)
+    bild('5-herbst', *L, dict(karte=12, land='herbst', volk=80, bauten=B[:9], stunde=.35, tag=4), .8)
     bild('6-gegner', *L, None, 1.15, "(()=>{stand.lehre=1;stand.grafik={q:'ultra'};M2.d3.setzeStufe(-1);Object.assign(Frei.opt(),{gegner:1,groesse:'klein',land:'misch',karte:7});delete stand.freiStand;starte(8);const G=M2;for(let i=0;i<40;i++)G.neueAmeise(i%3?'kampf':'saeure');G.zucker=400;const k=G.ki[0];k.volk=34;k.stufe=3;G.stufe=4;G.kammer.heer=G.kammer.schule=2;G.seh=undefined;G.kampfAn();k.nest.hp=k.nest.max=99999;G.kampfBefehl({foe:k.nest});G.gegner=G.gegner.filter(f=>f.art!=='spinne');for(let i=0;i<60*24;i++){G.schritt(1/60);G.zucker=400}})()"); bild('7-menue', *L, None, 0, "Titel.auf()")
+    # Menüs: mit etwas Fortschritt, damit man sieht, worum es geht
+    VOR = "stand.lehre=stand.rundgang=1;stand.sterne={0:3,1:3,2:2,10:3,3:2,11:3,4:1};for(const k of ['weg','wald','weber','laeuse','marienkaefer','larve','assel','kaefer','grille','regenwurm','schnecke','blaeuling','spinne','wolfsspinne','igel','amsel'])Sammelbuch.t()[k]=1;Sammelbuch.pruefe(true);Sammelbuch.frisch.clear();"
+    bild('4-kampagne', *L, None, 0, "(()=>{" + VOR + "menue();Titel.zu()})()"); bild('9-forscherbuch', *L, None, 0, "(()=>{" + VOR + "menue();Titel.zu();buch()})()")
+    bild('8-knobeln', *L, None, 0, "(()=>{" + VOR + "stand.grafik={q:'ultra'};M2.d3.setzeStufe(-1);Knobel.start(KNOBELN[3]);const G=M2,l=[8,10,4,14];G.orte.slice().forEach((o,i)=>G.neueSpur({ort:o},l[i]));for(let i=0;i<60*26;i++)G.schritt(1/60);cam.z=1;G.grenzen();G.anzeige();pause=true})()")
+    bild('10-bach', *L, None, 0, "(()=>{" + VOR + "stand.grafik={q:'ultra'};M2.d3.setzeStufe(-1);window.OHNE_REDE=1;starte(10);const G=M2;for(let i=0;i<34;i++)G.neueAmeise();G.gegner=[];for(const o of G.orte.slice(0,5))G.neueSpur({ort:o},8);G.nebel=null;Gelaende.regen(G);for(let i=0;i<60*20;i++)G.schritt(1/60);cam.x=880;cam.y=1330;cam.z=1.05;G.grenzen();G.anzeige();pause=true})()")
+    bild('handy-knobeln', 432, 768, 2.5, None, 0, "(()=>{" + VOR + "menue();Titel.zu();Knobel.daten().m={e1:[3,330],e2:[2,280],t1:[3,27],t2:[1,40],b1:[2,55]};Knobel.auf()})()"); bild('handy-forscherbuch', 432, 768, 2.5, None, 0, "(()=>{" + VOR + "menue();Titel.zu();buch()})()")
     bild('handy-stadt', 432, 768, 2.5, dict(karte=9, land='misch', volk=80, stufe=5, bauten=B[:7]), .85); b.close()
 def titel(p):
     """Hintergrund des Titelbildschirms: eine echte Spielszene ohne Anzeigen."""
@@ -53,6 +59,21 @@ def figuren(p):
     foto('ameise', 90, 70, {'gross': 2.9, 'neig': .45, 'dreh': -.45, 'mitte': [0, 7, 0]}).save(W / 'bilder/arbeiterin.webp', quality=88, method=6)
     for k, q in (('kampf1', 2.7), ('saeure1', 3.1)): foto(k, 90, 70, {'gross': q, 'neig': .45, 'dreh': -.45, 'mitte': [0, 7, 0]}).save(W / f'bilder/{k[:-1]}.webp', quality=88, method=6)
     for k, q, m in (('weg', 2.45, -2), ('wald', 2.2, -3), ('blatt', 1.62, 2), ('schnapp', 2.1, 5), ('weber', 2.25, 3)): foto('sonder_' + k, 150, 104, {'gross': q, 'neig': .42, 'dreh': -.5, 'mitte': [m, 8 if k != 'blatt' else 11, 0]}).save(W / f'bilder/volk-{k}.webp', quality=88, method=6)
+    b.close()
+TIERFOTO = dict(spinne='g_spinne', wolfsspinne='g_wolfsspinne', kaefer='g_kaefer', marienkaefer='g_marienkaefer', laeuse='laus', larve='g_larve', assel='g_assel', blattkaefer='g_blattkaefer', grille='g_grille', regenwurm='g_regenwurm', schnecke='g_schnecke', ohrwurm='g_ohrwurm', hundertfuesser='g_hundertfuesser', loewe='g_loewe', maulwurf='maulwurf', specht='specht', amsel='amsel', baer='baer', igel='igel', blaeuling='blauraupe', wespe='wespe')
+def tiere(p):
+    """Bilder der Tiere für das Forscherbuch: alle gleich groß, mit durchsichtigem Grund."""
+    import base64, io; from PIL import Image
+    b = p.chromium.launch(args=GL); s = b.new_page(); s.goto((W / 'index.html').as_uri()); s.wait_for_timeout(700); s.evaluate('stand.lehre=1;starte(1)')
+    foto = lambda *a: Image.open(io.BytesIO(base64.b64decode(s.evaluate('a=>M2.d3.foto(...a)', list(a)).split(',')[1]))).convert('RGBA')
+    for k, m in TIERFOTO.items():
+        if NUR and k not in NUR: continue
+        g = 4.
+        for _ in range(12):  # so nah heran, dass das Tier den Rahmen füllt
+            i = foto(m, 480, 360, {'gross': g, 'neig': .5, 'dreh': -.55, 'mitte': [0, 0, 0]}); q = i.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
+            if q and q[0] > 4 and q[1] > 4 and q[2] < i.width - 4 and q[3] < i.height - 4: break
+            g *= .72
+        i = i.crop(q); i.thumbnail((186, 138), Image.LANCZOS); z = Image.new('RGBA', (200, 150)); z.paste(i, ((200 - i.width) // 2, (150 - i.height) // 2)); z.save(W / f'bilder/tier-{k}.webp', quality=86, method=6); print(k, round(g, 3), q)
     b.close()
 NUR = sys.argv[2:]  # z. B. screenshots 6-gegner
 if __name__ == '__main__':
