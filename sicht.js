@@ -75,6 +75,14 @@ KARTEN.sanitaeter = {
   mehr: 'Das haben Forscher der Universität Würzburg herausgefunden. Bei den meisten anderen Ameisenarten hat das noch niemand gesehen. Im Spiel dürfen es alle Völker.'
 };
 FREI.karten.push('sanitaeter'); STADT.karten.push('sanitaeter');
+/* Quellen: Charbonneau, Sasaki, Dornhaus 2017, doi 10.1371/journal.pone.0184074 (Temnothorax rugatulus: 41 % meist untätig, Ersatz binnen einer Woche);
+   Hasegawa u. a. 2016, doi 10.1038/srep20846 (Myrmica kotokui) */
+KARTEN.ruhe = {
+  t: 'Faule Ameisen?', x: 'Ameisen gelten als besonders fleißig. Aber Forscher haben genau hingesehen: In vielen Völkern sitzt etwa die Hälfte der Arbeiterinnen gerade still herum. Manche tun fast den ganzen Tag nichts. Sie sind wohl eine Reserve. Fallen fleißige Schwestern aus, springen sie ein.',
+  regel: 'Leuchtet „Alle Freien“, haben mehrere Arbeiterinnen nichts zu tun. Schicke sie los oder behalte ein paar als Reserve.',
+  mehr: 'In Arizona bekam jede Ameise winzige Farbpunkte. So konnte man sie im Video unterscheiden. Ungefähr vier von zehn waren meistens untätig. Dann nahmen die Forscher die fleißigsten Ameisen heraus. Nach einer Woche arbeitete das Volk wieder so viel wie vorher, weil andere eingesprungen waren. Ob das bei allen Ameisenarten so ist, weiß man noch nicht.'
+};
+FREI.karten.push('ruhe'); STADT.karten.push('ruhe');
 
 /* ================= Festhalten: viele packen ein großes Tier an den Beinen ================= */
 const Griff = {
