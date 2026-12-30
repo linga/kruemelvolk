@@ -81,3 +81,4 @@ button:focus-visible{outline:2px solid #ffe6a6;outline-offset:2px}
 .blatt #karten button{color:var(--text);background:rgba(255,230,190,.09);box-shadow:inset 0 0 0 1px var(--linie)}
 .blatt .optreihe>button[aria-pressed=true]:not(.volk){background:rgba(255,206,110,.2)!important;box-shadow:inset 0 0 0 1.5px #ffca5c!important;color:#ffe3ab!important}.blatt .optreihe>button[aria-pressed=true]:not(.volk)::before{content:'✓ ';color:#ffca5c}.blatt .optreihe>button[aria-pressed=false]{opacity:.72}
 #menge>div{background:rgba(0,0,0,.28);color:var(--text)}#menge>div small{color:var(--matt)}#menge .gew button{color:var(--text);background:rgba(255,230,190,.14);box-shadow:inset 0 0 0 1px var(--linie)}button.haupt:disabled{background:rgba(255,230,190,.16);color:var(--matt);box-shadow:none}
+@media(max-width:420px){.seg:has(:nth-child(5)) button{font-size:12.5px;padding:6px 3px}}

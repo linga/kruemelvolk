@@ -25,6 +25,7 @@ GEGNERTEXT.baer = ['Ameisenbär', 'Er bleibt nur kurz. Kampfameisen und Säure v
 
 const baerName = f => f.igel ? 'Igel' : 'Ameisenbär';
 const Stadt = {
+  regenBild() { g.fillStyle = 'rgba(40,62,88,.26)'; g.fillRect(0, 0, vw, vh); g.strokeStyle = 'rgba(220,238,255,.6)'; g.lineWidth = 1.6; g.beginPath(); const n = Math.min(110, vw * vh / 5200); for (let i = 0; i < n; i++) { const x = (i * 137.5 + uhr * 90) % (vw + 60) - 30, y = (i * 91.7 + uhr * (760 + i % 5 * 60)) % (vh + 60) - 40; g.moveTo(x, y); g.lineTo(x + 3, y + 21); } g.stroke(); },
   opt() { const o = stand.stadtOpt = stand.stadtOpt || {}; /* immer dasselbe Objekt, sonst gehen Klicks im Startfenster verloren */ const vor = { groesse: 'mittel', land: 'zufall', karte: 1 + Math.floor(Math.random() * 9999), oft: 'normal', sammeln: true, eier: true }; for (const k in vor) if (o[k] === undefined) o[k] = vor[k]; o.an = Object.assign({ regen: true, hitze: true, winter: true, baer: true, specht: false, schuh: true, kaefer: true, spinne: false, marien: false, igel: true, raeuber: true }, o.an || {}); return o; },
   wahl() {
     this.opt(); const s = stand.stadt; this.neueZeit(s); if (s) { const r = RANG.filter(q => s.volk >= q[0]).pop()[1]; return fenster(`<h2>Ameisenstadt</h2><p>Deine Stadt wartet: ${r}, Tag ${Math.floor(s.t / TAG) + 1}, ${s.volk} Ameisen.</p>`, [['Weiterbauen', () => starte(9), 'haupt'], ['Neue Stadt', () => fenster('<h2>Neue Stadt?</h2><p>Deine alte Stadt wird dann gelöscht.</p>', [['Alte Stadt behalten', () => this.wahl(), 'haupt'], ['Neue Stadt anlegen', () => this.neu()]])], ['Zurück', null]]); } this.neu();
@@ -91,9 +92,9 @@ Object.assign(M2, {
 
 FELD[9] = {
   kante: 0, hind: [], raub: false, nachschub: false, tipp: 'Willkommen! Sammelt Futter und baut eure Stadt. Unter „Stadt“ siehst du, was fehlt.',
-  vorbereiten() { const s = stand.stadt, o = this.kartenOpt = (Stadt.neueZeit(s), s) ? s.karte : { groesse: Stadt.opt().groesse, land: Stadt.opt().land, karte: Stadt.opt().karte, volk: Voelker.gut(Stadt.opt().volk), gross: 2 }; FELD[8].vorbereiten.call(this, FELD[9], Stadt.baueKarte(o)); this.volkArt = Voelker.gut(o.volk); },
+  vorbereiten() { const s = stand.stadt, o = this.kartenOpt = (Stadt.neueZeit(s), s) ? s.karte : { groesse: Stadt.opt().groesse, land: Stadt.opt().land, karte: Stadt.opt().karte, volk: Voelker.gut(Stadt.opt().volk), gross: 2, relief: 1 }; FELD[8].vorbereiten.call(this, FELD[9], Stadt.baueKarte(o)); this.volkArt = Voelker.gut(o.volk); },
   start(f) {
-    const s = stand.stadt; this.verlauf = s ? s.verlauf : []; this.rang = s ? s.rang : 0; this.wetter = { art: 'sonne', t: 0 }; this.klima = { v: 1, zucker: 1, laus: 1, brut: 1 }; this.plaene = []; this.staerke = s && s.staerke ? { ...s.staerke } : {}; this.zuletztG = []; this.messung = null; this.gefahrT = 75; this.futterT = 10; this.autoT = 2; this.merkT = 0; this.sichT = 20; this.trauer = 0; this.totAlt = s ? s.verloren : 0; this.schritte = []; this.nass = 0; this.winterAlt = undefined; this.nachtAlt = undefined;
+    Gelaende.baue(this, this.kartenOpt.relief ? { nr: this.kartenOpt.karte, bach: 'auto', frei: this.fk.orte } : null); const s = stand.stadt; this.verlauf = s ? s.verlauf : []; this.rang = s ? s.rang : 0; this.wetter = { art: 'sonne', t: 0 }; this.klima = { v: 1, zucker: 1, laus: 1, brut: 1 }; this.plaene = []; this.staerke = s && s.staerke ? { ...s.staerke } : {}; this.zuletztG = []; this.messung = null; this.gefahrT = 75; this.futterT = 10; this.autoT = 2; this.merkT = 0; this.sichT = 20; this.trauer = 0; this.totAlt = s ? s.verloren : 0; this.schritte = []; this.nass = 0; this.winterAlt = undefined; this.nachtAlt = undefined;
     if (!s) { for (const q of this.fk.orte) { const o = f(q.art, q.x, q.y, q.n); if (q.art === 'laeuse') { o.laeuse = 8; o.geb = 15; } } return { volk: 10, zucker: 40, eiweiss: 16, stufe: 1 }; }
     return Stadt.entpacke(this, s, f);
   },
@@ -166,7 +167,7 @@ FELD[9] = {
   /* Tageslicht, Regen, Hitze und Schnee liegen über dem Bild, aber unter den Schildern */
   himmel() {
     const D = Stadt.datum(this.t), W = this.wetter, nacht = D.dunkel; if (nacht > .02) { g.fillStyle = `rgba(18,24,78,${(nacht * .4).toFixed(3)})`; g.fillRect(0, 0, vw, vh); } if (W.art === 'hitze') { g.fillStyle = `rgba(255,150,30,${.13 + Math.sin(uhr * 2) * .025})`; g.fillRect(0, 0, vw, vh); }
-    if (W.art === 'regen') { g.fillStyle = 'rgba(40,62,88,.26)'; g.fillRect(0, 0, vw, vh); g.strokeStyle = 'rgba(220,238,255,.6)'; g.lineWidth = 1.6; g.beginPath(); const n = Math.min(110, vw * vh / 5200); for (let i = 0; i < n; i++) { const x = (i * 137.5 + uhr * 90) % (vw + 60) - 30, y = (i * 91.7 + uhr * (760 + i % 5 * 60)) % (vh + 60) - 40; g.moveTo(x, y); g.lineTo(x + 3, y + 21); } g.stroke(); }
+    if (W.art === 'regen') Stadt.regenBild();
     if (this.winterAlt) { g.fillStyle = 'rgba(225,238,255,.22)'; g.fillRect(0, 0, vw, vh); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); const n = Math.min(80, vw * vh / 7000); for (let i = 0; i < n; i++) { const x = (i * 137.5 + Math.sin(uhr * .8 + i) * 22 + vw) % vw, y = (i * 91.7 + uhr * (42 + i % 5 * 9)) % (vh + 20) - 10, r = 1.6 + i % 3; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.fill(); }
   }
 };
