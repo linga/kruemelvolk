@@ -18,7 +18,7 @@ def server():
 def pruefe(ok, was):
     if not ok: raise AssertionError(was)
 def seite(c, fehler, url, vorher=None, titel=False):
-    s = c.new_page(); s.set_default_timeout(120000); titel or s.add_init_script('window.OHNE_TITEL=1'); s.on('pageerror', lambda e: fehler.append((str(e) + ' ' + str(getattr(e, 'stack', '') or ''))[:500])); s.on('console', lambda m: fehler.append(m.text[:300]) if m.type == 'error' else None)
+    s = c.new_page(); s.set_default_timeout(120000); titel or s.add_init_script('window.OHNE_TITEL=window.OHNE_REDE=1'); s.on('pageerror', lambda e: fehler.append((str(e) + ' ' + str(getattr(e, 'stack', '') or ''))[:500])); s.on('console', lambda m: fehler.append(m.text[:300]) if m.type == 'error' else None)
     if vorher is not None: s.add_init_script("if(!sessionStorage.getItem('da')){sessionStorage.setItem('da',1);" + f"localStorage.setItem('kruemelvolk3d.v1',{json.dumps(vorher)})}}")
     s.goto(url); s.wait_for_function("typeof Titel!=='undefined'"); s.wait_for_timeout(500); return s
 HEIL = "G=>{const z=v=>Number.isFinite(v);return z(G.zucker)&&z(G.eiweiss)&&z(G.nest.x)&&G.ameisen.length>0&&G.ameisen.every(a=>z(a.x)&&z(a.y)&&z(a.a)&&z(a.l))&&G.gegner.every(f=>z(f.x)&&z(f.y)&&z(f.hp))&&G.orte.every(o=>z(o.x)&&z(o.n))}"
@@ -33,7 +33,7 @@ def dateien(b, u):
 def offline(b, u):
     """Installieren, Netz weg, neu laden, Stadt spielen, Speicherstand noch da."""
     srv = server(); url = f'http://127.0.0.1:{srv.server_port}/kruemelvolk/'; f = []; c = b.new_context(); s = seite(c, f, url); s.evaluate('navigator.serviceWorker.ready'); s.wait_for_function('!!navigator.serviceWorker.controller'); s.wait_for_timeout(500); srv.shutdown(); srv.server_close()
-    s.reload(); s.wait_for_timeout(600); pruefe(s.locator('#menue h1').inner_text() == 'Krümelvolk', 'startet offline nicht'); pruefe(s.evaluate("document.fonts.load('700 16px Andika').then(l=>l.length)") > 0, 'Schrift fehlt offline'); s.evaluate('stand.lehre=1;starte(9);for(let i=0;i<600;i++)M2.schritt(1/60);Stadt.sichere()'); s.reload(); s.wait_for_timeout(500); pruefe(s.evaluate('!!stand.stadt'), 'Stadt offline nicht gespeichert')
+    s.reload(); s.wait_for_timeout(600); pruefe(s.locator('#menue h1').inner_text() == 'Kampagne', 'startet offline nicht'); pruefe(s.evaluate("document.fonts.load('700 16px Andika').then(l=>l.length)") > 0, 'Schrift fehlt offline'); s.evaluate('stand.lehre=1;starte(9);for(let i=0;i<600;i++)M2.schritt(1/60);Stadt.sichere()'); s.reload(); s.wait_for_timeout(500); pruefe(s.evaluate('!!stand.stadt'), 'Stadt offline nicht gespeichert')
     pruefe(not [x for x in f if 'ERR_CONNECTION' not in x], f); c.close()
 def netz(b, u):
     """Keine einzige Verbindung nach außen."""

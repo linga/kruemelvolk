@@ -21,7 +21,10 @@ const Voelker = {
   gut: k => hat(VOLK, k) ? k : 'weg',
   bild(k) { const [a, b] = VOLK[k].farbe; return `<svg viewBox="0 0 64 40" aria-hidden="true"><g stroke="${b}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M33 22 24 12 18 32M36 22 36 9 34 34M39 22 47 11 51 32M52 15 58 6M53 16 62 10"/></g><ellipse cx="17" cy="21" rx="13" ry="9.5" fill="${a}"/><ellipse cx="36" cy="21" rx="8" ry="5.5" fill="${b}"/><circle cx="50" cy="19" r="7" fill="${a}"/><circle cx="53" cy="17" r="1.7" fill="#fff"/><ellipse cx="13" cy="17" rx="5" ry="2" fill="#fff" opacity=".28"/></svg>`; },
   /* Auswahl im Startfenster */
-  wahl(e, o) { const d = document.createElement('div'); d.className = 'voelker'; d.innerHTML = '<b>Dein Volk</b>'; const l = document.createElement('div'), alle = []; for (const k in VOLK) { const v = VOLK[k], q = knopf(l, `<span class="einheit"><img src="bilder/volk-${k}.webp" alt=""><i>${v.einheit.t}</i></span><span><strong>${this.bild(k)}${v.t}</strong><small>${v.plus}</small><small><em>${v.einheit.t}:</em> ${v.einheit.x}</small></span>`, () => { o.volk = k; for (const [n, w] of alle) w.setAttribute('aria-pressed', n === k); sichern(); }, 'volk'); q.setAttribute('aria-pressed', k === this.gut(o.volk)); alle.push([k, q]); } d.append(l); e.prepend(d); },
+  wahl(e, o) {
+    const d = document.createElement('div'), l = document.createElement('div'), x = document.createElement('div'), alle = [], zeig = k => { const v = VOLK[k]; x.innerHTML = `<p><b>${v.t}:</b> ${v.plus}</p><p><b>${v.einheit.t}:</b> ${v.einheit.x}</p>`; for (const [n, w] of alle) w.setAttribute('aria-pressed', n === k); }; d.className = 'voelker'; d.innerHTML = '<b>Dein Volk</b>'; x.className = 'volktext'; x.setAttribute('aria-live', 'polite');
+    for (const k in VOLK) alle.push([k, knopf(l, `<img src="bilder/volk-${k}.webp" alt=""><strong>${VOLK[k].t}</strong>`, () => { o.volk = k; zeig(k); sichern(); }, 'volk')]); d.append(l, x); zeig(this.gut(o.volk)); e.prepend(d);
+  },
   /* Jedes Computervolk bekommt eine andere Art */
   rassen(mein, nr) { const l = Object.keys(VOLK).filter(k => k !== mein), z = zufall(nr * 17 + 3); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; },
   ki: k => VOLK[k && k.rasse || 'weg'].ki,

@@ -24,7 +24,7 @@ def lauf(pw, art, geraet):
     name, w, h, touch = geraet; extra = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] if art == 'chromium' and '--gpu' not in sys.argv else []
     try: b = getattr(pw, art).launch(args=extra)
     except Exception: print(f'{art}: nicht installiert, übersprungen'); return False
-    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, **({'is_mobile': True} if touch and art != 'firefox' else {})); c.add_init_script('window.OHNE_TITEL=1'); c.add_init_script("addEventListener('DOMContentLoaded',()=>{const e=document.createElement('style');e.textContent='#nestknopf{pointer-events:none}';document.head.append(e)})");  # hat einen eigenen Test in gruendlich.py
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, **({'is_mobile': True} if touch and art != 'firefox' else {})); c.add_init_script('window.OHNE_TITEL=window.OHNE_REDE=1'); c.add_init_script("addEventListener('DOMContentLoaded',()=>{const e=document.createElement('style');e.textContent='#nestknopf{pointer-events:none}';document.head.append(e)})");  # hat einen eigenen Test in gruendlich.py
     s = c.new_page(); s.set_default_timeout(45000); fehler = []
     s.on('pageerror', lambda e: fehler.append(str(e))); s.on('response', lambda r: r.status >= 400 and 'favicon' not in r.url and fehler.append(f'{r.status} {r.url}'))
     print(f'\n{art} {b.version} | {name} {w}x{h}'); s.goto(URL); s.wait_for_function(FERTIG); s.wait_for_timeout(500)
@@ -33,7 +33,7 @@ def lauf(pw, art, geraet):
     def zieh(p):
         q = [feld(*i) for i in p]; s.mouse.move(*q[0]); s.mouse.down(); [s.mouse.move(*i, steps=6) for i in q[1:]]; s.mouse.up(); s.wait_for_timeout(200)
     def mission1():
-        klick('.raum:nth-child(1)'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(300); zieh([(8, 0), (8, 2), (10, 2), (10, 7), (7, 7)]); zieh([(10, 6), (7, 6)]); vor(22); pruefe(s.evaluate('M1.kfelder.size') >= 8, 'Kammer'); klick('button:has-text("Eingang verschließen")'); vor(6)
+        klick('.raum[data-i="0"]'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(300); zieh([(8, 0), (8, 2), (10, 2), (10, 7), (7, 7)]); zieh([(10, 6), (7, 6)]); vor(22); pruefe(s.evaluate('M1.kfelder.size') >= 8, 'Kammer'); klick('button:has-text("Eingang verschließen")'); vor(6)
         for _ in range(6): klick('button:has-text("Ei legen")')
         bild('m1')
         for _ in range(45):
@@ -43,15 +43,15 @@ def lauf(pw, art, geraet):
             if q.count() and s.evaluate("M1.brut.filter(b=>b.st==='ameise').length") >= 6: s.evaluate('M1.sieg()')
         pruefe(s.evaluate('(stand.sterne[0]||0)') >= 2, 'keine 2 Sterne'); s.evaluate('menue()')
     def tutorial():
-        s.evaluate('schliesse();menue()'); s.wait_for_timeout(300); klick('.raum:nth-child(2)'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(900); st = lambda: s.evaluate('M2.lehre'); klick('#lehrer .haupt'); s.wait_for_timeout(300); klick('#lehrer .haupt'); s.wait_for_timeout(500); auf(*pos(1075, 745)); s.wait_for_function('M2.lehre===3', timeout=20000); s.wait_for_function('M2.lehre>=3', timeout=25000); klick('#teile button:nth-child(2)'); pruefe(s.inner_text('#menge .gew b') == '4', 'ausgewählt zeigt nicht 4'); klick('#losKnopf'); s.wait_for_timeout(300); vor(9); s.wait_for_timeout(400); s.wait_for_function('M2.lehre>=5', timeout=25000)
+        s.evaluate('schliesse();menue()'); s.wait_for_timeout(300); klick('.raum[data-i="1"]'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(900); st = lambda: s.evaluate('M2.lehre'); klick('#lehrer .haupt'); s.wait_for_timeout(300); klick('#lehrer .haupt'); s.wait_for_timeout(500); auf(*pos(1075, 745)); s.wait_for_function('M2.lehre===3', timeout=20000); s.wait_for_function('M2.lehre>=3', timeout=25000); klick('#teile button:nth-child(2)'); pruefe(s.inner_text('#menge .gew b') == '4', 'ausgewählt zeigt nicht 4'); klick('#losKnopf'); s.wait_for_timeout(300); vor(9); s.wait_for_timeout(400); s.wait_for_function('M2.lehre>=5', timeout=25000)
         klick('#gruppen button[data-nr="1"]'); s.wait_for_timeout(400); klick('[data-b=danach]'); s.wait_for_timeout(500); auf(*pos(1140, 950)); s.wait_for_timeout(300); s.wait_for_function('M2.lehre>=8', timeout=25000); auf(*pos(590, 760)); klick('#teile button:nth-child(4)'); klick('#losKnopf'); s.wait_for_timeout(500); klick('[data-b=ei]'); s.wait_for_timeout(600); s.wait_for_function('M2.lehre>=10', timeout=25000); klick('[data-b=freie]'); s.wait_for_timeout(400); auf(*s.evaluate('schirm(M2.lp[10].k.x,M2.lp[10].k.y,0).slice(0,2)')); vor(14); s.wait_for_timeout(400); s.wait_for_function('M2.lehre>=11', timeout=25000); klick('#lehrer .haupt'); bild('m2'); pruefe(st() == -1)
     def mission3():
-        s.evaluate('menue()'); klick('.raum:nth-child(3)'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(300); f = s.evaluate('M3.auf[0].felder') // 2; zieh([(9, 2), (8 + f, 3)]); klick('#planleiste .haupt'); klick('.beruf[data-job=grab] button:last-child'); vor(40); pruefe(s.evaluate('M3.i') == 1, 'Kammer nicht fertig')
+        s.evaluate('menue()'); klick('.raum[data-i="2"]'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(300); f = s.evaluate('M3.auf[0].felder') // 2; zieh([(9, 2), (8 + f, 3)]); klick('#planleiste .haupt'); klick('.beruf[data-job=grab] button:last-child'); vor(40); pruefe(s.evaluate('M3.i') == 1, 'Kammer nicht fertig')
         for _ in range(4):
             p = s.evaluate("(()=>{const A=M3.auf[M3.i];for(let h=2;h<=5;h++)if(A.felder%h===0)for(let r=1;r+h<=16;r++)for(let c=0;c+A.felder/h<=16;c++){const p={c,r,w:A.felder/h,h};if(!M3.pruefe(p)&&!M3.verbaut(p))return p}})()"); pruefe(p, 'kein Platz'); zieh([(p['c'], p['r']), (p['c'] + p['w'] - 1, p['r'] + p['h'] - 1)]); klick('#planleiste .haupt'); s.evaluate("(()=>{while(M3.zahl('futter')>8)M3.teile('futter',-1);while(M3.zahl('frei'))M3.teile(M3.zahl('pflege')<6?'pflege':'futter',1)})()"); vor(45)
         bild('m3'); pruefe(s.evaluate('M3.i') == 5, 'nicht alle Kammern'); [vor(20) for _ in range(12) if not s.evaluate("(()=>{while(M3.zahl('frei'))M3.teile(M3.zahl('pflege')<10?'pflege':'futter',1);return M3.fertig})()")]; pruefe(s.evaluate('M3.fertig'), 'Ziel nicht erreicht')
     def starten(nr, aktion):
-        s.evaluate('menue()'); klick(f'.raum:nth-child({nr})'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(800); pruefe(s.evaluate('szene===M2&&M2.nr') == nr - 1); bild(f'm{nr}'); aktion()
+        s.evaluate('menue()'); klick(f'.raum[data-i="{nr - 1}"]'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(800); pruefe(s.evaluate('szene===M2&&M2.nr') == nr - 1); bild(f'm{nr}'); aktion()
     oben4 = lambda: starten(4, m4)
     def schicke(x, y, teil=2):
         s.evaluate('([x,y])=>{M2.abwaehlen();cam.x=x;cam.y=y+60;M2.grenzen()}', [x, y]); s.wait_for_timeout(450); auf(*pos(x, y)); klick(f'#teile button:nth-child({teil})'); klick('#losKnopf'); s.wait_for_timeout(250)
@@ -59,7 +59,7 @@ def lauf(pw, art, geraet):
     def m4():
         schicke(400, 300); vor(25); pruefe(s.evaluate('M2.honig') > 3, 'kein Honigtau'); s.evaluate("(()=>{const f=M2.neuerGegner('marienkaefer',640,640);f.herde=M2.orte[1];f.h=0;f.zt=-99;M2.gegner.push(f);M2.herdeAlt=f.herde;f.herde={x:640,y:640,laeuse:9}})()"); s.wait_for_timeout(200); q = s.evaluate("(()=>{const f=M2.gegner[M2.gegner.length-1];return [f.x,f.y]})()"); schicke(*q, 4); vor(25); s.evaluate('M2.honig=M2.zielHonig'); vor(1); siegen(4)
     def m5():
-        s.evaluate('menue()'); klick('.raum:nth-child(5)'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(400); mit = lambda n: s.evaluate('n=>{const q=M5.kammern.find(k=>k.n===n);return schirm((q.c+q.w/2)*40,(q.r+q.h/2)*40).slice(0,2)}', n)
+        s.evaluate('menue()'); klick('.raum[data-i="4"]'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(400); mit = lambda n: s.evaluate('n=>{const q=M5.kammern.find(k=>k.n===n);return schirm((q.c+q.w/2)*40,(q.r+q.h/2)*40).slice(0,2)}', n)
         for _ in range(60):
             if s.evaluate('M5.fertig'): break
             a = s.evaluate("(()=>{if(M5.leck&&!M5.abdichter&&M5.freie()>=3)M5.kDicht.click();const a=[...M5.kammern].filter(q=>!M5.sicher(q)&&q.brut&&!M5.auftraege.some(o=>o.a===q)).sort((x,y)=>y.r-x.r)[0],b=M5.kammern.filter(q=>M5.sicher(q)&&M5.platz(q)>0).sort((x,y)=>M5.platz(y)-M5.platz(x))[0];return M5.freie()>1&&a&&b?[a.n,b.n]:null})()")

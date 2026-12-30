@@ -94,8 +94,8 @@ function tastenleiste() {
   const tp = knopf(t, '1×', () => { setzeTempo({ 1: 2, 2: 4, 4: 1 }[tempo] || 1); }, '', 'Spieltempo'); tp.id = 'bTempo'; tempo = 1;
   const m = document.createElement('div'); m.id = 'mehr'; m.hidden = true; const zu = f => (...a) => { m.hidden = true; f(...a); }, reihe = (icon, text, f) => { const b = knopf(m, `${icon}<span>${text}</span>`, f); return b; };
   const mk = knopf(t, ICON.mehr, () => { m.hidden = !m.hidden; }, '', 'Menü: Buch, Ton, Beenden'); mk.id = 'bMehr'; t.append(m); if (szene === M2 && M2.d3) reihe(ICON.auge, 'Ameise folgen', zu(() => M2.d3.folge())); reihe(ICON.buch, 'Forscherbuch', zu(() => buch()));
-  if (szene === M2) { if (M2.nr >= 8) { reihe(ICON.haken, 'Speichern', zu(() => { const ok = (M2.nr === 9 ? Stadt : Frei).sichere(); Ton.spiel(ok ? 'sieg' : 'nein'); Anzeige.meldung(ok ? 'Gespeichert! Du kannst das Spiel jetzt schließen.' : 'Speichern geht hier nicht. Vielleicht ist der Browser im privaten Modus.', !ok, 4); })); reihe(ICON.liste, 'Nachrichten', zu(nachrichten)); } if (M2.d3) reihe(ICON.auge, 'Grafik', zu(grafikFenster)); reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); } const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
-  if (document.fullscreenEnabled) reihe(ICON.rahmen, 'Vollbild', zu(() => App.vollbild())); reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Zurück zum Bau?</h2><p>${szene.nr === 9 ? 'Deine Stadt wird gespeichert.' : szene.nr === 8 ? 'Dein Spiel wird gespeichert.' : 'Diese Mission fängt dann von vorne an.'}</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Titelbild', () => { menue(); Titel.auf(); }]])));
+  if (szene === M2) { if (M2.nr === 8 || M2.nr === 9) { reihe(ICON.haken, 'Speichern', zu(() => { const ok = (M2.nr === 9 ? Stadt : Frei).sichere(); Ton.spiel(ok ? 'sieg' : 'nein'); Anzeige.meldung(ok ? 'Gespeichert! Du kannst das Spiel jetzt schließen.' : 'Speichern geht hier nicht. Vielleicht ist der Browser im privaten Modus.', !ok, 4); })); reihe(ICON.liste, 'Nachrichten', zu(nachrichten)); } if (M2.d3) reihe(ICON.auge, 'Grafik', zu(grafikFenster)); reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); } const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
+  if (document.fullscreenEnabled) reihe(ICON.rahmen, 'Vollbild', zu(() => App.vollbild())); reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Spiel verlassen?</h2><p>${szene.nr === 9 ? 'Deine Stadt wird gespeichert.' : szene.nr === 8 ? 'Dein Spiel wird gespeichert.' : 'Diese Mission fängt dann von vorne an.'}</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Titelbild', () => { menue(); Titel.auf(); }]])));
 }
 function setzeTempo(n) { tempo = n; const b = $('#bTempo'); if (b) { b.textContent = n + '×'; b.classList.toggle('an', n > 1); } }
 function steuerHilfe() {
@@ -126,10 +126,10 @@ function buch(k) {
 const minuten = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function ergebnis(nr, titel, text, sterne) {
   const n = sterne.filter(s => s[1]).length; stand.sterne[nr] = Math.max(stand.sterne[nr] || 0, n); sichern(); Ton.gefahr = false; Ton.spiel('sieg');
-  const weiter = nr < 7 ? [[`Mission ${nr + 2}`, () => einleitung(nr + 1), 'haupt'], ['Nochmal', () => starte(nr)], ['Zum Bau', menue]] : [['Zum Bau', menue, 'haupt'], ['Nochmal', () => starte(nr)]];
+  const nn = Kampagne.naechste(nr), weiter = nn !== undefined ? [['Nächste Mission', () => { menue(); einleitung(nn); }, 'haupt'], ['Nochmal', () => starte(nr)], ['Übersicht', menue]] : [['Übersicht', menue, 'haupt'], ['Nochmal', () => starte(nr)]];
   fenster(`<h2>${titel}</h2><div class="sterne">${[0, 1, 2].map(i => stern(i < n)).join('')}</div><p>${text}</p>` + sterne.map(s => `<p class="stern">${s[1] ? '<b>Geschafft:</b>' : 'Noch offen:'} ${s[0]}</p>`).join(''), weiter);
 }
-function niederlage(nr, text) { Ton.gefahr = false; Ton.spiel('ende'); fenster(`<h2>Das war knapp!</h2><p>${text}</p>`, [['Nochmal versuchen', () => starte(nr), 'haupt'], ['Zum Bau', menue]]); }
+function niederlage(nr, text) { Ton.gefahr = false; Ton.spiel('ende'); fenster(`<h2>Das war knapp!</h2><p>${text}</p>`, [['Nochmal versuchen', () => starte(nr), 'haupt'], ['Übersicht', menue]]); }
 
 /* ---------- Kamera ---------- */
 const welt = (px, py) => szene.welt ? szene.welt(px, py) : [(px - vw / 2) / cam.z + cam.x, (py - vh / 2) / cam.z + cam.y];
@@ -150,36 +150,8 @@ function groesse() {
   if (szene && szene.passe) szene.passe();
 }
 
-/* ================= MENÜ: der Bau ist die Landkarte ================= */
-const Menue = {
-  raeume: [], weg: [], t: 0,
-  passe() {
-    const hoch = vw < vh * .95, sp = hoch ? 2 : 4, zl = 8 / sp; this.boden = Math.round(clamp(vh * (hoch ? .30 : .36), 150, 330));
-    const y0 = this.boden + 26, zh = (vh - y0 - 14) / zl, rx = Math.min(vw / sp * .42, 150), ry = Math.min(zh * .36, 74);
-    this.rx = rx; this.ry = ry; this.raeume = MISSIONEN.map((m, i) => { const z = Math.floor(i / sp); let s = i % sp; if (z % 2) s = sp - 1 - s; return { x: vw / sp * (s + .5), y: y0 + zh * (z + .5) + ((s + z) % 2 ? 7 : -5) }; });
-    this.weg = [[this.raeume[0].x + rx * .5, this.boden - 4], ...this.raeume.map(r => [r.x, r.y])];
-    this.lang = [0]; for (let i = 1; i < this.weg.length; i++) this.lang.push(this.lang[i - 1] + Math.hypot(this.weg[i][0] - this.weg[i - 1][0], this.weg[i][1] - this.weg[i - 1][1]));
-    this.erde = Bild.erde(0, vw, vh - this.boden, (vh - this.boden) * .42, (vh - this.boden) * .84); this.halme = Bild.halme(0, vw);
-    const ho = vw < 560 ? 54 : this.boden * .20, h = $('#menue h1'); h.style.top = `calc(${ho}px + var(--ob) * .5)`; const p = $('#menue>p'); p.style.top = `calc(${ho}px + var(--ob) * .5 + ${h.offsetHeight + 4}px)`; $('#stufen').style.top = (this.boden - 62) + 'px';
-    const e = $('#raeume'); e.innerHTML = '';
-    MISSIONEN.forEach((m, i) => {
-      const r = this.raeume[i], offen = true; const n = stand.sterne[i] || 0;
-      const b = knopf(e, `<b>${i + 1}${FELD[i] && M2.d3 ? '<i>3D</i>' : ''}</b>${m.t}${offen ? `<span class="kl">${[0, 1, 2].map(k => stern(k < n)).join('')}</span>` : '<small>kommt später</small>'}`, () => einleitung(i), 'raum');
-      b.disabled = !offen; Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: rx * 2 + 'px', height: ry * 2 + 'px' });
-    });
-  },
-  punkt(s) { let i = 1; while (i < this.lang.length - 1 && this.lang[i] < s) i++; const f = (s - this.lang[i - 1]) / (this.lang[i] - this.lang[i - 1]), a = this.weg[i - 1], b = this.weg[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0])]; },
-  schritt(dt) { this.t += dt; },
-  male() {
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); himmel(0, vw, this.boden, this.t);
-    g.drawImage(this.halme, 0, this.boden - 124, this.halme.w, this.halme.h); g.drawImage(this.erde, 0, this.boden, this.erde.w, this.erde.h);
-    g.lineCap = g.lineJoin = 'round';
-    for (const [w, f] of [[41, '#3c1d10'], [32, '#dfb780']]) { g.strokeStyle = f; g.lineWidth = w; g.beginPath(); this.weg.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.fillStyle = f; for (const r of this.raeume) oval(g, r.x, r.y, this.rx + (w - 32) / 2, this.ry + (w - 32) / 2); }
-    this.raeume.forEach((r, i) => { g.fillStyle = stand.sterne[i] ? '#f7e3b8' : '#e9c894'; oval(g, r.x, r.y + this.ry * .1, this.rx * .93, this.ry * .84); });
-    const ende = this.lang[Math.min(8, 2 + Object.keys(stand.sterne).length)]; for (let i = 0; i < 9; i++) { const s = (this.t * 34 + i * ende * 2 / 9) % (ende * 2), z = s > ende, p = this.punkt(z ? ende * 2 - s : s); if (this.raeume.some(r => ((p[0] - r.x) / this.rx) ** 2 + ((p[1] - r.y) / this.ry) ** 2 < .95)) continue; Bild.stempel(g, Bild.ameise[Math.floor(this.t * 14 + i) % 6], p[0], p[1] + (z ? 9 : -9), p[2] + (z ? Math.PI : 0), .95); }
-    const q = this.raeume[0]; Bild.stempel(g, Bild.koenigin[Math.floor(this.t * 3) % 6], q.x - this.rx * .52, q.y + this.ry * .42, 0, clamp(this.ry / 60, .6, 1));
-  }
-};
+/* ================= MENÜ: die Übersicht baut kampagne.js ================= */
+const Menue = { passe() {}, schritt() {}, male() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); } };
 /* Sehr breite Fenster: Erde und Himmel links und rechts wiederholen */
 function rand(E, H) { const l = welt(0, 0)[0], r = welt(vw, 0)[0]; for (const x of [E.x0 - E.w, E.x0 + E.w]) if (x < r && x + E.w > l) { himmel(x, E.w, 0, uhr); g.drawImage(H, x, -122, E.w, 130); g.drawImage(E, x, 0, E.w, E.h); } }
 function himmel(x, w, boden, t) {
@@ -192,11 +164,11 @@ function menue() {
   if (szene === M2 && M2.f && M2.f.verlassen) M2.f.verlassen.call(M2);
   szene = Menue; document.body.classList.remove('feld'); if (M2.d3) M2.d3.zeige(false); Ton.gefahr = false; setzePause(false); schliesse(); zeigeWahl(null); cv.style.cursor = ''; zoomZiel = null; $('#spiel').hidden = true; $('#menue').hidden = false;
   const s = $('#stufen'); s.innerHTML = ''; for (const k in STUFEN) { const b = knopf(s, STUFEN[k].t, () => { stand.stufe = k; sichern(); s.querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e === b)); }, '', `${STUFEN[k].t}: ${STUFEN[k].x}`); b.setAttribute('aria-pressed', k === stand.stufe); }
-  if (typeof Welt3D !== 'undefined') $('#menue>p').textContent = M2.d3 ? 'Acht Missionen, ein Ameisenjahr.' : 'Hier geht nur 2D. ' + Welt3D.status.grund;
+  if (typeof Welt3D !== 'undefined') $('#menue>p').textContent = M2.d3 ? '' : 'Hier geht nur 2D. ' + Welt3D.status.grund;
   const fk = $('#freiKnopf'); fk.innerHTML = ''; knopf(fk, 'Freies Spiel', () => Frei.wahl(), 'haupt'); knopf(fk, 'Ameisenstadt', () => Stadt.wahl(), 'haupt');
   const f = $('#fuss'); f.innerHTML = ''; knopf(f, ICON.buch, () => buch(), '', 'Forscherbuch'); tonKnopf(f); knopf(f, ICON.mehr, () => App.mehr(), '', 'Mehr: Grafik, Spielstand, Über das Spiel'); if (typeof App !== 'undefined' && App.neu) knopf(f, 'Neue Version laden', () => location.reload(), 'neu'); Menue.passe();
 }
-function einleitung(i) { const m = MISSIONEN[i]; fenster(`<div class="kopfbild k${i}"><span>Mission ${i + 1}</span><h2>${m.t}</h2></div><p>${m.x}</p><p class="regel">Schwierigkeit: ${S().t}. ${S().x}.${FELD[i] && typeof Welt3D !== 'undefined' && !M2.d3 ? '<br>Ansicht: 2D. ' + Welt3D.status.grund : ''}</p>`, [['Los gehts', () => lies(m.neu, () => starte(i, i === 1 && !stand.lehre), i === 1 && !stand.lehre ? 'Einführung starten' : 'Mission starten'), 'haupt'], ...(i === 1 && stand.lehre ? [['Mit Einführung', () => starte(1, true)]] : []), ['Zurück', null]]); }
+function einleitung(i) { const m = MISSIONEN[i]; fenster(`<div class="kopfbild" style="background:url(bilder/m${i}.webp) 50% 40%/cover"><span>Mission ${Kampagne.platz(i)}</span><h2>${m.t}</h2></div><p>${m.x}</p><p class="regel">Schwierigkeit: ${S().t}. ${S().x}.${typeof Erbe !== 'undefined' && Erbe.text(i) ? `<br>Aus der letzten Mission kommen mit: ${Erbe.text(i)}.` : ''}${FELD[i] && typeof Welt3D !== 'undefined' && !M2.d3 ? '<br>Ansicht: 2D. ' + Welt3D.status.grund : ''}</p>`, [['Los gehts', () => lies(m.neu, () => starte(i, i === 1 && !stand.lehre), i === 1 && !stand.lehre ? 'Einführung starten' : 'Mission starten'), 'haupt'], ...(i === 1 && stand.lehre ? [['Mit Einführung', () => starte(1, true)]] : []), ['Zurück', null]]); }
 function starte(i, lehre) {
   if (typeof Innen !== 'undefined' && Innen.offen) { Innen.offen = fensterOffen = false; $('#innen').hidden = true; } if (typeof Rundgang !== 'undefined') Rundgang.ende(true);
   zoomZiel = null; if (typeof Steuer !== 'undefined') { Steuer.v = [0, 0]; Steuer.rand = null; } /* kein Schwung aus dem letzten Spiel */

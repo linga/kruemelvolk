@@ -1,6 +1,6 @@
 # Krümelvolk 3D
 
-Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen oben in einer 3D-Welt, die Missionen 1, 3 und 5 zeigen den Bau im Schnitt.
+Dreizehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Zehn davon spielen oben in einer 3D-Welt, „Die Königin“, „Der Bau wächst“ und „Sommerregen“ zeigen den Bau im Schnitt.
 
 | Mission | Worum es geht | Was man übt |
 |---|---|---|
@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.0.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.1.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -127,6 +127,9 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `sicht.js` | Unerforschte Wiese (Raster 64 × 64), Verwundete heimtragen, Festhalten |
 | `wege.js` | Wege je Zeitalter, Eigenheiten der Völker, Siegwege Reviere und Hochzeitsflug |
 | `duefte.js` | Stoppduft und Lockduft |
+| `kampagne.js` | Hauptmenü: vier Kapitel, Reihenfolge der Missionen, verbundene Schalter |
+| `geschichte.js` | Figuren, Gespräche (`Rede`), Baukasten `mission()` und die Missionen 10 bis 14, `Erbe` (Kämpferinnen ziehen mit) |
+| `stil.css` | Schlanker Stil für alle Menüs, liegt über `style.css` und `ui.css` |
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |
 | `ui.css` | Aussehen der Oberfläche (Farben, Knöpfe, Titelbild), liegt über `style.css` |

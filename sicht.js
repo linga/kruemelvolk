@@ -4,8 +4,8 @@
    offen = schon einmal besucht, jetzt = gerade in Sicht. Futter und Nester bleiben sichtbar, wenn sie entdeckt sind, fremde Ameisen nur in Sicht. */
 const Sicht = {
   N: 64, dicht: new Uint8Array(4096), stand: 0, bild: null,
-  an: G => !!(G.nr === 8 && G.nebel),
-  neu(G, alt, alles) { G.nebel = null; this.stand++; this.dicht.fill(0); if (G.nr !== 8 || stand.stufe === 'entdecker') return; const q = G.nebel = { offen: new Uint8Array(4096), jetzt: new Uint8Array(4096), t: 0 };
+  an: G => !!((G.nr === 8 || G.nr > 9) && G.nebel),
+  neu(G, alt, alles) { G.nebel = null; this.stand++; this.dicht.fill(0); if (G.nr > 9 ? !G.f.dunkel : G.nr !== 8 || stand.stufe === 'entdecker') return; const q = G.nebel = { offen: new Uint8Array(4096), jetzt: new Uint8Array(4096), t: 0 };
     if (typeof alt === 'string' && alt.length === 1024) for (let i = 0; i < 4096; i++) q.offen[i] = parseInt(alt[i >> 2], 16) >> (i & 3) & 1; else if (alles) q.offen.fill(1); this.rechne(G); this.kreis(G, q.offen, G.nest.x, G.nest.y, 680); for (let i = 0; i < 4096; i++) this.dicht[i] = this.soll(q, i); },
   packe(G) { if (!this.an(G)) return undefined; let s = ''; for (let i = 0; i < 4096; i += 4) { let n = 0; for (let j = 0; j < 4; j++) n |= G.nebel.offen[i + j] << j; s += n.toString(16); } return s; },
   soll: (q, i) => q.jetzt[i] ? 0 : q.offen[i] ? 88 : 236,
@@ -19,7 +19,7 @@ const Sicht = {
     const a = frei[0]; G.ordne([a], z); (G.kunde = G.kunde || []).push({ a, x: z.x, y: z.y, t: 2.5, zeit: 90 }); G.erst.kund = 1; Anzeige.meldung('Eine Kundschafterin sieht sich dort um.', false, 3); return true;
   },
   kundschaft(G, dt) { if (!G.kunde || !G.kunde.length) return; G.kunde = G.kunde.filter(k => { const a = k.a; if (a.tot || a.sani || a.st === 'kampf' || (k.los && a.st === 'nest') || (k.zeit -= dt) <= 0 && k.zeit < -30) return false; if (a.st !== 'nest' && a.st !== 'bereit') k.los = true; const tr = G.spurVon(a); if (k.los && (!tr || Math.hypot(tr.pts.at(-1)[0] - k.x, tr.pts.at(-1)[1] - k.y) > 40)) return false; if (Math.hypot(a.x - k.x, a.y - k.y) > 70 && k.zeit > 0) return true; if ((k.t -= dt) > 0 && k.zeit > 0) return true; G.geheHeim(a); return false; }); },
-  takt(G, dt) { this.kundschaft(G, dt); const q = G.nebel; if (!q || G.nr !== 8) return; if ((q.t -= dt) <= 0) { q.t = .4; this.rechne(G); q.wandel = true; } if (q.wandel) { let n = 0; for (let i = 0; i < 4096; i++) { const s = this.soll(q, i), d = this.dicht[i], w = s - d; if (w) { this.dicht[i] = Math.abs(w) < 9 ? s : d + Math.sign(w) * 9; n++; } } q.wandel = n > 0; if (n) this.stand++; } },
+  takt(G, dt) { this.kundschaft(G, dt); const q = G.nebel; if (!q || G.nr === 9) return; if ((q.t -= dt) <= 0) { q.t = .4; this.rechne(G); q.wandel = true; } if (q.wandel) { let n = 0; for (let i = 0; i < 4096; i++) { const s = this.soll(q, i), d = this.dicht[i], w = s - d; if (w) { this.dicht[i] = Math.abs(w) < 9 ? s : d + Math.sign(w) * 9; n++; } } q.wandel = n > 0; if (n) this.stand++; } },
   feld: (G, x, y) => clamp(Math.floor(y / G.H * 64), 0, 63) * 64 + clamp(Math.floor(x / G.W * 64), 0, 63),
   offen(G, x, y) { return !this.an(G) || !!G.nebel.offen[this.feld(G, x, y)]; },
   sieht(G, x, y) { return !this.an(G) || !!G.nebel.jetzt[this.feld(G, x, y)]; },

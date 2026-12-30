@@ -44,6 +44,7 @@ def figuren(p):
     import base64, io; from PIL import Image
     b = p.chromium.launch(args=GL); s = b.new_page(); s.goto((W / 'index.html').as_uri()); s.wait_for_timeout(700); s.evaluate('stand.lehre=1;starte(1)')
     foto = lambda *a: Image.open(io.BytesIO(base64.b64decode(s.evaluate('a=>M2.d3.foto(...a)', list(a)).split(',')[1]))).convert('RGBA')
+    for k, d in (('pip', -.22), ('grimma', .2), ('rufa', .24), ('silva', -.2)): foto(k, 200, 220, {'gross': .88, 'neig': .06, 'dreh': d, 'mitte': [0, 4, 0]}).save(W / f'bilder/{k}.webp', quality=86, method=6)
     foto('ratgeberin', 200, 220, {'gross': .92, 'neig': .06, 'dreh': -.22, 'mitte': [0, 1, 0]}).save(W / 'bilder/ratgeberin.webp', quality=88, method=6); T = 6.283
     z = Image.new('RGBA', (8 * 112, 112))  # Laufbilder von oben
     for i in range(8): z.paste(foto('ameise', 56, 56, {'gross': 2.4, 'neig': 1.35, 'ph': i / 8 * T, 'mitte': [1, 4, 0]}), (i * 112, 0))
