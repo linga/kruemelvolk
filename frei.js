@@ -96,7 +96,7 @@ FELD[8] = {
     /* Angreifen */
     if (this.t > k.angriff && !trupps.length && !(k.notT > 0) && k.volk >= reif) {
       const ziele = this.ki.filter(q => q !== k && q.lebt).map(q => ({ x: q.x, y: q.y, ki: q, n: Frei.volk(q) })); ziele.push({ x: this.nest.x, y: this.nest.y, spieler: true, n: this.ameisen.length }); const w = q => Math.hypot(q.x - k.x, q.y - k.y) / 12 + q.n * (k.art === 'Schlaue' ? 3.2 : 1) + (k.zuletzt === (q.spieler ? 0 : q.ki) ? 25 : 0) - (q.n < 10 ? 40 : 0) + Math.random() * 30; ziele.sort((a, b) => (a.w = a.w || w(a)) - (b.w = b.w || w(b)));
-      const q = ziele[0], welle = { entdecker: [5, 2], normal: [8, 3], meister: [13, 8] }[stand.stufe], schluss = q.n < 10 && alle > 30, m = Math.max(4, Math.min(Math.floor(k.volk * plan[1]) + Frei.heer(k), schluss ? 99 : welle[0] + k.wellen * welle[1])); k.wellen++; k.zuletzt = q.spieler ? 0 : q.ki; const f = this.f.trupp.call(this, k, 'trupp', m, q.x, q.y); f.zielKi = q.spieler ? null : q.ki; f.spieler = !!q.spieler; f.schluss = schluss; k.angriff = this.t + { entdecker: 110, normal: 125, meister: 50 }[stand.stufe]; if (q.spieler) { Ton.spiel('alarm'); Anzeige.meldung(`${k.t} greifen dein Nest an!`, true, 5); }
+      const q = ziele[0], welle = { entdecker: [5, 2], normal: [8, 3], meister: [13, 8] }[stand.stufe], schluss = q.n < 10 && alle > 30, m = Math.max(4, Math.min(Math.floor(k.volk * plan[1]) + Frei.heer(k), schluss ? 99 : welle[0] + k.wellen * welle[1])); k.wellen++; k.zuletzt = q.spieler ? 0 : q.ki; if (q.spieler) Angriff.los(this, k, m, schluss); else { const f = this.f.trupp.call(this, k, 'trupp', m, q.x, q.y); f.zielKi = q.ki; f.spieler = false; f.schluss = schluss; } k.angriff = this.t + { entdecker: 110, normal: 125, meister: 50 }[stand.stufe] * (.7 + Math.random() * .65);
     }
   },
   /* Zweignest eines Computervolks: bringt Vorräte, lässt es weiter wachsen, und Trupps starten von dort */
@@ -115,7 +115,7 @@ FELD[8] = {
     let da = Frei.heer(k); for (const f of this.gegner) if (f.ki === k && f.leute) da += f.leute.filter(q => q.k !== 'arb').length; const teil = { Angreifer: .34, Sammler: .2, Schlaue: .28 }[k.art] * (stand.stufe === 'meister' ? 1.25 : 1); if (!k.zucht && alle > 13 && da < alle * teil && k.zucker > 18 && k.eiweiss >= 4) { k.zucker -= 6; k.eiweiss -= 3; k.zucht = { t: 9, i: (k.zahl = (k.zahl || 0) + 1) % (k.art === 'Schlaue' ? 2 : 4) === 0 ? 1 : 0 }; }
   },
   nimm(k, m) { const h = k.heer || [0, 0], K = Math.min(h[0], m), A = Math.min(h[1], m - K); k.heer = [h[0] - K, h[1] - A]; return [K, A]; },
-  heimkehr(f) { const k = f.ki; k.heer = k.heer || [0, 0]; for (const q of f.leute || []) if (q.k === 'arb') k.volk++; else k.heer[q.k === 'kampf' ? 0 : 1]++; },
+  heimkehr(f) { const k = f.ki; Angriff.daheim(k, f); k.heer = k.heer || [0, 0]; for (const q of f.leute || []) if (q.k === 'arb') k.volk++; else k.heer[q.k === 'kampf' ? 0 : 1]++; },
   /* Ausfall: Stehen Angreifer vor dem Nest, kommen die Verteidigerinnen heraus */
   ausfall(k, mein) {
     if (mein.some(f => f.wehr)) return; const nah = this.ameisen.filter(a => a.st === 'kampf' && Math.hypot(a.x - k.x, a.y - k.y) < 330).length, da = k.volk + Frei.heer(k); if (nah < 4 || da < 6) return;
@@ -153,10 +153,10 @@ FELD[8] = {
 GEGNERTEXT.sammler = ['Sammeltrupp', 'Sie holen Futter für ihr Nest und lassen euch in Ruhe. Greift ihr sie an, wehren sie sich. Aber das andere Volk wächst dann langsamer.'];
 const truppAlt = GEGNER.trupp, nestAlt = GEGNER.feindnest;
 GEGNER.trupp = function (f, dt, kampf) {
-  if (!f.ki) return truppAlt.call(this, f, dt, kampf); const F = this.f; if (f.st === 'hin' && f.zielKi && !f.zielKi.lebt) F.heim.call(this, f); if (f.st === 'hin' && f.hp < f.max * .3 && stand.stufe !== 'entdecker') F.heim.call(this, f);
+  if (!f.ki) return truppAlt.call(this, f, dt, kampf); const F = this.f; if (f.still) Angriff.melde(this, f); if (f.halt > 0) { f.halt -= dt; if (!kampf) return [f.x, f.y, 0]; f.halt = 0; } if (f.st === 'hin' && f.zielKi && !f.zielKi.lebt) F.heim.call(this, f); if (f.st === 'hin' && f.hp < f.max * .3 && stand.stufe !== 'entdecker') F.heim.call(this, f);
   if (f.wehr) return this.f.wehrt.call(this, f, dt); if (f.ringt && !f.beiZiel) return [f.x, f.y, 0]; if (f.raub && f.beiZiel) return this.f.raeubern.call(this, f, dt); if (f.revier && f.beiZiel) return Siege.halte(this, f, dt);
-  if (f.beiZiel) { if (f.spieler) { const n = koepfe(f); this.nestHp -= n * (this.ameisen.some(a => a.foe === f && a.st === 'kampf') ? .2 : .6) * dt; f.dauer = (f.dauer || 0) + dt; if (!f.schluss && f.dauer > { entdecker: 16, normal: 20, meister: 45 }[stand.stufe]) { F.heim.call(this, f); return [f.x, f.y, 0]; } f.zt += dt; if (f.zt > 1.3) { f.zt = 0; const art = this.zucker >= this.eiweiss ? 'zucker' : 'eiweiss', k = Math.min(Math.ceil(n / 5), Math.floor(this[art])); this[art] -= k; f.ki[art] += k; if (k) this.texte.push({ x: f.x, y: f.y - 40, t: 1.2, s: '−' + k, f: '#b3261e' }); } const N = this.nest; if (Math.hypot(N.x - f.x, N.y - f.y) > 95) return [N.x, N.y, 50]; } return [f.x, f.y, 0]; }
-  const r = F.lauf.call(this, f, kampf ? 14 : 56, dt); if (f.amZiel) f.beiZiel = true; if (f.daheim) { this.f.heimkehr(f); f.hp = -1; f.flucht = true; } return r;
+  if (f.beiZiel) { if (f.spieler) { const n = koepfe(f); this.nestHp -= n * (this.ameisen.some(a => a.foe === f && a.st === 'kampf') ? .2 : .6) * (f.plan === 'raub' ? .35 : 1) * dt; f.dauer = (f.dauer || 0) + dt; if (!f.schluss && f.dauer > (f.plan === 'raub' ? 12 : { entdecker: 16, normal: 20, meister: 45 }[stand.stufe]) || (f.plan === 'raub' && f.voll)) { Angriff.heimMit(this, f); F.heim.call(this, f); return [f.x, f.y, 0]; } Angriff.packe(this, f, dt); const N = this.nest; if (Math.hypot(N.x - f.x, N.y - f.y) > 95) return [N.x, N.y, 50]; } return [f.x, f.y, 0]; }
+  const r = F.lauf.call(this, f, kampf ? 14 : f.st === 'zurueck' && f.plan === 'raub' ? 46 : 56, dt); if (f.amZiel) f.beiZiel = true; if (f.daheim) { this.f.heimkehr(f); f.hp = -1; f.flucht = true; } return r;
 };
 GEGNER.sammler = function (f, dt, kampf) {
   if (f.ringt) return [f.x, f.y, 0]; const F = this.f, T = Frei.tempo(); if (f.st === 'hin' && !lebt(f.ort)) F.heim.call(this, f); const r = F.lauf.call(this, f, (kampf ? 16 : f.last ? 44 : 78) * (f.ki.zucker > 0 ? 1 : .6) * (.85 + T * .15), dt);

@@ -31,7 +31,7 @@ const Einzeln = {
         if (d < R + 5 && q.cd <= 0) { const a = q.z; q.cd = (.9 + Math.random() * .4) * S().gegnerTakt; a.l -= 8.6 * FKASTE[q.k].biss * G.werte(a.k).haut * (1 - G.plus('panzer')) * zaeh(f); f.biss = .5; if (R > 40 && d > 30) G.strahl(q.x, q.y, 10, a.x, a.y); if (Math.random() < .3) Ton.vor('biss', q.x, q.y); if (a.l <= 0) { Sani.stirbt(G, a); q.z = null; } else if (!a.last && a.st !== 'heim' && (a.st !== 'kampf' || (a.foe && a.foe.art === 'feindnest'))) { a.st = 'kampf'; a.foe = f; a.geg = q; } }
       }
       const dx = zx - q.x, dy = zy - q.y, d = Math.hypot(dx, dy); if (d > 3 && v) { const s = Math.min(d, v * lahm * (Gelaende.an ? Gelaende.tempo(G, q.x, q.y, dx, dy, false) : 1) * dt * (d > 90 && !q.z ? 1.6 : 1)); q.x += dx / d * s; q.y += dy / d * s; q.ph += s * .14; } if (d > 5) { const w = Math.atan2(dy, dx) - q.a; q.a += Math.atan2(Math.sin(w), Math.cos(w)) * Math.min(1, dt * 9); } if (q.z && !v) q.ph += dt * 9;
-      if (q.hp <= 0) { G.fremdTot = (G.fremdTot || 0) + 1; if (G.fremdTot % 5 === 0 && f.art === 'trupp') G.leiche(q.x, q.y, 1); G.texte.push({ x: q.x, y: q.y, t: .6, s: '✕', f: f.ki ? f.ki.f : '#b0301c' }); } else { sx += q.x; sy += q.y; }
+      if (q.hp <= 0) { if (q.last) Angriff.zurueck(G, q); G.fremdTot = (G.fremdTot || 0) + 1; if (G.fremdTot % 5 === 0 && f.art === 'trupp') G.leiche(q.x, q.y, 1); G.texte.push({ x: q.x, y: q.y, t: .6, s: '✕', f: f.ki ? f.ki.f : '#b0301c' }); } else { sx += q.x; sy += q.y; }
     });
     f.leute = L.filter(q => q.hp > 0); f.hp = f.hpAlt = f.leute.reduce((s, q) => s + q.hp, 0); if (f.biss > 0) f.biss -= dt;
     /* Im Kampf rückt die Mitte zu den Leuten nach */

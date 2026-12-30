@@ -13,7 +13,7 @@ Dreizehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Zehn davon 
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.6.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.7.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -163,6 +163,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `three.js` | Three.js, gebündelt, MIT-Lizenz (`LIZENZ-three.txt`) |
 | `ton.js` | Tonausgabe, Geräusche an einem Ort der Karte |
 | `musik.js` | Musik: Melodien, Instrumente, Kampfmusik nach Größe der Gefahr, Zeichentöne |
+| `angriff.js` | Angriffspläne der Computervölker: Sturm, Zange, Ablenkung, Raubzug |
 | `fonts/` | Andika und Lilita One, beide SIL Open Font License (Lizenztexte liegen dabei) |
 
 ## Testen

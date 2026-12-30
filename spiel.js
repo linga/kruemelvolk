@@ -113,7 +113,7 @@ let fensterOffen = false;
 function fenster(html, knoepfe) {
   const f = $('#fenster'), b = f.firstElementChild; b.innerHTML = html; const r = document.createElement('div'); r.className = 'reihe'; b.append(r);
   for (const [t, fn, kl] of knoepfe) knopf(r, t, () => { schliesse(); if (fn) fn(); }, kl || '');
-  f.hidden = false; b.scrollTop = 0; fensterOffen = true; (r.querySelector('.haupt') || r.firstChild).focus({ preventScroll: true }); return b;
+  f.hidden = false; b.scrollTop = 0; fensterOffen = true; r.hidden = !r.firstChild; const erster = r.querySelector('.haupt') || r.firstChild; if (erster) erster.focus({ preventScroll: true }); return b;
 }
 function schliesse() { $('#fenster').hidden = true; fensterOffen = false; try { speechSynthesis.cancel(); } catch (e) { /* egal */ } }
 function vorlesen(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .9; speechSynthesis.speak(u); } catch (e) { /* egal */ } }
