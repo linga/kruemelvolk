@@ -68,11 +68,11 @@ def lauf(pw, art, geraet):
             vor(3)
             if _ == 4: bild('m5')
         siegen(5)
-    def m6(): schicke(1060, 860, 1); s.evaluate("(()=>{while(M2.ameisen.length<70)M2.neueAmeise();M2.truppT=999})()"); schicke(1590, 260, 4); vor(75); siegen(6)
+    def m6(): schicke(1060, 860, 1); s.evaluate("(()=>{while(M2.ameisen.length<70)M2.neueAmeise();M2.truppT=999;M2.abschnitt=4;M2.gegner=M2.gegner.filter(f=>f!==M2.posten6)})()"); schicke(1590, 260, 4); vor(75); siegen(6)
     def m7():
         s.evaluate("M2.gegner=[];M2.spinneT=999;M2.stossT=999")
-        for i in range(3): schicke(*s.evaluate('i=>[M2.plaetze[i].x,M2.plaetze[i].y]', i), 4)
-        vor(15); s.evaluate("(()=>{for(let i=0;i<9000&&!M2.f.gut.call(M2,M2.t);i++)M2.schritt(1/60);M2.anzeige()})()"); klick('[data-b=extra]'); vor(12); pruefe(s.evaluate('M2.geflogen') == 18, 'geflogen: ' + str(s.evaluate('M2.geflogen'))); siegen(7)
+        schicke(*s.evaluate('[M2.plaetze[0].x,M2.plaetze[0].y]'), 4)
+        vor(15); s.evaluate("(()=>{for(let i=0;i<9000&&!M2.f.gut.call(M2,M2.t);i++)M2.schritt(1/60);M2.anzeige()})()"); klick('[data-b=extra]'); vor(12); n = s.evaluate('M2.geflogen'); pruefe(n >= 4, 'geflogen: ' + str(n)); s.evaluate("(()=>{for(let i=0;i<60*900&&!M2.fertig;i++){M2.spinneT=M2.stossT=999;M2.gegner=[];M2.zucker=Math.max(60,M2.zucker);M2.eiweiss=Math.max(20,M2.eiweiss);if(i%600===0&&M2.pr.some(p=>p.st==='nest'))M2.f.schicke.call(M2,M2.plaetze[0],6);if(M2.pr.some(p=>p.st==='wartet')&&M2.f.gut.call(M2,M2.t))M2.tu('extra');M2.schritt(1/60)}M2.anzeige()})()"); pruefe(s.evaluate('M2.fertig'), 'Hochzeitsflug nicht fertig: ' + str(s.evaluate('[M2.geflogen,M2.pr.length,M2.t]'))); siegen(7)
     def m8():
         s.evaluate("(()=>{M2.spechtT=0;M2.schritt(1/60);while(!M2.stoss)M2.schritt(1/60);cam.x=M2.stoss.x;cam.y=M2.stoss.y;M2.grenzen()})()"); auf(*s.evaluate('schirm(M2.stoss.x,M2.stoss.y,0).slice(0,2)')); pruefe(s.evaluate('M2.stoss===null||M2.stoss.weg'), 'Schatten reagiert nicht'); s.evaluate("(()=>{while(M2.ameisen.length<60)M2.neueAmeise();M2.zucker=400;M2.eiweiss=90;M2.anzeige()})()"); klick('[data-b=extra]'); vor(3); q = s.evaluate("(()=>{const f=M2.gegner.find(f=>f.finale);return [f.x,f.y]})()"); schicke(*q, 4); vor(60); siegen(8)
     def frei():

@@ -13,7 +13,7 @@ Dreizehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Zehn davon 
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.2.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.3.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -24,6 +24,9 @@ Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwac
 - Die Einführung startet beim ersten Mal von selbst und lässt sich später im Startfenster wiederholen.
 - Mission 5: Kammer antippen und dann die Zielkammer (oder hinüberziehen), dann die Zahl der Trägerinnen wählen.
 - Missionen 7 und 8: Auf den Schatten eines Vogels tippen, dann laufen die Ameisen weg.
+
+## Knobeln
+Zwölf kurze Aufgaben zum Einteilen, Teilen und Rechnen mit Bronze, Silber und Gold. Vorher darf man schätzen. Die Karte des Tages ist auf jedem Gerät dieselbe (42 Karten im Wechsel), die Familie spielt sie nacheinander. Die Rangliste bleibt auf dem Gerät.
 
 ## Steuerung
 Erst auswählen, dann Ziel antippen. Im Spiel steht alles unter Menü, „Steuerung“.
@@ -130,6 +133,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `gelaende.js` | Hügel, Täler, Bach mit Regen, Zweigbrücke: einmal beim Start berechnet, danach nur Nachschlagen |
 | `kampagne.js` | Hauptmenü: vier Kapitel, Reihenfolge der Missionen, verbundene Schalter |
 | `geschichte.js` | Figuren, Gespräche (`Rede`), Baukasten `mission()` und die Missionen 10 bis 14, `Erbe` (Kämpferinnen ziehen mit) |
+| `knobel.js`, `knobelmass.js` | Knobelaufgaben und Karte des Tages; die Medaillengrenzen misst `tests/knobelmass.py` |
 | `stil.css` | Schlanker Stil für alle Menüs, liegt über `style.css` und `ui.css` |
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |

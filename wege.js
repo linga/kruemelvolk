@@ -41,7 +41,7 @@ ERNTE.busch = 1.4;
 Object.assign(VOLK.weg, { plus: 'Meisterinnen der Straßen: Mit Last laufen sie kaum langsamer. Läuse geben 40 % mehr Honigtau.' });
 Object.assign(VOLK.wald, { plus: 'Ihr großer Hügel spritzt selbst Säure auf Feinde. Alle Säure fliegt 20 % weiter.' });
 Object.assign(VOLK.blatt, { plus: 'Sie schneiden Blätter von Büschen, und ihr Pilz macht daraus Eiweiß. Fleisch bringt nur die Hälfte. Alle brauchen 15 % weniger Zucker.' });
-Object.assign(VOLK.schnapp, { plus: 'Wenige, aber starke Jägerinnen: Arbeiterinnen beißen Tiere und Feinde 40 % stärker, alle laufen 12 % schneller. Ein Ei kostet 3 Eiweiß.' });
+Object.assign(VOLK.schnapp, { plus: 'Wenige, aber starke Jägerinnen: Arbeiterinnen beißen Tiere und Feinde 40 % stärker, alle laufen 12 % schneller. Beute gibt 40 % mehr Eiweiß, aber ein Ei kostet 3 Eiweiß.' });
 Object.assign(VOLK.weber, { plus: 'Sie nähen Nester aus Blättern: Zweignester kosten nur 5 Zucker, und zwei mehr sind erlaubt. Alle Gebäude sind 50 % schneller fertig.' });
 { const z = BAU.zweig.z; Object.defineProperty(BAU.zweig, 'z', { enumerable: true, get: () => M2.nr >= 8 && M2.volkArt === 'weber' ? 5 : z }); }
 {
@@ -50,7 +50,7 @@ Object.assign(VOLK.weber, { plus: 'Sie nähen Nester aus Blättern: Zweignester 
     eiPreis() { return this.nr >= 8 && this.volkArt === 'schnapp' ? 3 : 2; },
     plus(k) { return alt.plus.call(this, k) + (this.nr < 8 ? 0 : k === 'duft' && Wege.hat(this, 'strasse') ? .14 : k === 'brut' && Wege.hat(this, 'super') ? .3 : 0); },
     spar() { return alt.spar.call(this) * (this.nr >= 8 && Wege.hat(this, 'topf') ? .7 : 1); },
-    lagere(art, n, x, y) { if (this.nr >= 8 && art === 'eiweiss') n = Math.max(1, Math.round(n * (this.volkArt === 'blatt' ? .5 : 1) * (Wege.hat(this, 'jagd') ? 1.4 : 1))); return alt.lagere.call(this, art, n, x, y); },
+    lagere(art, n, x, y) { if (this.nr >= 8 && art === 'eiweiss') n = Math.max(1, Math.round(n * (this.volkArt === 'blatt' ? .5 : this.volkArt === 'schnapp' ? 1.4 : 1) * (Wege.hat(this, 'jagd') ? 1.4 : 1))); return alt.lagere.call(this, art, n, x, y); },
     daheim(a) { if (a.last && a.last.honig && this.nr >= 8 && Wege.hat(this, 'laus')) a.last = { ...a.last, wert: a.last.wert * 1.4 }; return alt.daheim.call(this, a); },
     bauMax(art) { return alt.bauMax.call(this, art) + (art === 'zweig' && this.nr >= 8 && this.volkArt === 'weber' ? 2 : 0); },
     bautenTakt(dt) { alt.bautenTakt.call(this, dt); Wege.takt(this, dt); Siege.takt(this, dt); },

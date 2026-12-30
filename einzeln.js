@@ -40,7 +40,7 @@ const Einzeln = {
   /* Eine unserer Ameisen kämpft gegen einen Trupp. Drei gegen eine: umzingelt, dann geht es viel schneller */
   gegen(G, a, f) { if (!a.geg || a.geg.hp <= 0 || !f.leute.includes(a.geg) || (a.gT = (a.gT || 0) - 1) < 0) { a.gT = 24 + Math.random() * 12; a.geg = this.naechste(f, a.x, a.y); if (a.geg) a.geg.an++; } return a.geg; },
   /* Arbeiterinnen knacken ein bewachtes Nest nur langsam, dafür braucht es Kampfameisen */
-  nest: (f, a) => f.art === 'feindnest' && f.ki && a.k === 'arb' && stand.stufe !== 'entdecker' ? .36 : 1,
+  nest: (f, a) => f.art === 'feindnest' && f.ki && a.k === 'arb' && stand.stufe !== 'entdecker' ? .24 : 1,
   faktor: q => q.an >= 3 ? 1.6 : q.an === 2 ? 1.25 : 1
 };
 /* ---------- Alarmduft: Ameisen rufen im Kampf mit einem Duft um Hilfe ---------- */
