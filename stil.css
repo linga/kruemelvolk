@@ -131,3 +131,6 @@ button:focus-visible{outline:2px solid #ffe6a6;outline-offset:2px}
 @media(max-height:480px){#innen .detail{grid-column:2;grid-row:2}#innen .not{top:calc(56px + var(--ob))}}
 @media(min-height:481px) and (max-width:899px){#innen .detail{grid-row:3}}
 @media(prefers-reduced-motion:reduce){#innen .not{animation:none}}
+
+/* Idas Flug: nur Himmel, keine Ameisenleiste */
+body.fliegt #aktionen,body.fliegt #info,body.fliegt #gruppen,body.fliegt #nestknopf,body.fliegt #wegknopf{visibility:hidden}
