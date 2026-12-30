@@ -11,7 +11,7 @@ Das Spiel selbst ist auf Deutsch. Der englische Eintrag sagt das deutlich dazu. 
 ### Beschreibung
 Aus einer Königin wird ein ganzes Volk. In Krümelvolk führst du Ameisen durch ein Jahr voller Futter, Regen und Gefahren. Lege Duftstraßen, melke Blattläuse, baue Kammern und Hügel und verteidige dein Nest.
 
-Dreizehn Missionen führen dich Schritt für Schritt durchs Ameisenjahr. Im Freien Spiel trittst du auf Zufallskarten gegen bis zu drei Computervölker an. In der Ameisenstadt baust du in Ruhe, so lange du willst: von der Erdzeit bis zur Bergzeit, mit Wetter, Jahreszeiten und einem hungrigen Ameisenbären. Welche Gefahren kommen, bestimmst du.
+Siebzehn Missionen führen dich Schritt für Schritt durchs Ameisenjahr. Im Freien Spiel trittst du auf Zufallskarten gegen bis zu drei Computervölker an. In der Ameisenstadt baust du in Ruhe, so lange du willst: von der Erdzeit bis zur Bergzeit, mit Wetter, Jahreszeiten und einem hungrigen Ameisenbären. Welche Gefahren kommen, bestimmst du.
 
 Für zwischendurch gibt es zwölf Knobelaufgaben und jeden Tag eine Karte des Tages, die die ganze Familie nacheinander spielt. Und jedes Tier, das dir begegnet, bekommt eine Seite in deinem Forscherbuch.
 
@@ -23,7 +23,7 @@ Keine Werbung, keine Käufe, kein Konto, keine Datensammlung. Funktioniert offli
 Jede Zeile ist ein eigenes Feld. Im Partner Center pro Zeile auf „Mehr hinzufügen“ klicken.
 
 ```text
-Dreizehn Missionen durch ein ganzes Ameisenjahr, mit Einführung zum Mitmachen
+Siebzehn Missionen durch ein ganzes Ameisenjahr, mit Einführung zum Mitmachen
 Freies Spiel auf Zufallskarten gegen bis zu drei Computervölker
 Ameisenstadt: endlos bauen mit Wetter, Jahreszeiten und Gefahren, die du einzeln an- und ausschaltest
 Fünf Völker nach echten Arten, jedes mit eigener Einheit

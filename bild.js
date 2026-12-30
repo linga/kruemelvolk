@@ -79,6 +79,8 @@ const FUTTER = {
   hundertfuesser: { t: 'Hundertfüßer', art: 'eiweiss', r: 40, need: 9, wert: 32, d(g) { g.fillStyle = 'rgba(40,20,10,.25)'; oval(g, 0, 6, 44, 12); for (let i = 0; i < 12; i++) { const x = -38 + i * 7; linie(g, [x, 0, x - 5, 13], 1.6, '#8a4a1c'); linie(g, [x, 0, x - 5, -13], 1.6, '#8a4a1c'); g.fillStyle = i % 2 ? '#b8601f' : '#cf7a2c'; oval(g, x, 0, 6, 6); } } },
   assel: { t: 'Assel', art: 'eiweiss', r: 27, need: 4, wert: 11, d(g) { g.fillStyle = 'rgba(30,30,40,.25)'; oval(g, 1, 5, 25, 14); g.fillStyle = '#7d8594'; oval(g, 0, 0, 23, 13); g.strokeStyle = '#4c5361'; g.lineWidth = 1.6; for (let i = -3; i < 4; i++) { g.beginPath(); g.ellipse(i * 6, 0, 3, 12 - Math.abs(i) * 1.4, 0, -1.5, 1.5); g.stroke(); } } },
   kaefer: { t: 'Toter Käfer', art: 'eiweiss', r: 40, need: 8, wert: 14, d(g) { g.fillStyle = 'rgba(20,20,40,.25)'; oval(g, 0, 8, 36, 20); g.scale(.8, .8); maleKaefer(g, 0, true); } },
+  /* Mission „Die Flut“: Larven der Nachbarinnen */
+  findling: { t: 'Larven vom Nachbarnest', art: 'eiweiss', r: 34, need: 1, wert: 0, d(g) { FUTTER.larve.d(g); } },
   /* Nur für Blattschneider, siehe wege.js */
   busch: { t: 'Blätterbusch', art: 'eiweiss', r: 34, need: 1, wert: 1, blatt: true, d(g) { g.fillStyle = 'rgba(30,50,20,.25)'; oval(g, 2, 6, 38, 28); for (let i = 0; i < 11; i++) { const w = i * 2.4, r = 8 + i * 2; g.fillStyle = i % 2 ? '#3f8a3a' : '#5fae48'; oval(g, Math.cos(w) * r, Math.sin(w) * r * .8, 13, 8, w); } } },
   /* Tauschpartner, siehe tausch.js */

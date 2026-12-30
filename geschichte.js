@@ -57,12 +57,12 @@ function mission(nr, def) {
   const B = FELD[8], F = FELD[nr] = { ...B, raub: false, nachschub: false, dunkel: !!def.dunkel, tipp: def.tipp,
     vorbereiten() { const k = { nester: [{ ...def.nest }], hind: def.hind.map(h => ({ ...h })), orte: [], spinnen: [], W: def.W, H: def.H, land: def.land }; this.freiOpt = { gegner: 0, groesse: 'mittel', karte: 40 + nr, land: def.land, weit: 1 }; this.volkArt = 'weg'; B.vorbereiten.call(this, F, k); F.frei = (def.frei || []).concat([[def.nest.x, def.nest.y, 105]]); },
     start(f) {
-      this.sichT = 1e9; this.nachtAlt = undefined; this.ki = []; this.nestHp = 1100; this.futterT = 14; this.besiegt = 0; this.trichter = []; this.erdhaufen = []; this.def = def; this.skript = def.skript.map(q => ({ ...q })); this.skT = 0; this.jagdT = 1e9; Gelaende.baue(this, { nr: 40 + nr, bach: def.bach || null }); this.wetter = { art: 'sonne', t: 0 }; this.regenT = def.regen || 1e9; this.knoten();
+      this.sichT = 1e9; this.nachtAlt = undefined; this.ki = []; this.nestHp = 1100; this.futterT = 14; this.besiegt = 0; this.trichter = []; this.erdhaufen = []; this.def = def; this.skript = def.skript.map(q => ({ ...q })); this.skT = 0; this.jagdT = 1e9; Gelaende.baue(this, def.flach ? null : { nr: 40 + nr, bach: def.bach || null }); this.wetter = { art: 'sonne', t: 0 }; this.regenT = def.regen || 1e9; this.knoten();
       const a = def.start.call(this, (art, x, y, n) => { const o = f(art, x, y, n); if (art === 'laeuse') { o.laeuse = 7; o.geb = 15; } return o; }); Sicht.neu(this); return a;
     },
     ziele() { return def.ziele(this); }, zeilen() { return def.zeilen ? def.zeilen(this) : []; }, fertig() { return !Rede.offen && def.ziele(this).every(z => z[1]) && (!def.fertig || def.fertig(this)); }, zeit: () => def.stern2 ? 1e9 : def.zeit * S().zf, stern2: def.stern2 && function () { return def.stern2(this); },
     takt(dt) { B.takt.call(this, dt); if (def.takt) def.takt(this, dt); if ((this.skT -= dt) <= 0) { this.skT = .25; for (const q of this.skript) if (!q.war && q.wenn(this)) { q.war = true; q.tun(this); break; } } },
-    verloren() { if (this.nestHp <= 0) return 'Fremde Ameisen haben euer Nest erobert. Tipp: Baut Säurehügel und lasst immer ein paar Kampfameisen daheim.'; return this.ameisen.length < 3 && !this.brutZahl() ? def.pech : ''; },
+    verloren() { const v = def.verloren && !Rede.offen && def.verloren(this); if (v) return v; if (this.nestHp <= 0) return 'Fremde Ameisen haben euer Nest erobert. Tipp: Baut Säurehügel und lasst immer ein paar Kampfameisen daheim.'; return this.ameisen.length < 3 && !this.brutZahl() ? def.pech : ''; },
     hinweis() { return def.hinweis ? def.hinweis(this) : ''; }, sieg() { return def.sieg(this); }, verlassen() {} };
   delete F.ende; BAUBAR[nr] = def.bauen; MISSIONEN[nr] = { t: def.t, x: def.x, karten: def.karten, neu: def.karten[0] }; VORREDE[nr] = def.vorrede;
 }

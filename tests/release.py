@@ -187,7 +187,7 @@ def affe(b, u):
                     elif q < .85: s.mouse.wheel(0, z.choice([-400, 400, -30, 30]))
                     else: s.keyboard.press(z.choice(['b', 'h', 'k', 'Escape', ' ', '1', '2', '+', '-', '0', '.', 'Tab', 'q', 'w', 'Control+1', 'Control+a', 'Enter']))
                 except Exception as e:
-                    if 'Timeout' not in str(e) and 'not visible' not in str(e) and 'detached' not in str(e): raise
+                    if 'Timeout' not in str(e) and 'not visible' not in str(e) and 'detached' not in str(e) and 'outside of the viewport' not in str(e): raise
             s.evaluate('if(szene!==Menue){if(pause)setzePause(false);if(fensterOffen)schliesse()}'); s.wait_for_timeout(120); pruefe(not f, f'Spielart {i}, {"Finger" if touch else "Maus"}: {f}'); pruefe(s.evaluate('szene!==M2||(' + HEIL + ')(M2)||!M2.ameisen.length'), f'Spielart {i}: ungültige Werte'); pruefe('kruemelvolk' in s.url, 'Seite verlassen')
         c.close()
 ALLE = [dateien, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, voelker, boden, nacht, rand, alarm, titel, lang, affe]

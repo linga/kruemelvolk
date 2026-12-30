@@ -1,6 +1,6 @@
 # Krümelvolk 3D
 
-Dreizehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Zehn davon spielen oben in einer 3D-Welt, „Die Königin“, „Der Bau wächst“ und „Sommerregen“ zeigen den Bau im Schnitt.
+Siebzehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Vierzehn davon spielen oben in einer 3D-Welt, „Die Königin“, „Der Bau wächst“ und „Sommerregen“ zeigen den Bau im Schnitt.
 
 | Mission | Worum es geht | Was man übt |
 |---|---|---|
@@ -13,7 +13,7 @@ Dreizehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Zehn davon 
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.8.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.9.0 mit 17 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -136,6 +136,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `gelaende.js` | Hügel, Täler, Bach mit Regen, Zweigbrücke: einmal beim Start berechnet, danach nur Nachschlagen |
 | `kampagne.js` | Hauptmenü: vier Kapitel, Reihenfolge der Missionen, verbundene Schalter |
 | `geschichte.js` | Figuren, Gespräche (`Rede`), Baukasten `mission()` und die Missionen 10 bis 14, `Erbe` (Kämpferinnen ziehen mit) |
+| `geschichte2.js` | Missionen 15 bis 18: Igel, Picknick, Flut, Läusekarawane |
 | `knobel.js`, `knobelmass.js` | Knobelaufgaben und Karte des Tages; die Medaillengrenzen misst `tests/knobelmass.py` |
 | `ratgeber.js` | Schritt-für-Schritt-Hinweise und aufgeräumte Bauliste im Freien Spiel |
 | `sammelbuch.js` | Forscherbuch: Tierseiten (`TIERE`), Abzeichen, Reiter |
