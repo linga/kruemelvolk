@@ -78,6 +78,7 @@ Object.assign(M2, {
     if (this.sel.size && !dazu) {
       if (z) return void this.ordne([...this.sel], z); if (this.bauListe && !amNest) { this.bauListe = false; return this.leiste(); } if (amNest) return doppelt ? Innen.auf() : this.waehleNest(); const b = this.bauBei(x, y); if (b) return this.waehleBau(b); if (a) { this.tippA = a; this.tippT = jetzt; return this.waehle(this.mitGruppe(a)); } if (maus) return this.abwaehlen(); if (pl) return this.f.platzBlatt.call(this, pl); return void this.ordne([...this.sel], boden());
     }
+    if (!dazu && Sicht.vermisst(this, x, y)) return void Sicht.schicke(this, x, y, boden());
     if (doppelt && amNest && !dazu && !(z && z.foe)) return Innen.auf();
     if (z && z.foe) return this.befehl(z); if (z && z.ort) return this.befehl(z); if (pl && !dazu) return this.f.platzBlatt.call(this, pl);
     if (a && (dazu || !(kern || (amNest && a.st === 'nest' && !maus)))) { this.tippA = a; this.tippT = jetzt; return this.waehle(this.mitGruppe(a), dazu); } if (amNest) return this.waehleNest(); const b = this.bauBei(x, y); if (b) return this.waehleBau(b);
