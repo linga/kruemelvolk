@@ -1,3 +1,3 @@
 /* Eine Stelle für die Versionsnummer: das Spiel zeigt sie an, der Offline-Speicher (sw.js) richtet sich danach.
    Bei JEDER Änderung am Spiel erhöhen, sonst behalten installierte Apps die alte Fassung. */
-self.KV_VERSION = '2.5.3';
+self.KV_VERSION = '2.6.0';

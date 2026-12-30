@@ -90,6 +90,7 @@ const Uhr = {
   }
 };
 setInterval(() => Uhr.zeige(), 1000);
+ICON.note = svg('<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.600" fill="#ffb832"/><circle cx="17.500" cy="16" r="2.600" fill="#ffb832"/>');
 function tastenleiste() {
   const t = $('#tasten'); t.innerHTML = '<div id="uhr" role="timer" aria-label="Tageszeit im Spiel"><span></span><b></b><small></small></div>'; Uhr.zeige();
   const ps = knopf(t, ICON.pause, () => setzePause(!pause), '', 'Pause'); ps.id = 'bPause';
@@ -97,6 +98,7 @@ function tastenleiste() {
   const m = document.createElement('div'); m.id = 'mehr'; m.hidden = true; const zu = f => (...a) => { m.hidden = true; f(...a); }, reihe = (icon, text, f) => { const b = knopf(m, `${icon}<span>${text}</span>`, f); return b; };
   const mk = knopf(t, ICON.mehr, () => { m.hidden = !m.hidden; }, '', 'Menü: Buch, Ton, Beenden'); mk.id = 'bMehr'; t.append(m); if (szene === M2 && M2.d3) reihe(ICON.auge, 'Ameise folgen', zu(() => M2.d3.folge())); reihe(ICON.buch, 'Forscherbuch', zu(() => buch()));
   if (szene === M2) { if (M2.nr === 8 || M2.nr === 9) { reihe(ICON.haken, 'Speichern', zu(() => { const ok = (M2.nr === 9 ? Stadt : Frei).sichere(); Ton.spiel(ok ? 'sieg' : 'nein'); Anzeige.meldung(ok ? 'Gespeichert! Du kannst das Spiel jetzt schließen.' : 'Speichern geht hier nicht. Vielleicht ist der Browser im privaten Modus.', !ok, 4); })); reihe(ICON.liste, 'Nachrichten', zu(nachrichten)); } if (M2.d3) reihe(ICON.auge, 'Grafik', zu(grafikFenster)); reihe(ICON.rahmen, 'Steuerung', zu(steuerHilfe)); } const to = reihe(stand.ton ? ICON.an : ICON.aus, stand.ton ? 'Ton an' : 'Ton aus', () => { stand.ton = !stand.ton; Ton.schalte(stand.ton); to.innerHTML = `${stand.ton ? ICON.an : ICON.aus}<span>${stand.ton ? 'Ton an' : 'Ton aus'}</span>`; sichern(); });
+  const mu = reihe(ICON.note, `Musik ${['aus', 'leise', 'an'][Ton.musikStufe()]}`, () => { Ton.start(); mu.innerHTML = `${ICON.note}<span>Musik ${Ton.musikWechsel()}</span>`; sichern(); });
   if (document.fullscreenEnabled) reihe(ICON.rahmen, 'Vollbild', zu(() => App.vollbild())); reihe(ICON.heim, 'Zum Hauptmenü', zu(() => fenster(`<h2>Spiel verlassen?</h2><p>${szene.nr === 9 ? 'Deine Stadt wird gespeichert.' : szene.nr === 8 ? 'Dein Spiel wird gespeichert.' : 'Diese Mission fängt dann von vorne an.'}</p>`, [['Weiterspielen', null, 'haupt'], ['Zum Titelbild', () => { menue(); Titel.auf(); }]])));
 }
 function setzeTempo(n) { tempo = n; const b = $('#bTempo'); if (b) { b.textContent = n + '×'; b.classList.toggle('an', n > 1); } }
