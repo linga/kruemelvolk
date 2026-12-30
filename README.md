@@ -13,7 +13,7 @@ Dreizehn Missionen durch ein Ameisenjahr, erzählt in vier Kapiteln. Zehn davon 
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.4.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.5.0 mit 13 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -139,6 +139,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `knobel.js`, `knobelmass.js` | Knobelaufgaben und Karte des Tages; die Medaillengrenzen misst `tests/knobelmass.py` |
 | `ratgeber.js` | Schritt-für-Schritt-Hinweise und aufgeräumte Bauliste im Freien Spiel |
 | `sammelbuch.js` | Forscherbuch: Tierseiten (`TIERE`), Abzeichen, Reiter |
+| `schnitt3d.js` | Missionen 1, 3 und 5 räumlich: Schnitt durch die Erde. Nur Zeichnen, ohne WebGL greift die flache Fassung (`flach()`) |
 | `stil.css` | Schlanker Stil für alle Menüs, liegt über `style.css` und `ui.css` |
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |

@@ -548,6 +548,9 @@ diffuseColor.a *= clamp(dunst * (.1 + .5 * vD) + tr * (.4 + .5 * vD), 0., .95);
   const status = { ok: false, grund: '' };
   return {
     r: () => r, status,
+    /* Für andere Ansichten auf demselben Bild (schnitt3d.js): Bausteine und ein Aufruf zum Zeichnen */
+    teile() { if (!r) { baue(); if (M2.d3) { M2.d3.effekte(); M2.d3.guete(); } } return { T, S3, teil, eins, kugel, stab, mat4, lauf, stufe: () => sparStufe, schatten: () => an('schatten') }; },
+    zeichne(S1, K1) { const y = H3.y, n = H5.z, w = H3.w, l = H3.z; H3.x = uZeit.value = uhr; H3.y = H5.z = H3.w = H3.z = 0; r.shadowMap.needsUpdate = an('schatten'); r.render(S1, K1); H3.y = y; H5.z = n; H3.w = w; H3.z = l; },
     anmelden(m) { /* ohne WebGL bleibt die 2D-Ansicht aktiv */
       const c = document.createElement('canvas'); let p = null; try { p = c.getContext('webgl2'); } catch (e) { /* egal */ }
       if (!p) { status.grund = 'Dieser Browser bietet kein WebGL 2 an.'; return; }
