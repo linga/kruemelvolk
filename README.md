@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.9.1 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.9.2 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.

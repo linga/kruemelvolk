@@ -4,7 +4,11 @@
 :root{color-scheme:light;--erde:#3a2119;--papier:#fffdf4;--tinte:#2b1a17;--pink:#d81e6a;--gelb:#ffcf3f;--gruen:#4c7a22;--ob:env(safe-area-inset-top,0px);--un:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body.feld{background:#8a9c50!important}html,body{margin:0;height:100%;overflow:hidden;background:#8ed0ea;color:var(--tinte);font:17px/1.5 Andika,'Trebuchet MS',sans-serif;overscroll-behavior:none}
+/* Rollbereiche heben in Safari die Sperre von body auf. Darum darf jedes Element nur schieben, nie die Seite vergrößern. */
+*{touch-action:pan-x pan-y}
 body{user-select:none;-webkit-user-select:none;touch-action:none}
+/* Ist die Seite doch vergrößert (Bedienhilfe, Lupe), muss man überall wieder herauskommen */
+html.lupe,html.lupe *{touch-action:auto!important}
 #bild,#bild3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 [hidden]{display:none!important}
 button{font:700 16px/1.2 Andika,'Trebuchet MS',sans-serif;color:var(--tinte);border:0;border-radius:14px;background:var(--papier);min-height:46px;padding:8px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(43,26,23,.35);touch-action:manipulation}
