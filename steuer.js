@@ -98,7 +98,7 @@ Object.assign(M2, {
   /* ---------- Leiste: zeigt nur, was zur Auswahl passt ---------- */
   befehle() {
     const b = [], arm = (z, e) => this.zucker < z || this.eiweiss < e, pr = (z, e) => `${z ? z + ICON.zucker : ''}${e ? e + ICON.eiweiss : ''}`; if (this.modus) return [...(this.modus === 'bauen' && this.bauMax(this.bauArt) - this.zahlBau(this.bauArt) > 1 ? [['mehrere', ICON.liste, 'Mehrere', '', this.bauMehr ? 'an' : '']] : []), ['fertig', ICON.haken, 'Fertig', '', '']];
-    const X = this.f.extra, extra = () => { if (X) { const an = X.bereit.call(this); b.push(['extra', ICON[X.icon], X.name, typeof X.preis === 'function' ? X.preis() : X.preis, an === null ? '' : an ? 'bereit' : 'arm']); } }, ei = n => ['ei' + (n > 1 ? n : ''), ICON.brut, n > 1 ? n + ' Eier' : 'Ei', pr(0, n * 2), this.eiweiss < n * 2 ? 'arm' : ''];
+    const X = this.f.extra, extra = () => { if (X) { const an = X.bereit.call(this); b.push(['extra', ICON[X.icon], X.name, typeof X.preis === 'function' ? X.preis() : X.preis, an === null ? '' : an ? 'bereit' : 'arm']); } }, ei = n => ['ei' + (n > 1 ? n : ''), ICON.brut, n > 1 ? n + ' Eier' : 'Ei', pr(0, n * this.eiPreis()), this.eiweiss < n * this.eiPreis() ? 'arm' : ''];
     if (this.bauListe) { for (const art of BAUBAR[this.nr] || []) { const q = BAU[art]; b.push(['bau_' + art, BAUBILD[art] || ICON[q.icon], q.kurz, this.stufe < q.stufe ? (this.nr >= 8 ? ZEIT[q.stufe - 1].t : 'Stufe ' + q.stufe) : this.zahlBau(art) >= this.bauMax(art) ? 'gebaut' : pr(q.z, q.e), this.bauGrund(art) ? 'arm' : '']); } b.push(['zurueck', ICON.weg, 'Zurück', '', '']); return b; }
     if (this.sel.size) { const arb = [...this.sel].some(a => a.k === 'arb'); if (this.sel.size > 1) b.push(['halb', torte(.5), 'Hälfte', '', '']); b.push(['danach', ICON.liste, 'Danach', '', this.selTr() ? '' : 'arm']); if (arb) b.push(['bauen', ICON.schaufel, 'Bauen', '', '']); b.push(['heim', ICON.heim, 'Ins Nest', '', '']); if (this.nr >= 8) b.push(['weg', ICON.fort, this.wegBis > performance.now() ? 'Sicher?' : 'Auflösen', '', this.wegBis > performance.now() ? 'an' : '']); b.push(['ab', ICON.weg, 'Fertig', '', '']); return b; }
     if (this.selNest) {
@@ -184,7 +184,7 @@ const BAUBILD = (() => {
 /* Tastenkürzel, die auf den Knöpfen stehen (nur mit Maus sichtbar) */
 /* Tasten wie in Age of Empires. Feste Tasten haben immer dieselbe Bedeutung. Ist etwas ausgewählt oder ein Menü offen, bekommen die übrigen Kacheln der Reihe nach
    die Tasten aus GITTER und zeigen sie an. W, A, S und D fehlen dort, damit sich die Karte immer schieben lässt. */
-const TASTE = { bauen: 'B', nest: 'H', innen: 'K', kampfmodus: 'F', k_aus: 'F', weg: 'Entf', ab: 'Esc', fertig: 'Esc', zurueck: 'Esc', freie: '.', zursoldat: 'J' }, GITTER = 'QERTCVNMUOPZ';
+const TASTE = { bauen: 'B', nest: 'H', innen: 'K', kampfmodus: 'F', k_aus: 'F', weg: 'Entf', ab: 'Esc', fertig: 'Esc', zurueck: 'Esc', freie: '.', zursoldat: 'J', duft_stopp: 'X', duft_lock: 'L' }, GITTER = 'QERTCVNMUOPZ';
 const tastenZu = b => { const frei = b.some(q => q[0] === 'freie'), aus = {}; let i = 0; for (const q of b) aus[q[0]] = TASTE[q[0]] || (frei ? { ei: 'N', extra: 'U' }[q[0]] || '' : GITTER[i++] || ''); return aus; };
 const Steuer = {
   finger: new Map(), art: null, anker: null, rahmen: null, uhrLang: 0, v: [0, 0], proben: [], letzter: null, rand: null, randAb: 0, tast: [0, 0],

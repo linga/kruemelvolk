@@ -10,8 +10,8 @@ const Sicht = {
   packe(G) { if (!this.an(G)) return undefined; let s = ''; for (let i = 0; i < 4096; i += 4) { let n = 0; for (let j = 0; j < 4; j++) n |= G.nebel.offen[i + j] << j; s += n.toString(16); } return s; },
   soll: (q, i) => q.jetzt[i] ? 0 : q.offen[i] ? 88 : 236,
   kreis(G, feld, x, y, r) { const N = 64, a = N / G.W, b = N / G.H, x0 = Math.max(0, Math.floor((x - r) * a)), x1 = Math.min(N - 1, Math.floor((x + r) * a)), y0 = Math.max(0, Math.floor((y - r) * b)), y1 = Math.min(N - 1, Math.floor((y + r) * b)); for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const dx = (i + .5) / a - x, dy = (j + .5) / b - y; if (dx * dx + dy * dy < r * r) feld[j * N + i] = 1; } },
-  rechne(G) { const q = G.nebel, da = new Set(); q.jetzt.fill(0); for (const b of G.basen()) this.kreis(G, q.jetzt, b.x, b.y, 480); for (const p of G.posten) if (p.fertig && p.art !== 'zweig') this.kreis(G, q.jetzt, p.x, p.y, p.art === 'turm' || p.art === 'festung' ? 520 : 300);
-    for (const a of G.ameisen) { const k = this.feld(G, a.x, a.y); if (da.has(k)) continue; da.add(k); this.kreis(G, q.jetzt, a.x, a.y, 340); } for (let i = 0; i < 4096; i++) if (q.jetzt[i]) q.offen[i] = 1; },
+  rechne(G) { const q = G.nebel, da = new Set(), weit = Wege.hat(G, 'kunde') ? 1.5 : 1; q.jetzt.fill(0); for (const b of G.basen()) this.kreis(G, q.jetzt, b.x, b.y, 480 * weit); for (const p of G.posten) if (p.fertig && p.art !== 'zweig') this.kreis(G, q.jetzt, p.x, p.y, p.art === 'turm' || p.art === 'festung' ? 520 : 300);
+    for (const a of G.ameisen) { const k = this.feld(G, a.x, a.y); if (da.has(k)) continue; da.add(k); this.kreis(G, q.jetzt, a.x, a.y, 340 * weit); } for (let i = 0; i < 4096; i++) if (q.jetzt[i]) q.offen[i] = 1; },
   /* Tipp auf dunkle Wiese: eine Kundschafterin läuft hin, sieht sich um und kommt heim */
   schicke(G, x, y, z) {
     if (this.offen(G, x, y)) return false; const frei = G.ameisen.filter(a => a.st === 'nest' && a.k === 'arb' && a.l > 40); if (!frei.length) { Ton.spiel('nein'); Anzeige.meldung('Zum Erkunden brauchst du eine freie Ameise.', true, 3); return true; }

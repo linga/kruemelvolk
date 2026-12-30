@@ -13,7 +13,7 @@ Acht Missionen durch ein Ameisenjahr. Die Missionen 2, 4, 6, 7 und 8 spielen obe
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 1.9.2 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 2.0.0 mit allen 8 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -77,6 +77,8 @@ Ein Trupp (`einzeln.js`) hat Weg und Ziel, gekämpft wird einzeln: `f.leute` sin
 
 Im Freien Spiel ist die Wiese anfangs dunkel (`sicht.js`, nicht auf Entdecker): Futter und Nester bleiben nach dem Entdecken sichtbar, fremde Ameisen nur in Sicht. Computervölker gründen ab etwa 5½ Minuten ein Zweignest (`k.zw`). Fällt eine Ameise im Kampf, ist sie oft nur verletzt (`G.wunde`) und wird heimgetragen, sobald kein Feind mehr in der Nähe ist. Alte Speicherstände ohne Sichtdaten laden mit ganz erforschter Karte.
 
+Zu jedem Zeitalter ab der Hügelzeit gehört eine Wahl aus zwei Wegen (`G.wege`, `Wege.hat`). Im Freien Spiel gibt es drei Siege: alle Nester erobern, drei von fünf Revieren vier Minuten halten (zählt ab der Kuppelzeit) oder den Hochzeitsflug zwei Minuten schützen (ab der Pilzzeit). `karte.sieg` steht im Speicherstand, ältere Stände spielen mit „Nur Nester“ weiter. Der Stoppduft wirkt nur auf die Wegsuche des eigenen Volks (`Duefte.mit`).
+
 ## Leben der Tiere
 Beutetiere schlüpfen klein, wachsen knapp drei Minuten lang und sterben nach fünf bis neun Minuten. Je größer, desto mehr Leben, Futter und Trägerinnen (`jagdZug` und `beuteD` in `jagd.js`). Wer flieht, läuft bis über den Rand der Karte (`raus` in `mission2.js`).
 
@@ -123,6 +125,8 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `tausch.js` | Tauschpartner: Bläulings-Raupe und Veilchen |
 | `einzeln.js` | Feindtrupps aus einzelnen Ameisen, Alarmduft |
 | `sicht.js` | Unerforschte Wiese (Raster 64 × 64), Verwundete heimtragen, Festhalten |
+| `wege.js` | Wege je Zeitalter, Eigenheiten der Völker, Siegwege Reviere und Hochzeitsflug |
+| `duefte.js` | Stoppduft und Lockduft |
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |
 | `ui.css` | Aussehen der Oberfläche (Farben, Knöpfe, Titelbild), liegt über `style.css` |
