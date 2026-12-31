@@ -13,7 +13,7 @@ Zwanzig Missionen durch ein Ameisenjahr, erzählt in fünf Kapiteln. Siebzehn da
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.8.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.8.1 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -21,6 +21,9 @@ Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwac
 ## Sprachen
 Deutsch (`index.html`) und Englisch (`en.html`). Beim ersten Start entscheidet das Gerät, danach der Knopf DE/EN im Titelbild oder unter „Mehr“. Beide Fassungen teilen sich den Spielstand.
 Geschrieben wird nur die deutsche Fassung. `en.html` und `en/` baut `tools/englisch.mjs` daraus mit den Übersetzungen in `tools/englisch.json`. Nach jeder Textänderung: `npm i --no-save acorn@8`, `node tools/englisch.mjs liste` zeigt fehlende Texte in `tools/neu.txt`, dann `node tools/englisch.mjs bauen`. Der Test in GitHub meldet, wenn etwas fehlt.
+
+## Sehen und Lesen
+Unter „Mehr“ und im Spielmenü: gut unterscheidbare Farben (Blau und Orange statt Grün und Rot) und große Schrift. Unabhängig davon zeigen Zeichen und Muster immer dasselbe wie die Farbe: Dreieck, Quadrat und Raute für die Völker, gestrichelte Straßen für Eiweiß, Haken und Kreuz beim Bauen und Graben.
 
 ## Missionen im Überblick
 - Mission 1: Durch die Erde wischen markiert Felder zum Graben, Antippen hebt eine Markierung auf. Hungrige Larven antippen.

@@ -62,7 +62,7 @@ const Duft = {
 ICON.duft = svg('<circle cx="12" cy="12" r="3.4" fill="#ff962a"/><path d="M6.500 17.5a8 8 0 0 1 0-11M17.5 6.500a8 8 0 0 1 0 11M3.500 20.500a12.500 12.500 0 0 1 0-17M20.500 3.500a12.500 12.500 0 0 1 0 17"/>');
 KARTEN.alarmduft = {
   t: 'Alarm from a Gland', x: 'When an ant is attacked, it gives off a scent. Other ants smell it, get excited and rush to help. An alarm scent soon fades. So the excitement does not last forever.',
-  regel: 'Press “Alarm Scent” in a fight. Everyone nearby joins in and fights harder for a short time. After that the glands have to recover. If three fight one, she is surrounded: that is the fastest way.',
+  regel: 'Press “Alarm” in a fight. Everyone nearby joins in and fights harder for a short time. After that the glands have to recover. If three fight one, she is surrounded: that is the fastest way.',
   mehr: 'Alarm scents are called pheromones. Depending on the species they come from glands in the head or the abdomen. In wood ants, formic acid is one of them.'
 };
 FREI.karten.push('alarmduft');

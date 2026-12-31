@@ -1,15 +1,15 @@
 # Krümelvolk im Microsoft Store veröffentlichen
 
-Stand: 27.12.2026 · Diese Datei im Repo ist die maßgebliche Fassung. Aufbau wie bei Keyfever.
+Stand: 31.12.2026 · Diese Datei im Repo ist die maßgebliche Fassung. Aufbau wie bei Keyfever.
 
 ## Überblick
 
 | Was | Stand |
 | --- | --- |
-| Spiel 3.8.0 mit zwanzig Missionen, Freiem Spiel und Ameisenstadt | fertig |
+| Spiel 3.8.1 mit zwanzig Missionen, Freiem Spiel und Ameisenstadt | fertig |
 | Läuft offline, installierbar als App (Manifest, Service Worker, Icons) | fertig |
 | Datenschutzseite (Deutsch, Englisch) | fertig, bitte lesen |
-| Zehn Bilder (1920 × 1080) und Store-Texte | fertig |
+| Je zehn Bilder (1920 × 1080) und Store-Texte auf Deutsch und Englisch | fertig, englische Texte bitte gegenlesen lassen |
 | Automatische Tests, laufen bei jedem Upload | fertig |
 | Öffentlich im Netz | https://linga.github.io/kruemelvolk/ |
 | Selbst auf Windows ausprobieren | **Schritt 1** |
@@ -39,16 +39,16 @@ Das Entwicklerkonto ist dasselbe wie für Keyfever.
 
 | Bereich | Eintrag |
 | --- | --- |
-| Pricing and availability | **Free**, öffentlich. Märkte: Deutschland, Österreich, Schweiz, Liechtenstein, Luxemburg. Oder alle Märkte, dann mit englischem Eintrag |
+| Pricing and availability | **Free**, öffentlich. Märkte: Deutschland, Österreich, Schweiz, Liechtenstein, Luxemburg. Oder alle Märkte, denn Spiel und Eintrag gibt es auch auf Englisch |
 | Properties | Kategorie **Games**, Unterkategorie Strategy oder Educational. Personenbezogene Daten: **Nein**. Datenschutz-URL: https://linga.github.io/kruemelvolk/privacy.html · Website: https://linga.github.io/kruemelvolk/ · Support: humpertgames@proton.me |
 | System requirements | Mindestens 4 GB Arbeitsspeicher. Empfohlen 8 GB und eine Grafikkarte mit WebGL 2. Maus oder Touch, Tastatur optional |
 | Age ratings (IARC) | Ehrlich ausfüllen, siehe unten |
 | Packages | `.msixbundle` hochladen. Grund für *runFullTrust*: `Needed for PWA Hosted App model, created by pwabuilder.com` |
-| Store listings | Texte aus `STORE-TEXTE.md`, Bilder `screenshots/1-…` bis `10-…`, Logo `store/kachel-300.png` |
+| Store listings | Texte aus `STORE-TEXTE.md`, Bilder `screenshots/1-…` bis `10-…` (Englisch: `screenshots/en/`), Logo `store/kachel-300.png` |
 | Notes for certification | siehe unten |
 
 **Fragebogen zur Altersfreigabe.** Anders als bei Keyfever gibt es hier Kämpfe:
-- Gewalt: **ja, milde**. Ameisen kämpfen gegen Käfer, Spinnen und andere Ameisen, ein Ameisenbär und ein Specht fressen Ameisen. Es sind Tiere, keine Menschen. Kein Blut, keine Verletzungen im Bild, Verluste zeigt ein kleines Kreuz.
+- Gewalt: **ja, milde**. Ameisen kämpfen gegen Käfer, Spinnen und andere Ameisen, Ameisenbär, Specht, Spinnen und andere Räuber packen und fressen sichtbar Ameisen. Es sind Tiere, keine Menschen. Kein Blut, keine Verletzungen im Bild, Verluste zeigt ein kleines Kreuz.
 - Angst, Sprache, Sex, Drogen, Glücksspiel: **nein**.
 - Online-Spiel, Chat, Teilen von Standort oder Daten, Käufe, Werbung: **nein**.
 
@@ -56,7 +56,7 @@ Welche Stufe daraus wird, entscheidet der Fragebogen.
 
 **Notes for certification** (zum Kopieren):
 ```text
-Real-time strategy game about an ant colony for children and families. Game texts are in German. No account, no ads, no purchases, no data collection. Works offline after the first start. To test quickly: on the title screen press "Ameisenstadt", then "Los gehts". Tap food to send ants, "Bauen" to build, the menu button (top right) for settings.
+Real-time strategy game about an ant colony for children and families. The game starts in English on English devices (switch: "DE/EN" button on the title screen). No account, no ads, no purchases, no data collection. Works offline after the first start. To test quickly: on the title screen press "Ant City", then "Let's Go". Tap food to send ants, "Build" to build, the menu button (top right) for settings.
 ```
 
 - [ ] Alle Bereiche ausgefüllt, **Submit to the Store** gedrückt
@@ -71,6 +71,6 @@ Real-time strategy game about an ant colony for children and families. Game text
 Nur wenn sich Name, Icon oder Store-Texte ändern, ist eine neue Einreichung nötig.
 
 ## Bekannte Grenzen
-- Getestet nur in Chromium, also der Technik hinter Edge und Chrome. Safari und Firefox sind ungeprüft.
+- Automatisch getestet in Chromium (Edge und Chrome), in Teilen auch in Firefox und WebKit (Safari). Auf einem echten iPhone ist es ungeprüft.
 - Der Spielstand liegt nur auf dem Gerät. Zum Umziehen: „Mehr“ → „Spielstand als Datei sichern“.
 - Die Biologie-Texte hat noch keine Fachperson gegengelesen.

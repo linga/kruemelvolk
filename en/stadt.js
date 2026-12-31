@@ -4,7 +4,7 @@
    Keine Niederlage. Gefahren lassen sich einzeln an- und ausschalten oder selbst auslösen.
    Die Stadt speichert sich von allein in stand.stadt (alle 20 Sekunden und beim Verlassen). */
 const TAG = 160, NACHTAB = .58, /* ein Tag dauert 160 Sekunden, davon gut eine Minute Nacht */ JAHR = ['Spring', 'Summer', 'Autumn', 'Winter'], GRAD = [16, 25, 13, 1];
-const RANG = [[0, 'Camp'], [25, 'Village'], [50, 'Small Town'], [90, 'Town'], [140, 'City'], [200, 'Metropolis'], [280, 'World City'], [350, 'Ant Realm'], [450, 'Supercolony'], [600, 'World Empire']];
+const RANG = [[0, 'Camp'], [25, 'Village'], [50, 'Town'], [90, 'City'], [140, 'Big City'], [200, 'Metropolis'], [280, 'World City'], [350, 'Ant Realm'], [450, 'Supercolony'], [600, 'World Empire']];
 /* Kartengrößen: innen liegt die Karte aus dem Freien Spiel, rundherum kommt zweimal Land dazu. STADT1 ist die Größe aus Version 0.13 und bleibt wegen alter Speicherstände. */
 const STADT1 = { klein: [2400, 1760], mittel: [3000, 2200], gross: [3700, 2700] }, STADTKARTE = { klein: [4600, 3340], mittel: [6900, 5000], gross: [10000, 7250] };
 const GEFAHR = {
@@ -102,7 +102,7 @@ FELD[9] = {
   verlassen() { Stadt.sichere(); }, fertig: () => false, verloren: () => '', zeit: () => 1e9, sieg: () => ['', '', ['', true]],
   ziele() { const n = RANG[this.rang + 1]; return [[n ? `${RANG[this.rang][1]}. From ${n[0]} ants: ${n[1]}` : `${RANG[this.rang][1]}!`, !n]]; },
   zeilen() { const D = Stadt.datum(this.t), w = { sonne: D.j === 3 && this.winterAlt ? 'Snow' : D.nacht ? 'starry' : 'sunny', regen: 'Rain', hitze: 'Heat' }[this.wetter.art], gr = -Math.round(D.dunkel * 6) + (this.wetter.art === 'hitze' ? GRAD[D.j] + 11 : this.wetter.art === 'regen' ? Math.max(8, GRAD[D.j] - 5) : D.j === 3 && !this.winterAlt ? 9 : GRAD[D.j]), s = this.stimmung()[0]; if (gross()) { const p = this.plaene.filter(() => this.hatBau('wache') > 0)[0]; return [[`Day ${D.tag}, ${JAHR[D.j]}, ${D.phase}`, true], [`${gr} degrees, ${w}`, this.wetter.art === 'sonne'], ...(p ? [[`${GEFAHR[p.k].t} in ${Math.ceil(p.t)} s`, false]] : [])]; } return [[`Day ${D.tag}, ${D.phase}, ${JAHR[D.j]}, ${gr} degrees`, this.wetter.art === 'sonne'], [`Room: ${this.ameisen.length + this.brutZahl()} of ${this.raum()}`, this.ameisen.length + this.brutZahl() < this.raum()], [`Store: up to ${this.lager()}, mood: ${s}%`, s >= 60 && this.zucker < this.lager() * .97]]; },
-  extra: { icon: 'stadt', name: 'Town', preis: '', bereit: () => null, tun() { Stadt.buch(); } },
+  extra: { icon: 'stadt', name: 'City', preis: '', bereit: () => null, tun() { Stadt.buch(); } },
   hinweis() { const b = this.gegner.find(f => f.art === 'baer' && f.st !== 'weg'); if (b) return `The ${baerName(b)} is here! Tap the shadow of its ${b.igel ? 'snout' : 'tongue'} or attack with many ants.`; if (this.ameisen.length + this.brutZahl() >= this.raum()) return this.stufe < 5 ? 'No room left. Upgrade the nest or build a branch nest.' : 'No room left. Build a branch nest.'; const D = Stadt.datum(this.t); if (D.j === 2 && Stadt.opt().an.winter && this.reicht() < 200) return 'Winter is coming soon. Gather lots of sugar now!'; return ''; },
   takt(dt) {
     const o = Stadt.opt(), D = Stadt.datum(this.t), W = this.wetter, n = this.ameisen.length, dach = this.hatBau('dach') > 0, winter = D.j === 3 && o.an.winter;
