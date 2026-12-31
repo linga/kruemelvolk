@@ -13,7 +13,7 @@ Zwanzig Missionen durch ein Ameisenjahr, erzählt in fünf Kapiteln. Siebzehn da
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.1.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.2.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -158,6 +158,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `frei.js` | Freies Spiel: Zufallskarten und das Denken der Computervölker |
 | `mission2.js` | Spielkern für alle Missionen oben: Gruppen, Aufgaben, Wegsuche, Ausbau, Einführung |
 | `bild.js` | Alle Grafiken, per Code gezeichnet; hier stehen auch die Futterwerte |
+| `grabhilfe.js` | Hilfe beim Graben: Hand macht es vor, passende Erde leuchtet, Inhalt im Kasten |
 | `mission3.js` | Mission 3: Aufträge, Kammern planen, Berufe |
 | `mission5.js` | Mission 5: Wasser, Kammern, Brut umziehen |
 | `selbsttest.js` | Selbsttest für jedes Gerät |

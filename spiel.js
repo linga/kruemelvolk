@@ -263,9 +263,11 @@ const M1 = {
     this.bZu.hidden = this.zu || !this.graben.has(this.k(EIN, 1)); this.bEi.hidden = !this.zu; this.bFertig.hidden = n < 4 || this.brut.length > n;
     if (this.wunschZu) this.bZu.textContent = 'Königin kommt …'; else this.bZu.textContent = 'Eingang verschließen (2 Kraft)';
     const zeig = (b, an) => { if (b.classList.contains('zeig') !== !!an) b.classList.toggle('zeig', !!an); }; zeig(this.bZu, K >= 6 && !this.zu); zeig(this.bEi, this.zu && !this.brut.length && !this.legen);
-    Anzeige.hinweis(!this.graben.size && !this.marken.size ? 'Schritt 1: Wische mit dem Finger oder der Maus durch die Erde. Dort gräbt die Königin. Ein Feld kostet 1 Kraft.'
-      : !tief ? 'Schritt 2: In welche Schicht gehört die Brutkammer? Im Forscherbuch steht die Antwort.'
-      : K < 6 ? 'Schritt 3: Wische hier hin und her, bis eine Kammer mit 6 Feldern entsteht. Sie muss 2 Felder hoch sein.'
+    const ab = K < 6 && this.marken.size > 0 && !this.q.tun && !this.q.weg.length && !this.letzte;
+    Anzeige.hinweis(ab ? 'Dort kommt die Königin nicht hin. Verbinde die Felder mit ihrem Gang. Die Hand zeigt den Weg.'
+      : !this.graben.size && !this.marken.size ? 'Schritt 1: Halte den Finger auf die Erde unter der Königin. Wische nach unten, um die Steine herum. 1 Feld kostet 1 Kraft.'
+      : !tief ? 'Schritt 2: Wische weiter bis in die braune, feuchte Erde. Nur dort trocknen die Eier nicht aus.'
+      : K < 6 ? `Schritt 3: Jetzt eine Kammer! Wische hier hin und her, bis 6 Felder frei sind, 2 übereinander und 3 nebeneinander. Fertig: ${K} von 6.`
       : !this.zu ? 'Schritt 4: Jetzt schnell den Eingang verschließen!'
       : !this.brut.length ? 'Schritt 5: Ein Kind kostet 3 Kraft fürs Ei und 5 fürs Futter. Für wie viele Kinder reicht deine Kraft?'
       : this.brut.some(b => b.hungrig) ? 'Schritt 6: Tippe hungrige Larven an, bevor ihr Kreis leer ist.' : 'Du kannst die Kammer noch vergrößern und weitere Eier legen.');
@@ -303,7 +305,7 @@ const M1 = {
     if (!d) for (const s of this.steine) { const [c, r] = s.split(',').map(Number), x = this.mx(c), y = this.mx(r); g.fillStyle = 'rgba(30,14,6,.4)'; oval(g, x + 2, y + 4, 22, 18); g.fillStyle = '#8b8794'; oval(g, x, y, 21, 17, c); g.fillStyle = '#b5b1bc'; oval(g, x - 5, y - 6, 10, 5, -.3); }
     /* Markierte Felder */
     g.fillStyle = 'rgba(255,236,150,.55)'; g.strokeStyle = '#fff6c8'; g.lineWidth = 2; g.setLineDash([6, 5]); for (const s of this.marken) { const i = s.indexOf(','), c = +s.slice(0, i), r = +s.slice(i + 1); g.beginPath(); g.roundRect(c * Z + 5, r * Z + 5, Z - 10, Z - 10, 9); g.fill(); g.stroke(); } g.setLineDash([]);
-    const hungrig = this.brut.find(b => b.hungrig && !this.fuettern.includes(b)), zeigHand = !this.graben.size && !this.marken.size ? [this.mx(EIN), 20 + (uhr * .7 % 1) * 190] : hungrig && !this.brut.some(b => b.st === 'ameise') ? [this.mx(hungrig.c), this.mx(hungrig.r)] : null;
+    const hungrig = this.brut.find(b => b.hungrig && !this.fuettern.includes(b)), zeigHand = hungrig && !this.brut.some(b => b.st === 'ameise') ? [this.mx(hungrig.c), this.mx(hungrig.r)] : null;
     /* Brut */
     for (const b of this.brut) {
       const [x, y] = d ? Schnitt.auf(this.mx(b.c), this.mx(b.r) + 6) : [this.mx(b.c), this.mx(b.r) + 6], w = Math.sin(uhr * 4 + (b.ph || 0)); if (d && (b.st !== 'larve' || !b.hungrig)) continue;
@@ -314,7 +316,7 @@ const M1 = {
     }
     if (!d) { const q = this.q; g.save(); g.translate(q.x, q.y); g.scale(q.blick * 1.18, 1.18); if (q.a) g.rotate(q.a * 1.35); const s = Bild.koenigin[Math.floor(q.lauf || uhr * 3) % 6]; g.drawImage(s, -29, -23, 54, 40); g.restore();
     g.fillStyle = '#c99a62'; for (const p of this.partikel) g.fillRect(p.x, p.y, 4, 4); }
-    if (zeigHand) { const p = schirm(...zeigHand); g.setTransform(dpr, 0, 0, dpr, 0, 0); hand(p[0], p[1]); }
+    Grabhilfe.mission1(this); if (zeigHand) { const p = schirm(...zeigHand); g.setTransform(dpr, 0, 0, dpr, 0, 0); hand(p[0], p[1]); }
   }
 };
 

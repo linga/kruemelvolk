@@ -134,3 +134,4 @@ button:focus-visible{outline:2px solid #ffe6a6;outline-offset:2px}
 
 /* Idas Flug: nur Himmel, keine Ameisenleiste */
 body.fliegt #aktionen,body.fliegt #info,body.fliegt #gruppen,body.fliegt #nestknopf,body.fliegt #wegknopf{visibility:hidden}
+#planleiste .haupt{color:#fff;background:linear-gradient(180deg,#5aa52f,#35751a);box-shadow:0 0 0 2px #fffbe8,0 4px 10px rgba(60,30,0,.35);opacity:.45}#planleiste .haupt.zeig{opacity:1;box-shadow:0 0 0 3px #fff,0 4px 14px rgba(60,30,0,.45)}
