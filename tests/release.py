@@ -3,7 +3,8 @@ Start: python tests/release.py            (alle)
        python tests/release.py offline affe  (nur diese)"""
 import functools, http.server, json, os, random, re, struct, sys, threading, time
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Browser, sync_playwright
+_neu = Browser.new_context; Browser.new_context = lambda s, **k: _neu(s, **{'locale': 'en-GB' if os.environ.get('SPRACHE') == 'en' else 'de-DE', **k})  # sonst öffnet sich auf englischen Rechnern die englische Fassung
 WURZEL = Path(__file__).resolve().parent.parent
 GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 class Still(http.server.SimpleHTTPRequestHandler):
@@ -190,7 +191,26 @@ def affe(b, u):
                     if 'Timeout' not in str(e) and 'not visible' not in str(e) and 'detached' not in str(e) and 'outside of the viewport' not in str(e): raise
             s.evaluate('if(szene!==Menue){if(pause)setzePause(false);if(fensterOffen)schliesse()}'); s.wait_for_timeout(120); pruefe(not f, f'Spielart {i}, {"Finger" if touch else "Maus"}: {f}'); pruefe(s.evaluate('szene!==M2||(' + HEIL + ')(M2)||!M2.ameisen.length'), f'Spielart {i}: ungültige Werte'); pruefe('kruemelvolk' in s.url, 'Seite verlassen')
         c.close()
-ALLE = [dateien, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, voelker, boden, nacht, rand, alarm, titel, lang, affe]
+def englisch(b, u):
+    """Englische Fassung: richtige Sprache beim Start, Umschalten hin und zurück, gleicher Spielstand, keine deutschen Reste, nichts abgeschnitten."""
+    c = b.new_context(locale='en-US', viewport={'width': 390, 'height': 780}); f = []; s = seite(c, f, u, None, True); s.wait_for_url('**/en.html*'); pruefe(s.evaluate("document.documentElement.lang") == 'en' and s.locator('#titel').inner_text().find('Start the Adventure') >= 0, 'startet nicht auf Englisch')
+    s.evaluate("stand.sterne[0]=3;sichern()"); s.locator('#titel .sprache').click(); s.wait_for_url('**/index.html*'); s.wait_for_function("typeof Titel!=='undefined'"); pruefe(s.evaluate("document.documentElement.lang+stand.sterne[0]") == 'de3', 'Wechsel verliert den Spielstand'); s.goto(u); s.wait_for_timeout(300); pruefe(s.evaluate("document.documentElement.lang") == 'de', 'merkt sich die Sprache nicht')
+    s.locator('#titel .sprache').click(); s.wait_for_url('**/en.html*'); s.goto(u); s.wait_for_url('**/en.html*'); c.close()
+    k = b.new_context(locale='de-AT'); q = seite(k, f, u); pruefe(q.evaluate("document.documentElement.lang") == 'de', 'Österreich startet nicht deutsch'); k.close()
+    DEUTSCH = r"""()=>{const w=/[äöüß„]|\b(und|der|das|ist|eine?|nicht|mit|von|Stufe|Ameisen?|noch|im|auf|ohne|Zucker|Eiweiß|Zurück|Weiter|Nest der|dein|euer|ihr|sind|wird|werden|kein|keine|Tippe|bis|Nester|Futter|Volk)\b/;const aus=[];const nimm=t=>{t=(t||'').trim();if(t&&w.test(t.replace(/Krümelvolk|Würzburg/g,'')))aus.push(t.slice(0,120))};for(const e of document.querySelectorAll('body *')){if(/SCRIPT|STYLE/.test(e.tagName))continue;for(const n of e.childNodes)if(n.nodeType===3)nimm(n.data);for(const a of ['aria-label','title','placeholder','alt'])nimm(e.getAttribute(a))}return [...new Set(aus)]}"""
+    for w, h, t in ((360, 640, True), (740, 360, True), (1280, 720, False)):
+        c = b.new_context(locale='en-US', viewport={'width': w, 'height': h}, has_touch=t); s = seite(c, f, u + 'en.html'); reste = []; eng = []
+        s.evaluate("""()=>{window._t=[];const m=Anzeige.meldung;Anzeige.meldung=function(t,...r){_t.push(String(t));return m.call(this,t,...r)};const F=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){_t.push(String(t));return F.call(this,t,...r)}}""")
+        def schau(wo):
+            reste.extend(f'{wo}: {x}' for x in s.evaluate(DEUTSCH)); eng.extend(f'{wo}: {x}' for x in s.evaluate("()=>[...document.querySelectorAll('button,h2,h3')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='auto'&&e.clientWidth}).map(e=>e.textContent.trim().slice(0,60)+' '+e.scrollWidth+'>'+e.clientWidth)"))
+        for n, x in (('Titel', "Titel.auf()"), ('Menü', "Titel.zu();menue()"), ('Mehr', "App.mehr()"), ('Über', "App.ueber()"), ('Buch', "buch()"), ('Stadt', "Stadt.wahl()"), ('Frei', "Frei.wahl()"), ('Knobeln', "Knobel.auf()"), ('Tag', "Knobel.tagesfenster()"), ('Grafik', "typeof grafikFenster==='function'&&M2.d3&&grafikFenster()")): s.evaluate(f"()=>{{schliesse();{x}}}"); s.wait_for_timeout(120); schau(n); s.evaluate("schliesse()")
+        for i in s.evaluate("[...Kampagne.folge(),8,9]"):
+            s.evaluate(f"()=>{{menue();if({i}!==8&&{i}!==9)einleitung({i})}}"); s.wait_for_timeout(60); schau(f'Einleitung {i + 1}'); s.evaluate(f"()=>{{schliesse();stand.lehre={0 if i in (1, 9) else 1};starte({i});for(let k=0;k<900&&!szene.fertig;k++)szene.schritt(1/60);szene.anzeige()}}"); s.wait_for_timeout(120); schau(f'Mission {i + 1}')
+            s.evaluate("()=>{if(szene===M2&&!szene.fertig){const o=M2.orte[0];if(o)M2.ortBlatt?M2.ortBlatt(o):0;M2.sel=new Set(M2.ameisen.slice(0,3));M2.leiste&&M2.leiste();M2.anzeige()}}"); schau(f'Auswahl {i + 1}'); s.evaluate("()=>{zeigeWahl(null);schliesse()}")
+        reste += ['Meldung: ' + x for x in s.evaluate(r"()=>[...new Set(_t)].filter(t=>/[äöüß„]|\b(und|der|das|ist|eine?|nicht|mit|von|Ameisen?|noch|auf|Zucker|kein|Volk|Stufe)\b/.test(t.replace(/Krümelvolk/g,'')))")]
+        c.close(); pruefe(not reste, f'{w}x{h} deutsch: {sorted(set(reste))[:25]}'); pruefe(not eng, f'{w}x{h} zu breit: {sorted(set(eng))[:25]}')
+    pruefe(not f, f)
+ALLE = [dateien, englisch, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, voelker, boden, nacht, rand, alarm, titel, lang, affe]
 if __name__ == '__main__':
     nur = sys.argv[1:]; srv = server(); u = f'http://127.0.0.1:{srv.server_port}/kruemelvolk/'; schlecht = 0
     with sync_playwright() as p:

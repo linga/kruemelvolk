@@ -24,7 +24,7 @@ def lauf(pw, art, geraet):
     name, w, h, touch = geraet; extra = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] if art == 'chromium' and '--gpu' not in sys.argv else []
     try: b = getattr(pw, art).launch(args=extra)
     except Exception: print(f'{art}: nicht installiert, übersprungen'); return False
-    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, **({'is_mobile': True} if touch and art != 'firefox' else {})); c.add_init_script('window.OHNE_TITEL=window.OHNE_REDE=1'); c.add_init_script("addEventListener('DOMContentLoaded',()=>{const e=document.createElement('style');e.textContent='#nestknopf{pointer-events:none}';document.head.append(e)})");  # hat einen eigenen Test in gruendlich.py
+    c = b.new_context(locale='de-DE', viewport={'width': w, 'height': h}, has_touch=touch, **({'is_mobile': True} if touch and art != 'firefox' else {})); c.add_init_script('window.OHNE_TITEL=window.OHNE_REDE=1'); c.add_init_script("addEventListener('DOMContentLoaded',()=>{const e=document.createElement('style');e.textContent='#nestknopf{pointer-events:none}';document.head.append(e)})");  # hat einen eigenen Test in gruendlich.py
     s = c.new_page(); s.set_default_timeout(45000); fehler = []
     s.on('pageerror', lambda e: fehler.append(str(e))); s.on('response', lambda r: r.status >= 400 and 'favicon' not in r.url and fehler.append(f'{r.status} {r.url}'))
     print(f'\n{art} {b.version} | {name} {w}x{h}'); s.goto(URL); s.wait_for_function(FERTIG); s.wait_for_timeout(500)

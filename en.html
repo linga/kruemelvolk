@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Krümelvolk</title>
+<meta name="description" content="Krümelvolk: real-time strategy with an ant colony for children aged 8 and up and for adults. Twenty missions, free play and an ant city in 3D. Free, no ads, playable offline.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#8ed0ea">
+<script>/* Sprache: gewählte Fassung, sonst nach dem Gerät. Deutsch ist index.html, Englisch en.html (gebaut mit tools/englisch.mjs) */(function(){var hier=document.documentElement.lang,q=/[?&]sprache=(de|en)/.exec(location.search),s=q&&q[1];try{if(q)localStorage.setItem('kv-sprache',s);else s=localStorage.getItem('kv-sprache')}catch(x){}if(s!=='de'&&s!=='en')s=hier==='de'&&navigator.language&&!/^de/i.test(navigator.language)?'en':hier;if(s!==hier)location.replace((s==='en'?'en.html':'index.html')+location.search+location.hash)})()</script>
+<script>/* Fehlt nach einem Netzfehler ein Teil des Spiels, einmal neu laden statt halb zu starten */addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT'||!t.src)return;var n=0;try{n=+sessionStorage.getItem('neu')||0;sessionStorage.setItem('neu',n+1)}catch(x){n=9}if(n<2)setTimeout(function(){location.reload()},900);else document.body.innerHTML='<p style="font:20px sans-serif;padding:30px">The game could not be loaded completely. Please check your internet connection and reload the page.</p>'},true)</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<canvas id="bild3d" hidden></canvas>
+<canvas id="bild" aria-label="Game board"></canvas>
+
+<div id="menue">
+  <h1>Krümelvolk</h1>
+  <p>One queen becomes a whole colony.</p>
+  <div id="stufen" role="group" aria-label="Difficulty"></div>
+  <div id="raeume"></div>
+  <div id="fuss"></div>
+  <div id="freiKnopf"></div>
+</div>
+
+<div id="spiel" hidden>
+  <div id="oben"><div id="werte"></div><div id="tasten"></div></div>
+  <div id="ziele"></div>
+  <canvas id="wetter" hidden aria-label="Weather chart: temperature and wind for the next 60 seconds"></canvas>
+  <div id="zoom" role="group" aria-label="Zoom"></div>
+  <button id="kompass" type="button" aria-label="Straighten the view" hidden></button>
+  <div id="alarm"></div>
+  <button id="nestknopf" type="button" aria-label="Go inside the nest" title="Go inside the nest (K key)" hidden></button>
+  <div id="lehrer" hidden><div class="bildnis"><img src="bilder/ratgeberin.webp" alt=""></div><div class="sprech"><b>Queen Amara</b><p aria-live="polite"></p><div class="fortschritt" hidden><i></i></div><div class="reihe"></div></div></div>
+  <div id="unten"><div id="hinweis" role="status"></div><div id="feldzeile" hidden><canvas id="mini" aria-label="Overview map"></canvas><div id="rechts"><div id="gruppen"></div><div id="info" hidden></div></div></div><button id="abwehr" type="button" hidden></button><div id="aktionen"></div></div>
+  <div id="wahl" hidden><h3></h3><p></p><div id="plan"></div><div id="menge"></div><div id="teile"></div><div id="wahlEnde"></div></div>
+</div>
+
+<div id="titel" hidden><div class="bild"></div><div class="links"><h1>Krümelvolk</h1><p>One queen becomes a whole colony. Gather, build, fight.</p><div class="knoepfe"></div></div><div class="fuss"></div></div>
+<div id="innen" role="dialog" aria-label="Inside the nest" hidden></div>
+<div id="fenster" class="fenster" hidden><div class="blatt" role="dialog" aria-modal="true"></div></div>
+
+<script src="version.js"></script>
+<script src="en/texte.js"></script>
+<script src="en/ton.js"></script>
+<script src="en/musik.js"></script>
+<script src="en/bild.js"></script>
+<script src="en/boden.js"></script>
+<script src="three.js"></script>
+<script src="en/welt3d.js"></script>
+<script src="en/felder.js"></script>
+<script src="en/mission2.js"></script>
+<script src="en/bauten.js"></script>
+<script src="en/steuer.js"></script>
+<script src="en/grabhilfe.js"></script>
+<script src="en/mission3.js"></script>
+<script src="en/frei.js"></script>
+<script src="en/mission5.js"></script>
+<script src="en/schnitt3d.js"></script>
+<script src="en/spiel.js"></script>
+<script src="en/volk.js"></script>
+<script src="en/nest.js"></script>
+<script src="en/nestleben.js"></script>
+<script src="en/stadt.js"></script>
+<script src="en/zeit.js"></script>
+<script src="en/kampf.js"></script>
+<script src="en/jagd.js"></script>
+<script src="en/tausch.js"></script>
+<script src="en/einzeln.js"></script>
+<script src="en/sicht.js"></script>
+<script src="en/wege.js"></script>
+<script src="en/angriff.js"></script>
+<script src="en/duefte.js"></script>
+<script src="en/gelaende.js"></script>
+<script src="en/alarm.js"></script>
+<script src="en/abwehr.js"></script>
+<script src="en/rundgang.js"></script>
+<script src="en/selbsttest.js"></script>
+<script src="en/app.js"></script>
+<script src="en/kampagne.js"></script>
+<script src="en/geschichte.js"></script>
+<script src="en/geschichte2.js"></script>
+<script src="en/geschichte3.js"></script>
+<script src="en/nestplan.js"></script>
+<script src="en/szenen.js"></script>
+<script src="en/altern.js"></script>
+<script src="en/knobelmass.js"></script>
+<script src="en/knobel.js"></script>
+<script src="en/ratgeber.js"></script>
+<script src="en/sammelbuch.js"></script>
+<script src="en/titel.js"></script>
+<script src="en/vorspann.js"></script>
+</body>
+</html>

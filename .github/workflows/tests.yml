@@ -23,5 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - run: npm i --no-save acorn@8 && node tools/englisch.mjs pruefen  # Texte geändert? tools/englisch.json ergänzen, dann: node tools/englisch.mjs bauen
+        if: matrix.lauf == 'release.py'
       - run: pip install playwright && playwright install --with-deps ${{ matrix.browser }}
       - run: python tests/${{ matrix.lauf }}

@@ -13,10 +13,14 @@ Zwanzig Missionen durch ein Ameisenjahr, erzählt in fünf Kapiteln. Siebzehn da
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.6.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.7.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
+
+## Sprachen
+Deutsch (`index.html`) und Englisch (`en.html`). Beim ersten Start entscheidet das Gerät, danach der Knopf DE/EN im Titelbild oder unter „Mehr“. Beide Fassungen teilen sich den Spielstand.
+Geschrieben wird nur die deutsche Fassung. `en.html` und `en/` baut `tools/englisch.mjs` daraus mit den Übersetzungen in `tools/englisch.json`. Nach jeder Textänderung: `npm i --no-save acorn@8`, `node tools/englisch.mjs liste` zeigt fehlende Texte in `tools/neu.txt`, dann `node tools/englisch.mjs bauen`. Der Test in GitHub meldet, wenn etwas fehlt.
 
 ## Missionen im Überblick
 - Mission 1: Durch die Erde wischen markiert Felder zum Graben, Antippen hebt eine Markierung auf. Hungrige Larven antippen.
