@@ -13,7 +13,7 @@ Zwanzig Missionen durch ein Ameisenjahr, erzählt in fünf Kapiteln. Siebzehn da
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.5.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.6.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -138,6 +138,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `geschichte.js` | Figuren, Gespräche (`Rede`), Baukasten `mission()` und die Missionen 10 bis 14, `Erbe` (Kämpferinnen ziehen mit) |
 | `geschichte2.js` | Missionen 15 bis 18: Igel, Picknick, Flut, Läusekarawane |
 | `geschichte3.js` | Kapitel „Ein neues Jahr“: Ida wächst, fliegt und gründet ihr Volk |
+| `nestplan.js` | Kammern im Nest selbst platzieren (freiwillig) |
 | `szenen.js` | Szenen aus dem Tierleben: Räuber packen und fressen Beute, Gefallene kippen um |
 | `altern.js` | Altern der Arbeiterinnen in der Ameisenstadt (Schalter, am Anfang aus) |
 | `knobel.js`, `knobelmass.js` | Knobelaufgaben und Karte des Tages; die Medaillengrenzen misst `tests/knobelmass.py` |
@@ -148,6 +149,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `rundgang.js` | Einführung in der Ameisenstadt |
 | `app.js` | Offline-Speicher, Spielstand als Datei, Vollbild, Fehler abfangen |
 | `ui.css` | Aussehen der Oberfläche (Farben, Knöpfe, Titelbild), liegt über `style.css` |
+| `vorspann.js` | Lebendes Titelbild und Vorspann, beides aus dem echten Spiel |
 | `titel.js` | Titelbildschirm |
 | `version.js` | Versionsnummer, einzige Stelle zum Hochzählen |
 | `sw.js`, `manifest.webmanifest` | Installierbare App, offline |
