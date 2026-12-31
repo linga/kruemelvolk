@@ -210,7 +210,26 @@ def englisch(b, u):
         reste += ['Meldung: ' + x for x in s.evaluate(r"()=>[...new Set(_t)].filter(t=>/[äöüß„]|\b(und|der|das|ist|eine?|nicht|mit|von|Ameisen?|noch|auf|Zucker|kein|Volk|Stufe)\b/.test(t.replace(/Krümelvolk/g,'')))")]
         c.close(); pruefe(not reste, f'{w}x{h} deutsch: {sorted(set(reste))[:25]}'); pruefe(not eng, f'{w}x{h} zu breit: {sorted(set(eng))[:25]}')
     pruefe(not f, f)
-ALLE = [dateien, englisch, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, voelker, boden, nacht, rand, alarm, titel, lang, affe]
+def sehen(b, u):
+    """Sehen und Lesen: Farben bleiben bei Rot-Grün-Schwäche verschieden, große Schrift passt in beiden Sprachen auf jeden Bildschirm, beides wird gemerkt und geht ohne Spuren wieder aus."""
+    f = []; c = b.new_context(viewport={'width': 390, 'height': 780}, has_touch=True); s = seite(c, f, u)
+    vor = s.evaluate("JSON.stringify([FARBE,VOELKER.map(v=>v.f)])"); s.evaluate("App.mehr()"); s.get_by_role('button', name='Sehen und Lesen').click(); s.get_by_role('button', name='Gut unterscheidbar').click(); s.get_by_role('button', name='Groß', exact=True).click(); s.get_by_role('button', name='Fertig', exact=True).click(); s.reload(); s.wait_for_function("typeof Sehen!=='undefined'")
+    pruefe(s.evaluate("Sehen.klar()&&Sehen.gross()&&document.body.className.includes('klar')&&FARBE.eiweiss==='#0a6fc2'"), 'nicht gemerkt')
+    # Machado 2009, volle Rot-Grün-Schwäche (Deuteranopie, Protanopie); Abstand grob in Lab
+    ab = s.evaluate("""()=>{const M={deu:[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.01182,.04294,.968881]],pro:[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]]};const lin=h=>[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});const lab=c=>{const [r,g,b]=c.map(v=>Math.min(1,Math.max(0,v))),q=v=>v>.008856?Math.cbrt(v):7.787*v+16/116,X=q((.4124*r+.3576*g+.1805*b)/.9505),Y=q(.2126*r+.7152*g+.0722*b),Z=q((.0193*r+.1192*g+.9505*b)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]};const T=Sehen.TON,V=Sehen.VOLK,P=[[FARBE.zucker,FARBE.eiweiss],[T['#7ddc4a'],T['#ff4d3d']],[T['#4c9a22'],T['#c22a1e']],[T['#3d7a1c'],T['#b3261e']],[V.Angreifer[1],V.Schlaue[1]],[V.Angreifer[1],V.Sammler[1]],[V.Sammler[1],V.Schlaue[1]],[T['#3fae2a'],V.Angreifer[1]]];const o=[];for(const m in M)for(const [x,y] of P){const d=[x,y].map(h=>{const l=lin(h);return lab(M[m].map(z=>z[0]*l[0]+z[1]*l[1]+z[2]*l[2]))});o.push([m,x,y,Math.round(Math.hypot(...d[0].map((v,i)=>v-d[1][i])))])}return o}"""); print('          kleinster Abstand', min(x[3] for x in ab)); pruefe(all(x[3] >= 35 for x in ab), f'zu ähnlich: {[x for x in ab if x[3] < 35]}')
+    s.evaluate("()=>{stand.sehen={farben:'natur',schrift:'normal'};Sehen.setze()}"); pruefe(s.evaluate("JSON.stringify([FARBE,VOELKER.map(v=>v.f)])") == vor and not s.evaluate("Object.keys(Object.getOwnPropertyDescriptors(g)).length"), 'Farben kehren nicht zurück'); c.close()
+    alle = []
+    for sprache in ('index.html', 'en.html'):
+        for w, h, t in ((360, 640, True), (740, 360, True), (1280, 720, False)):
+            c = b.new_context(locale='de-DE' if sprache[0] == 'i' else 'en-US', viewport={'width': w, 'height': h}, has_touch=t); s = seite(c, f, u + sprache); eng = []; s.evaluate("()=>{stand.sehen={farben:'klar',schrift:'gross'};Sehen.setze()}")
+            def schau(wo): eng.extend(f'{wo}: {x}' for x in s.evaluate("()=>[...document.querySelectorAll('button,h2,h3,#hinweis,#werte .wert')].filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);if(!r.width||st.visibility==='hidden')return false;return (e.scrollWidth>e.clientWidth+2&&st.overflowX!=='auto'&&e.clientWidth>0)||((r.left<-2||r.right>innerWidth+2)&&!e.closest('.optreihe,#raeume,.sammlung,#aktionen'))}).map(e=>e.textContent.trim().slice(0,50)+' '+e.scrollWidth+'>'+e.clientWidth)"))
+            for n, x in (('Titel', "Titel.auf()"), ('Menü', "Titel.zu();menue()"), ('Mehr', "App.mehr()"), ('Sehen', "Sehen.fenster()"), ('Buch', "buch()"), ('Stadt', "Stadt.wahl()"), ('Frei', "Frei.wahl()"), ('Knobeln', "Knobel.auf()"), ('Tag', "Knobel.tagesfenster()")): s.evaluate(f"()=>{{schliesse();{x}}}"); s.wait_for_timeout(100); schau(n); s.evaluate("schliesse()")
+            for i in s.evaluate("[...Kampagne.folge(),8,9]"):
+                s.evaluate(f"()=>{{stand.lehre=stand.rundgang=1;starte({i});if(szene===M2){{M2.zucker=M2.eiweiss=999}}for(let k=0;k<240&&!szene.fertig;k++)szene.schritt(1/60);szene.anzeige()}}"); s.wait_for_timeout(100); schau(f'Mission {i + 1}')
+            c.close(); alle.extend(f'{sprache} {w}x{h} {x}' for x in sorted(set(eng)))
+    pruefe(not alle, alle[:30])
+    pruefe(not f, f)
+ALLE = [dateien, englisch, sehen, netz, offline, alt, kaputt, ohnespeicher, datei, grafik, musik, bedienung, heer, jagd, trupps, rundgang, natur, voelker, boden, nacht, rand, alarm, titel, lang, affe]
 if __name__ == '__main__':
     nur = sys.argv[1:]; srv = server(); u = f'http://127.0.0.1:{srv.server_port}/kruemelvolk/'; schlecht = 0
     with sync_playwright() as p:

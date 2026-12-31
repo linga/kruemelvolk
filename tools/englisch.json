@@ -2263,5 +2263,14 @@
 "Alles in Ordnung!": "Everything Is Fine!",
 "Da stimmt etwas nicht": "Something Is Wrong",
 "Zum Spiel": "To the Game",
-"Bericht kopieren": "Copy Report"
+"Bericht kopieren": "Copy Report",
+"Sehen und Lesen": "Seeing and Reading",
+"<h2>Sehen und Lesen</h2><div id=\"sehopt\"></div>": "<h2>Seeing and Reading</h2><div id=\"sehopt\"></div>",
+"Farben": "Colours",
+"Wie in der Natur": "Natural",
+"Gut unterscheidbar": "Easy to tell apart",
+"Schrift": "Text",
+"„Gut unterscheidbar“ hilft, wenn Rot und Grün ähnlich aussehen: Dann nimmt das Spiel Blau und Orange.": "“Easy to tell apart” helps if red and green look similar to you: the game then uses blue and orange.",
+"float lg = fract((vW.x{1}) / 26.); diffuseColor.a *= mix(.3, 1.1, smoothstep(.0, .12, lg) * (1. - smoothstep(.56, .68, lg)));": null,
+"/Andika/": null
 }

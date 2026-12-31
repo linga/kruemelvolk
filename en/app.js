@@ -6,7 +6,7 @@ const App = {
   neu: false, fehler: 0, seit: 0,
   mehr() {
     const b = fenster('<h2>More</h2><div class="liste" id="mehrliste"></div>', [['Back', null, 'haupt']]), e = b.querySelector('#mehrliste'), z = (t, f) => knopf(e, t, f);
-    z('Deutsch', () => this.sprache()); if (M2.d3) z('Graphics', grafikFenster); if (document.fullscreenEnabled) z('Full screen on or off', () => { schliesse(); this.vollbild(); }); z('Save game to a file', () => this.export()); z('Load game from a file', () => this.import()); z('Delete saved game', () => this.loesche()); z('Test Device', () => { schliesse(); Selbsttest.start(); }); z('About the Game', () => this.ueber());
+    z('Deutsch', () => this.sprache()); z('Seeing and Reading', () => Sehen.fenster(() => this.mehr())); if (M2.d3) z('Graphics', grafikFenster); if (document.fullscreenEnabled) z('Full screen on or off', () => { schliesse(); this.vollbild(); }); z('Save game to a file', () => this.export()); z('Load game from a file', () => this.import()); z('Delete saved game', () => this.loesche()); z('Test Device', () => { schliesse(); Selbsttest.start(); }); z('About the Game', () => this.ueber());
   },
   /* Beide Fassungen teilen sich den Spielstand */
   sprache() { sichern(); location.href = (document.documentElement.lang === 'en' ? 'index.html?sprache=de' : 'en.html?sprache=en'); },
