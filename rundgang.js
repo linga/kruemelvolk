@@ -2,6 +2,31 @@
 /* ================= Rundgang: Einführung in der Ameisenstadt =================
    Zeigt zum Mitmachen, was über die Einführung in Mission 2 hinausgeht: umsehen, Rahmen, Jagd, Duft, Zeitalter, Bauen, Kampfmodus, Heilen, Trupps.
    t = Text, an = Vorbereitung, ok = geschafft?, css = Knopf hervorheben, weiter = braucht einen Knopf. */
+/* Übung „eine Ameise, dann alle im Umkreis“, für beide Einführungen. Ein paar Arbeiterinnen stellen sich auf und bleiben stehen. */
+const Tippuebung = {
+  schar: [], seit: 0,
+  auf(G, x, y) {
+    G.abwaehlen(); while (G.ameisen.filter(a => a.k === 'arb' && (a.st === 'nest' || a.st === 'kampf' || a.st === 'wache')).length < 7) G.neueAmeise(); const l = this.schar = G.ameisen.filter(a => a.k === 'arb' && (a.st === 'nest' || a.st === 'kampf' || a.st === 'wache')).slice(0, 7), p = G.schiebeRaus([x, y], 60); G.leise = true; G.ordne(l, { x: p[0], y: p[1] }); G.leise = false; G.marken = []; this.seit = performance.now();
+    l.forEach((a, i) => { const w = i * 1.05, r = i ? 52 : 0; a.x = a.zx = p[0] + Math.cos(w) * r; a.y = a.zy = p[1] + Math.sin(w) * r; a.a = w + 2; a.h3 = undefined; }); this.halt(); G.abwaehlen(); G.erst.eine = 1; cam.z = clamp(cam.z, 1.05, 1.5); this.ort = p; this.blick(G); Anzeige.bis = 0; Anzeige.zeige('', false); $('#spiel').classList.add('uebung');
+  },
+  /* Freier Platz nah am Nest: nichts daneben, worauf man aus Versehen tippt */
+  platz(G) { let b = null, bw = -1e9; for (const R of [215, 270, 330]) for (let w = 0; w < TAU; w += .35) { const p = [G.nest.x + Math.cos(w) * R, G.nest.y + Math.sin(w) * R]; if (p[0] < 200 || p[1] < 200 || p[0] > G.W - 200 || p[1] > G.H - 200) continue; let d = 260; for (const o of [...G.orte, ...G.posten, ...G.gegner]) d = Math.min(d, Math.hypot(o.x - p[0], o.y - p[1])); for (const h of G.hind) d = Math.min(d, Math.hypot(h.x - p[0], h.y - p[1]) - h.r); const v = Math.min(d, 170) - R * .1; if (v > bw) { bw = v; b = p; } } return b || [G.nest.x + 230, G.nest.y]; },
+  /* Die Ameisen stehen in der Mitte zwischen der Karte der Königin und den Knöpfen */
+  blick(G) {
+    const [x, y] = this.ort, e = $('#lehrer').getBoundingClientRect(), a = $('#aktionen').getBoundingClientRect(), neben = vh < 480 || (e.right < vw * .62 && vw < 1000), zx = neben ? (e.right + vw) / 2 : vw / 2, unten = (a.height ? a.top : vh - 90) - (neben ? 10 : 84), oben = neben ? 60 : vw < 1000 ? e.bottom + 10 : 200, zy = clamp((oben + unten) / 2, 90, vh - 100);
+    cam.x = x; cam.y = y; for (let i = 0; i < 3; i++) { G.grenzen(); const q = schirm(x, y, 0), u = welt(q[0], q[1]), v = welt(q[0] - zx + q[0], q[1] - zy + q[1]); cam.x += (v[0] - u[0]); cam.y += (v[1] - u[1]); } G.grenzen();
+  },
+  halt() { for (const a of this.schar) if (!a.tot && a.zx !== undefined) { a.st = 'wache'; a.t = 9; } },
+  ende(G) { $('#spiel').classList.remove('uebung'); const l = this.schar.filter(a => !a.tot && G.ameisen.includes(a)); this.schar = []; if (l.length) G.heimRufen(l); /* gleich am Nest, dort geht es weiter */ l.forEach((a, i) => { const w = i * .9; a.st = 'nest'; a.tr = a.neu = null; a.b = G.nest; a.x = a.zx = G.nest.x + Math.cos(w) * 58; a.y = a.zy = G.nest.y + Math.sin(w) * 50; a.h3 = undefined; }); G.abwaehlen(); },
+  schritte(G) {
+    return [
+      { t: 'Tippe auf eine Ameise. Dann ist nur diese eine gewählt, und ein gelber Pfeil hüpft über ihr.', an: () => this.auf(G, ...this.platz(G)), finger: 1, sorge: () => this.halt(), ok: () => G.sel.size === 1 || G.doppelT > this.seit },
+      { t: 'Jetzt tippe zweimal schnell. Dann sind alle gleichen Ameisen im Umkreis gewählt. Bei dreimal sind es alle im Bild.', finger: 2, an: () => requestAnimationFrame(() => this.schar.length && this.blick(G)), sorge: () => this.halt(), ok: () => G.doppelT > this.seit && G.sel.size > 1 }
+    ];
+  },
+  male(G) { const s = Rundgang.i >= 0 ? Rundgang.plan[Rundgang.i] : G.lehre >= 0 && G.lp && G.lp[G.lehre], a = this.schar[0]; if (s && s.finger && a && !a.tot) Grabhilfe.tippen(a.x, a.y, s.finger); }
+};
+{ const alt = M2.zusatz; M2.zusatz = function () { alt.call(this); Tippuebung.male(this); }; }
 const Rundgang = {
   i: -1, plan: null,
   start() {
@@ -9,7 +34,8 @@ const Rundgang = {
     G.erst.spur = 1; G.jagdT = 1e9; this.gefahr = G.gefahrT; G.gefahrT = 1e9; this.alt = { ...Stadt.opt() }; while (G.ameisen.length < 14) G.neueAmeise(); G.zucker = Math.max(G.zucker, 90); G.eiweiss = Math.max(G.eiweiss, 30);
     this.plan = [
       { t: mausOder('Willkommen in deiner Ameisenstadt! Schau dich um: Fahre mit der Maus an den Rand des Spielfelds. Dann zeigt ein Pfeil, wohin die Karte läuft.', 'Willkommen in deiner Ameisenstadt! Schau dich um: Ziehe mit einem Finger über die Karte. Mit zwei Fingern kommst du näher heran.'), an: () => { this.c = [cam.x, cam.y, cam.z]; }, ok: () => Math.hypot(cam.x - this.c[0], cam.y - this.c[1]) > 260 || Math.abs(cam.z / this.c[2] - 1) > .35 },
-      { t: mausOder('Gut! Wähle jetzt mehrere Ameisen am Nest aus: Halte die linke Maustaste und ziehe einen Rahmen um sie.', 'Gut! Wähle jetzt mehrere Ameisen am Nest aus: Halte den Finger kurz still. Ziehe dann einen Rahmen um sie.'), an: () => { this.schau(G.nest.x, G.nest.y); G.abwaehlen(); }, ok: () => G.sel.size >= 3 },
+      ...Tippuebung.schritte(G),
+      { t: mausOder('Sehr gut! So wählst du verschiedene Ameisen am Nest aus: Halte die linke Maustaste und ziehe einen Rahmen um sie.', 'Sehr gut! So wählst du verschiedene Ameisen am Nest aus: Halte den Finger kurz still. Ziehe dann einen Rahmen um sie.'), an: () => { Tippuebung.ende(G); this.schau(G.nest.x, G.nest.y); }, ok: () => G.sel.size >= 3 },
       { t: 'Da krabbelt eine Käferlarve. Tippe auf sie! Deine Ameisen jagen sie und tragen die Beute gleich heim. Das gibt Eiweiß.', an: () => tier('larve'), ok: () => weg(), sorge: () => { if (weg()) return; const n = G.ameisen.filter(a => a.foe === this.tier || (G.spurVon(a) || {}).foe === this.tier).length; if (n && n < 4) { const l = G.ameisen.filter(a => a.st === 'nest').slice(0, 4 - n); if (l.length) G.los(l, { foe: this.tier }); } } },
       { t: 'Siehst du die Straßen? Jede Ameise legt Duft ab. Laufen viele, wird die Straße kräftig. Läuft niemand mehr, verfliegt sie.', weiter: true, an: () => { G.abwaehlen(); this.schau(G.nest.x, G.nest.y); } },
       { t: 'Dein Volk kann in ein neues Zeitalter kommen. Tippe doppelt auf dein Nest. Drinnen drückst du „Nächstes Zeitalter“.', an: () => { G.zucker = Math.max(G.zucker, 60); G.eiweiss = Math.max(G.eiweiss, 20); }, css: () => Innen.offen ? '#innen .detail .haupt' : null, ok: () => G.geplant() > 1 && !Innen.offen, innen: true },
@@ -32,7 +58,7 @@ const Rundgang = {
     if (this.i < 0 || szene !== M2) return; const p = this.plan[this.i]; if (p.sorge) p.sorge(); if (p.ok && p.ok()) { Ton.spiel('futter'); return this.zeige(this.i + 1); } const t = this.text(p); if (t !== this.tx) { this.tx = t; $('#lehrer p').textContent = t; }
     const w = this.hilf || (typeof p.css === 'function' ? p.css() : p.css), e = w && document.querySelector(w); document.querySelectorAll('.zeig').forEach(q => q !== e && q.classList.remove('zeig')); if (e) e.classList.add('zeig');
   },
-  ende(still) { if (this.i < 0) return; this.i = -1; this.plan = null; $('#lehrer').hidden = true; $('#spiel').classList.remove('rundgang'); document.querySelectorAll('.zeig').forEach(q => q.classList.remove('zeig')); M2.gefahrT = 90; M2.jagdT = 3; stand.rundgang = 1; sichern(); if (!still) Ton.spiel('sieg'); }
+  ende(still) { if (this.i < 0) return; if (Tippuebung.schar.length) Tippuebung.ende(M2); this.i = -1; this.plan = null; $('#lehrer').hidden = true; $('#spiel').classList.remove('rundgang'); document.querySelectorAll('.zeig').forEach(q => q.classList.remove('zeig')); M2.gefahrT = 90; M2.jagdT = 3; stand.rundgang = 1; sichern(); if (!still) Ton.spiel('sieg'); }
 };
 { const alt = M2.anzeige; M2.anzeige = function () { alt.call(this); Rundgang.takt(); }; const tu = M2.tu; M2.tu = function (id) { const r = tu.call(this, id); if (id === 'k_heil') Rundgang.geheilt = true; return r; }; const m = menue; menue = function () { Rundgang.ende(true); m(); }; }
 setInterval(() => { if (Rundgang.i >= 0 && Innen.offen) Rundgang.takt(); }, 200);

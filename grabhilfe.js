@@ -31,6 +31,8 @@ const Grabhilfe = {
     if (t > .5) { g.save(); g.globalAlpha = an * .9; g.fillStyle = 'rgba(255,250,225,.42)'; g.fillRect(p.c * Z, p.r * Z, w * Z, h * Z); this.gitter({ c: p.c, r: p.r, w, h }, '#fffdf4', [7, 5]); if (voll) { let n = voll; const je = art === 'vorrat' ? 4 : 1; for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { const k = Math.min(je, n); n -= k; if (k > 0) this.inhalt(art, p.c + c, p.r + r, k); } } g.restore(); }
     const [a, b] = schirm(x, y); this.finger(a, b, druck, an);
   },
+  /* Hand tippt n-mal kurz hintereinander auf einen Punkt der Karte */
+  tippen(x, y, n) { const t = uhr % 2.1, i = (t - .55) / .3, druck = i >= 0 && i < n && i % 1 < .55, [a, b, c] = schirm(x, y, 6); if (c >= 1) return; this.finger(a, b, druck, clamp(Math.min(t * 4, (2.1 - t) * 4), 0, 1)); if (n > 1) this.schild(a + 46, b - 52, [`${n}× tippen`], '#2b1a17', 16); },
   gitter(p, f, strich) { g.strokeStyle = f; g.lineWidth = 1.6; g.beginPath(); for (let c = 1; c < p.w; c++) { g.moveTo((p.c + c) * Z, p.r * Z); g.lineTo((p.c + c) * Z, (p.r + p.h) * Z); } for (let r = 1; r < p.h; r++) { g.moveTo(p.c * Z, (p.r + r) * Z); g.lineTo((p.c + p.w) * Z, (p.r + r) * Z); } g.stroke(); g.lineWidth = 4; if (strich) g.setLineDash(strich); g.strokeRect(p.c * Z, p.r * Z, p.w * Z, p.h * Z); g.setLineDash([]); },
   /* Hand wischt an einer Liste von Feldern entlang und zieht eine leuchtende Spur */
   spur(felder) {
