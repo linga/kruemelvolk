@@ -13,7 +13,7 @@ const M5 = {
     Anzeige.baue([['brut', ICON.brut, 'in Sicherheit'], ['frei', ICON.ameise, 'frei / alle'], ['wasser', ICON.wasser, 'Wasser']]); const a = $('#aktionen'); this.kDicht = knopf(a, `${ICON.fahne}<span>Eingang abdichten</span><small>3 Ameisen</small>`, () => this.abdichten(), 'kachel'); this.kAlle = knopf(a, `${ICON.heim}<span>Alle zurückrufen</span><small>Aufträge löschen</small>`, () => { for (const o of this.auftraege.slice()) this.ende(o); Anzeige.meldung('Alle Ameisen sind frei.'); }, 'kachel');
     $('#ziele').hidden = true; fortschritt(0); this.karteAlt = ''; this.karte();
   },
-  passe() { M3.passe.call(this); }, grenzen() { M3.grenzen.call(this); }, frei(c, r) { return (c === EIN && r === -1) || this.graben.has(this.k(c, r)); },
+  passe() { M3.uebersicht.call(this); }, grenzen() { M3.grenzen.call(this); }, frei(c, r) { return (c === EIN && r === -1) || this.graben.has(this.k(c, r)); },
   freie() { return this.volk.filter(a => !a.auf && !a.trag && !a.dicht).length; },
   sicher(q) { return q.r + q.h - 1 < this.OBEN; },
   gerettet() { let n = 0; for (const q of this.kammern) if (this.sicher(q)) n += q.brut; return n; },

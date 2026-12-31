@@ -225,7 +225,7 @@ def neuland(b, u):
 def graben(b, u):
     """Graben erklärt sich selbst: Hand macht es vor, das Vorgemachte klappt wirklich, Tippen legt einen Kasten hin, Ecken und Mitte lassen sich ziehen, zu klein und falsch werden erklärt."""
     for stufe in ('entdecker', 'forscher', 'meister'):
-        for w, h in ((390, 780), (800, 370)):
+        for w, h in ((390, 780), (800, 370), (1100, 520)):
             c = b.new_context(viewport={'width': w, 'height': h}, has_touch=True); f = []; s = seite(c, f, u); s.evaluate("q=>{stand.lehre=stand.rundgang=1;stand.stufe=q in STUFEN?q:Object.keys(STUFEN)[1];starte(0)}", stufe); s.wait_for_timeout(500)
             def wisch(l):
                 q = s.evaluate('l=>l.map(q=>schirm(q[0]*Z,q[1]*Z))', l); s.mouse.move(*q[0]); s.mouse.down(); [s.mouse.move(*v, steps=4) for v in q[1:]]; s.mouse.up(); s.wait_for_timeout(120)
@@ -240,7 +240,10 @@ def graben(b, u):
                     pruefe(q['vor'], 'Hand fehlt'); x, y = q['c'], q['r']; s.wait_for_timeout(300)
                     wisch([(x + 1.5, y + .5)]); p = s.evaluate('M3.plan'); pruefe(p and p['w'] == 3 and p['h'] == 2, f'Tippen: {p}'); pruefe(stufe == 'meister' or 'zu klein' in s.locator('#planleiste p').inner_text(), 'zu klein')
                     wisch([(p['c'] + 3, p['r'] + 2), (p['c'] + 3.5, p['r'] + 2.5)]); n = s.evaluate('M3.plan'); pruefe([n['c'], n['r'], n['w'], n['h']] == [p['c'], p['r'], 4, 3], f'Ecke: {p} {n}')
-                    wisch([(n['c'] + 1.5, n['r'] + 1.5), (n['c'] + 1.5, n['r'] + 7.5)]); m = s.evaluate('M3.plan'); pruefe(m['r'] == n['r'] + 6 and m['w'] == 4 and m['h'] == 3 and 'geht es nicht' in s.locator('#planleiste p').inner_text(), f'Mitte: {n} {m}'); s.locator('#planleiste button', has_text='Neu').click(); pruefe(s.evaluate('!M3.plan'), 'Neu')
+                    wisch([(n['c'] + 1.5, n['r'] + 1.5), (n['c'] + 1.5, n['r'] + 7.5)]); m = s.evaluate('M3.plan'); pruefe(m['r'] == n['r'] + 6 and m['w'] == 4 and m['h'] == 3 and 'Falsche Erde' in s.locator('#planleiste p').inner_text(), f'Mitte: {n} {m}'); s.locator('#planleiste button', has_text='Neu').click(); pruefe(s.evaluate('!M3.plan'), 'Neu')
+                s.wait_for_timeout(1500); z = s.evaluate("(()=>{const l=document.querySelector('#aktionen').getBoundingClientRect().top,e=document.querySelector('#lehrer').getBoundingClientRect();let n=0,m=0;for(const q of M3.zone()){const [c,r]=q.split(',').map(Number),[x,y]=schirm((c+.5)*Z,(r+.5)*Z);n++;if(x<0||x>vw||y>l-6||y<0||(x<e.right&&y<e.bottom))m++}return [n,m]})()"); pruefe(z[0] >= 12 and z[1] == 0, f'{w}x{h} Auftrag {i}: Erde verdeckt {z}')
+                if i == 2 and stufe != 'meister':  # Rückmeldung vom 31.12.: schmaler Kasten am rechten Rand
+                    z = s.evaluate("[...M3.zone()].map(q=>q.split(',').map(Number)).sort((a,b)=>b[0]-a[0]||a[1]-b[1])[0]"); wisch([(z[0] + .5, z[1] + .3), (z[0] + .5, min(15.6, z[1] + 3.6))]); n = s.evaluate('({...M3.plan,g:M3.grund(M3.plan)})'); pruefe(n['w'] == 2 and not n['g'], f'schmaler Kasten: {n}')
                 wisch([(q['c'] + .5, q['r'] + .5), (q['c'] + q['w'] - .5, q['r'] + q['h'] - .5)]); n = s.evaluate('M3.plan'); pruefe(n and all(n[k] == q[k] for k in 'crwh'), f'{stufe} {w} Kasten {i}: {q} {n}'); s.locator('#planleiste .haupt').click(); pruefe(s.evaluate('M3.kammern.length') == i + 2, f'nicht gebaut {i}')
                 if i == 1: s.evaluate("(()=>{while(M3.zahl('grab'))M3.teile('grab',-1);M3.anzeige()})()"); pruefe('niemand gräbt' in s.locator('#lehrer p').inner_text() and s.evaluate("M3.kacheln.grab.d.lastChild.classList.contains('zeig')"), 'niemand gräbt'); s.evaluate("(()=>{for(let i=0;i<6;i++)M3.teile('grab',1)})()"); pruefe('niemand' not in s.locator('#lehrer p').inner_text(), 'Hinweis bleibt')
                 s.evaluate("(()=>{for(let i=0;i<60*200&&!M3.kannPlanen()&&M3.auf[M3.i];i++){M3.essen=Math.max(M3.essen,15);M3.fisch=null;M3.schritt(1/60)}M3.anzeige()})()")
