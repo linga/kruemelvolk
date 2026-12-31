@@ -48,9 +48,9 @@ FREI.karten.push('kundschafterin');
    Wer im Kampf fällt, ist oft nur verletzt. Eine Ameise in der Nähe trägt sie heim, dort wird sie gesund. Matabele-Ameisen in Afrika tun das wirklich. */
 const Sani = {
   ZEIT: 50,
-  stirbt(G, a) {
-    a.tot = true; if (G.nr >= 8 && G.wunde.length < 14 && Math.random() < { entdecker: .7, normal: .45, meister: .3 }[stand.stufe]) { G.wunde.push({ x: a.x, y: a.y, k: a.k, a: a.a, t: this.ZEIT, von: null, an: false }); if (!G.erst.wund) { G.erst.wund = 1; Anzeige.meldung('Eine Ameise ist verletzt. Ihre Schwestern tragen sie heim, wenn kein Feind in der Nähe ist.', false, 6); } return; }
-    G.verloren++; G.leiche(a.x, a.y); G.texte.push({ x: a.x, y: a.y, t: .8, s: '✕', f: '#b3261e' });
+  stirbt(G, a, imMaul) {
+    a.tot = true; if (G.nr >= 8 && G.wunde.length < 14 && Math.random() < { entdecker: .7, normal: .45, meister: .3 }[stand.stufe]) { Szenen.faellt(G, a.x, a.y, a.a, 'ameise', { k: a.k, sorte: G.d3 && G.sorteVon(a) }); G.wunde.push({ ab: uhr + 1.05, x: a.x, y: a.y, k: a.k, a: a.a, t: this.ZEIT, von: null, an: false }); if (!G.erst.wund) { G.erst.wund = 1; Anzeige.meldung('Eine Ameise ist verletzt. Ihre Schwestern tragen sie heim, wenn kein Feind in der Nähe ist.', false, 6); } return; }
+    G.verloren++; if (!imMaul) { Szenen.faellt(G, a.x, a.y, a.a, 'ameise', { k: a.k, sorte: G.d3 && G.sorteVon(a) }); G.leiche(a.x, a.y); } G.texte.push({ x: a.x, y: a.y, t: .8, s: '✕', f: '#b3261e' });
   },
   takt(G, dt) {
     if (!G.wunde.length) return; const such = (this.sT = (this.sT || 0) - dt) <= 0; if (such) this.sT = .5;
