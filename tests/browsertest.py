@@ -52,6 +52,7 @@ def lauf(pw, art, geraet):
     def mission3():
         s.evaluate('menue()'); klick('.raum[data-i="2"]'); klick('#fenster .haupt'); klick('#fenster .haupt'); s.wait_for_timeout(300); f = s.evaluate('M3.auf[0].felder') // 2; zieh([(9, 2), (8 + f, 3)]); klick('#planleiste .haupt'); klick('.beruf[data-job=grab] button:last-child'); vor(40); pruefe(s.evaluate('M3.i') == 1, 'Kammer nicht fertig')
         for _ in range(4):
+            s.wait_for_function('!M3.ziel')  # Kamera steht
             p = s.evaluate("(()=>{const A=M3.auf[M3.i];for(let h=2;h<=5;h++)if(A.felder%h===0)for(let r=1;r+h<=16;r++)for(let c=0;c+A.felder/h<=16;c++){const p={c,r,w:A.felder/h,h};if(!M3.pruefe(p)&&!M3.verbaut(p))return p}})()"); pruefe(p, 'kein Platz'); zieh([(p['c'], p['r']), (p['c'] + p['w'] - 1, p['r'] + p['h'] - 1)]); klick('#planleiste .haupt'); s.evaluate("(()=>{while(M3.zahl('futter')>8)M3.teile('futter',-1);while(M3.zahl('frei'))M3.teile(M3.zahl('pflege')<6?'pflege':'futter',1)})()"); vor(45)
         bild('m3'); pruefe(s.evaluate('M3.i') == 5, 'nicht alle Kammern'); [vor(20) for _ in range(12) if not s.evaluate("(()=>{while(M3.zahl('frei'))M3.teile(M3.zahl('pflege')<10?'pflege':'futter',1);return M3.fertig})()")]; pruefe(s.evaluate('M3.fertig'), 'Ziel nicht erreicht')
     def starten(nr, aktion):

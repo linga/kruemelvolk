@@ -35,14 +35,14 @@ const M3 = {
   /* Kamera: Beim Planen ist die passende Erde ganz zu sehen und nichts liegt darüber. Beim Graben sieht man wieder den ganzen Bau. */
   blicke(sofort) {
     const an = this.kannPlanen() && !this.fertig, key = an ? 'plan' + this.i : 'alles'; if (this.zielKey !== key) {
-      this.zielKey = key; const da = { ...cam }; this.uebersicht(); const ue = { x: cam.x, y: cam.y, z: cam.z }; Object.assign(cam, { x: da.x, y: da.y, z: da.z }); this.ziel = ue;
+      this.blickT = 0;      this.zielKey = key; const da = { ...cam }; this.uebersicht(); const ue = { x: cam.x, y: cam.y, z: cam.z }; Object.assign(cam, { x: da.x, y: da.y, z: da.z }); this.ziel = ue;
       if (an) {
         const [a, b] = { vorrat: [-.4, 7.4], brut: [4.6, 11.8], abfall: [9.6, 16.4] }[this.auf[this.i].art], e = $('#lehrer').getBoundingClientRect(), un = vh - (vh < 480 ? 78 : vw < 560 ? 104 : 118), ob = vh < 480 ? 46 : 58; let best = null;
         for (const [x0, y0] of [[0, e.bottom + 10], [e.right + 10, ob]]) { const w = vw - x0 - (vh < 480 ? 10 : vw < 560 ? 0 : 70), h = un - y0, z = Math.min(w / (SP * Z + 8), h / ((b - a) * Z)); if (w > 0 && h > 0 && (!best || z > best.z)) best = { z, x: x0 + w / 2, y: y0 + h / 2 }; }
         if (best && best.z > 0) { const z = Math.min(best.z, 1.9); this.ziel = { z, x: SP * Z / 2 - (best.x - vw / 2) / z, y: (a + b) / 2 * Z - (best.y - vh / 2) / z }; }
       }
     }
-    const t = this.ziel; if (!t) return; const k = sofort ? 1 : .1; cam.z += (t.z - cam.z) * k; cam.x += (t.x - cam.x) * k; cam.y += (t.y - cam.y) * k; if (sofort || Math.abs(t.z - cam.z) < .002 && Math.hypot(t.x - cam.x, t.y - cam.y) < .5) { Object.assign(cam, t); this.ziel = null; }
+    const t = this.ziel; if (!t) return; const jetzt = performance.now(), k = sofort ? 1 : 1 - Math.exp(-Math.min(.3, (jetzt - (this.blickT || jetzt - 16)) / 1000) * 7); this.blickT = jetzt; cam.z += (t.z - cam.z) * k; cam.x += (t.x - cam.x) * k; cam.y += (t.y - cam.y) * k; if (sofort || Math.abs(t.z - cam.z) < .002 && Math.hypot(t.x - cam.x, t.y - cam.y) < .5) { Object.assign(cam, t); this.ziel = null; }
   },
   frei(c, r) { return (c === EIN && r === -1) || this.graben.has(this.k(c, r)); },
   /* ---------- Planen ---------- */
