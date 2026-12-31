@@ -13,7 +13,7 @@ Zwanzig Missionen durch ein Ameisenjahr, erzählt in fünf Kapiteln. Siebzehn da
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.4.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.4.1 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -36,7 +36,7 @@ Erst auswählen, dann Ziel antippen. Im Spiel steht alles unter Menü, „Steuer
 
 | Finger | Maus und Tastatur | Wirkung |
 |---|---|---|
-| Tippen | Linksklick | auswählen (doppelt: alle gleichen im Bild) |
+| Tippen | Linksklick | auswählen (doppelt: alle gleichen im Umkreis, dreifach: alle gleichen im Bild) |
 | Ziel antippen | Rechtsklick | gehen, sammeln, angreifen, beim Bau helfen |
 | Kurz halten und ziehen, oder tippen und gleich nochmal aufsetzen und ziehen | Links ziehen | Rahmen |
 | 1 Finger ziehen | Rechts ziehen, Bildrand, WASD | Karte schieben |
@@ -64,7 +64,7 @@ Knopf „Kampf“ oder F: Alle Kämpferinnen sind ausgewählt. Tipp auf einen Fe
 Larven, Asseln, Blattkäfer, Grillen, Regenwürmer, Schnecken und Ohrwürmer krabbeln rund um die Nester. Hundertfüßer und Wolfsspinnen sind Räuber: Sie jagen wie die Springspinne auch andere Tiere. Antippen und Ameisen schicken. Ist ein Tier, eine Spinne oder ein Käfer besiegt, tragen die Ameisen die Beute gleich heim (`jagd.js`).
 
 ## Auswahl, Trupps und Sammelpunkt
-Wie in großen Strategiespielen: Doppelklick auf eine Ameise wählt alle gleichen im Bild, ein Rahmen wählt alles darin. Unten steht für jede ausgewählte Art eine Karte mit Bild, Zahl und Leben; ein Klick darauf behält nur diese Art, mit Umschalt lässt er sie weg. Strg + 1 bis 9 merkt sich einen Trupp, Umschalt + Zahl nimmt die Auswahl dazu, die Zahl allein holt ihn (zweimal: hinspringen). Kämpferinnen entstehen in der Soldatenkammer. Mit Rechtsklick (oder „Sammeln“) bekommt sie einen Sammelpunkt.
+Wie in großen Strategiespielen: Doppelklick auf eine Ameise wählt alle gleichen im Umkreis, ein dritter Klick alle im Bild, ein Rahmen wählt alles darin. Unten steht für jede ausgewählte Art eine Karte mit Bild, Zahl und Leben; ein Klick darauf behält nur diese Art, mit Umschalt lässt er sie weg. Strg + 1 bis 9 merkt sich einen Trupp, Umschalt + Zahl nimmt die Auswahl dazu, die Zahl allein holt ihn (zweimal: hinspringen). Kämpferinnen entstehen in der Soldatenkammer. Mit Rechtsklick (oder „Sammeln“) bekommt sie einen Sammelpunkt.
 
 ## Tasten
 Feste Tasten und die Reihenfolge für die Kacheln stehen als `TASTE` und `GITTER` in `steuer.js`. Jede Kachel zeigt ihre Taste. W, A, S, D schieben immer die Karte. F1 zeigt alle Tasten im Spiel.
