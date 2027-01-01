@@ -14,17 +14,21 @@ const Kampagne = {
   platz(i) { return this.folge().indexOf(i) + 1; },
   naechste(i) { const l = this.folge(); return l[l.indexOf(i) + 1]; },
   geschafft() { return this.folge().filter(i => stand.sterne[i]).length; },
-  dran() { const l = this.folge(), z = l.map(i => !!stand.sterne[i]).lastIndexOf(true); return l.slice(z + 1).find(i => !stand.sterne[i]) ?? l.find(i => !stand.sterne[i]); },
+/* Die erste offene Mission auf dem Weg. Wer früher spielte, als es weniger Missionen gab, holt so die Lücken nach. */
+  dran() { return this.folge().find(i => !stand.sterne[i]); },
+/* Ein Weg von oben nach unten: erst die große Karte „Hier geht es weiter“, dann die Kapitel der Reihe nach. Gespieltes hat einen Haken, Kommendes ist blasser, bleibt aber spielbar. */
   baue() {
-    const e = $('#raeume'), dran = this.dran(), rolle = e.scrollTop; e.innerHTML = ''; let z = null;
-    for (const k of KAPITEL) {
-      const m = k.m.filter(i => MISSIONEN[i]); if (!m.length) continue; const d = document.createElement('section'); d.className = 'kapitel'; d.innerHTML = `<h3>${ICON[k.icon]}${k.t}<small>${m.reduce((s, i) => s + (stand.sterne[i] || 0), 0)} von ${m.length * 3} Sternen</small></h3>`; e.append(d);
-      for (const i of m) { const n = stand.sterne[i] || 0, b = knopf(d, `<span class="foto" style="background-image:url(bilder/m${i}.webp)"></span><span class="zl"><b>${this.platz(i)}</b><span>${MISSIONEN[i].t}</span><span class="kl">${[0, 1, 2].map(q => stern(q < n)).join('')}</span></span>`, () => einleitung(i), 'raum' + (i === dran ? ' dran' : '')); b.dataset.i = i; if (i >= 10 && !n) b.insertAdjacentHTML('beforeend', '<em>Neu</em>'); if (i === dran) z = b; }
-    }
-    if (rolle) e.scrollTop = rolle; else if (z && this.geschafft() && z.scrollIntoView) z.scrollIntoView({ block: 'nearest' });
+    const e = $('#raeume'), dran = this.dran(), rolle = e.scrollTop, frei = $('#freiKnopf'), neu = !this.geschafft(); frei.remove(); e.innerHTML = '';
+    if (dran !== undefined) { const w = knopf(e, `<span class="foto" style="background-image:url(bilder/m${dran}.webp)"></span><span class="wt"><small>${neu ? 'Hier geht es los' : 'Hier geht es weiter'}</small><strong>${this.platz(dran)}. ${MISSIONEN[dran].t}</strong><span>${MISSIONEN[dran].x}</span></span><span class="los">${neu ? 'Starten' : 'Weiter'}</span>`, () => einleitung(dran), 'startkarte'); w.dataset.w = dran; }
+    else { const w = document.createElement('div'); w.className = 'startkarte fertig'; w.innerHTML = '<span class="wt"><strong>Du hast alle Missionen geschafft!</strong><span>Spiele deine liebsten noch einmal oder hole dir die letzten Sterne.</span></span>'; e.append(w); }
+    KAPITEL.forEach((k, nr) => {
+      const m = k.m.filter(i => MISSIONEN[i]); if (!m.length) return; const d = document.createElement('section'), fertig = m.every(i => stand.sterne[i]); d.className = 'kapitel' + (fertig ? ' fertig' : m.includes(dran) ? ' jetzt' : ''); d.innerHTML = `<h3>${ICON[k.icon]}<span><i>Kapitel ${nr + 1}</i>${k.t}</span><small>${m.reduce((s, i) => s + (stand.sterne[i] || 0), 0)} von ${m.length * 3} Sternen</small></h3><div class="weg"></div>`; e.append(d);
+      for (const i of m) { const n = stand.sterne[i] || 0, s = document.createElement('div'), jetzt = i === dran; s.className = 'schritt' + (n ? ' war' : ''); d.lastChild.append(s); const b = knopf(s, `<span class="foto" style="background-image:url(bilder/m${i}.webp)"></span><span class="zl"><b>${this.platz(i)}</b><span>${MISSIONEN[i].t}</span><span class="kl">${[0, 1, 2].map(q => stern(q < n)).join('')}</span></span>${n ? `<span class="haken">${ICON.haken}</span>` : ''}`, () => einleitung(i), 'raum' + (jetzt ? ' dran' : n ? ' war' : ' spaeter')); b.dataset.i = i; if (jetzt) { b.insertAdjacentHTML('beforeend', `<em>${neu ? 'Start' : 'Weiter'}</em>`); } }
+    });
+    const a = document.createElement('section'); a.className = 'kapitel andere'; a.innerHTML = '<h3><span>Andere Spielarten</span></h3>'; a.append(frei); e.append(a); e.scrollTop = this.alt === dran ? rolle : 0; this.alt = dran; /* Neue Mission dran? Dann oben beginnen, wo die Startkarte steht */
   }
 };
-{ /* Schwierigkeit und die beiden anderen Spielarten stehen in einer Zeile */ const z = document.createElement('div'); z.className = 'menuezeile'; $('#raeume').before(z); z.append($('#stufen'), $('#freiKnopf')); const alt = menue; menue = function () { alt(); $('#menue h1').textContent = 'Kampagne'; const p = $('#menue>p'); if (typeof Welt3D === 'undefined' || M2.d3) p.textContent = `Ein Ameisenjahr mit Königin Amara: ${Kampagne.geschafft()} von ${Kampagne.folge().length} Missionen geschafft`; Kampagne.baue(); }; }
+{ /* Die Schwierigkeit steht über dem Weg, die anderen Spielarten stehen ganz unten */ const z = document.createElement('div'); z.className = 'menuezeile'; $('#raeume').before(z); z.innerHTML = '<span>Schwierigkeit</span>'; z.append($('#stufen')); const alt = menue; menue = function () { alt(); $('#menue h1').textContent = 'Kampagne'; const p = $('#menue>p'); if (typeof Welt3D === 'undefined' || M2.d3) p.textContent = `Ein Ameisenjahr mit Königin Amara: ${Kampagne.geschafft()} von ${Kampagne.folge().length} Missionen geschafft`; Kampagne.baue(); }; }
 /* Nebeneinanderliegende Auswahlknöpfe werden ein Schalter. Läuft, sobald das Fenster fertig gebaut ist. */
 function schalter(b) { for (const d of b.querySelectorAll('.optreihe')) { const l = [...d.children].filter(q => q.tagName === 'BUTTON' && q.hasAttribute('aria-pressed')); if (l.length < 2 || l.length > 5) continue; const s = document.createElement('div'); s.className = 'seg'; l[0].before(s); s.append(...l); } }
 { const alt = fenster; fenster = function (...a) { const b = alt(...a); queueMicrotask(() => schalter(b)); return b; }; }

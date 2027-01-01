@@ -2168,7 +2168,6 @@
 "−{1} Brut": "−{1} brood",
 ", noch {1}": ", {1} left",
 "Gefahr: {1}. Hinspringen": "Danger: {1}. Jump there",
-"<h3>{1}{2}<small>{3} von {4} Sternen</small></h3>": "<h3>{1}{2}<small>{3} of {4} stars</small></h3>",
 "{1} gefunden!": "{1} found!",
 "{1} weggeschwommen": "{1} washed away",
 "ab ": "from ",
@@ -2280,5 +2279,15 @@
 "Roter Streifen: Gleich saust dort ein Vogel entlang. Warte davor oder fliege weg!": "Red stripe: a bird is about to swoop along there. Wait in front of it or fly away!",
 "Halte den Finger auf die Wiese: Ida fliegt ihm nach. Immer weiter nach rechts!": "Hold your finger on the meadow: Ida follows it. Keep going right!",
 "Halte den Finger dorthin, wohin Ida fliegen soll. Warme Luft gibt Kraft. Siehst du einen roten Streifen, dann warte davor, bis der Vogel vorbei ist.": "Hold your finger where Ida should fly. Warm air gives strength. If you see a red stripe, wait in front of it until the bird has passed.",
-"/gleich daneben|macht weiter|Platsch|wieder schön/": "/right next to it|carries on|Splat|nice again/"
+"/gleich daneben|macht weiter|Platsch|wieder schön/": "/right next to it|carries on|Splat|nice again/",
+"Hier geht es los": "Start here",
+"Hier geht es weiter": "Continue here",
+"Starten": "Start",
+"<span class=\"wt\"><strong>Du hast alle Missionen geschafft!</strong><span>Spiele deine liebsten noch einmal oder hole dir die letzten Sterne.</span></span>": "<span class=\"wt\"><strong>You have completed every mission!</strong><span>Play your favourites again or collect the last stars.</span></span>",
+"<h3>{1}<span><i>Kapitel {2}</i>{3}</span><small>{4} von {5} Sternen</small></h3><div class=\"weg\"></div>": "<h3>{1}<span><i>Chapter {2}</i>{3}</span><small>{4} of {5} stars</small></h3><div class=\"weg\"></div>",
+"Start": "Start",
+"kapitel andere": null,
+"<h3><span>Andere Spielarten</span></h3>": "<h3><span>Other Ways to Play</span></h3>",
+"<span>Schwierigkeit</span>": "<span>Difficulty</span>",
+"startkarte fertig": null
 }
