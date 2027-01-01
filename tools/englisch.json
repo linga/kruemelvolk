@@ -2272,5 +2272,13 @@
 "Schrift": "Text",
 "„Gut unterscheidbar“ hilft, wenn Rot und Grün ähnlich aussehen: Dann nimmt das Spiel Blau und Orange.": "“Easy to tell apart” helps if red and green look similar to you: the game then uses blue and orange.",
 "float lg = fract((vW.x{1}) / 26.); diffuseColor.a *= mix(.3, 1.1, smoothstep(.0, .12, lg) * (1. - smoothstep(.56, .68, lg)));": null,
-"/Andika/": null
+"/Andika/": null,
+"Ameise hilft": "ant helps",
+"Ameisen helfen": "ants help",
+"Das ist zu schwer für euch. {1} {2} beim Tragen!": "That is too heavy for you. {1} {2} to carry!",
+"Vogel! {1}": "Bird! {1}",
+"Roter Streifen: Gleich saust dort ein Vogel entlang. Warte davor oder fliege weg!": "Red stripe: a bird is about to swoop along there. Wait in front of it or fly away!",
+"Halte den Finger auf die Wiese: Ida fliegt ihm nach. Immer weiter nach rechts!": "Hold your finger on the meadow: Ida follows it. Keep going right!",
+"Halte den Finger dorthin, wohin Ida fliegen soll. Warme Luft gibt Kraft. Siehst du einen roten Streifen, dann warte davor, bis der Vogel vorbei ist.": "Hold your finger where Ida should fly. Warm air gives strength. If you see a red stripe, wait in front of it until the bird has passed.",
+"/gleich daneben|macht weiter|Platsch|wieder schön/": "/right next to it|carries on|Splat|nice again/"
 }

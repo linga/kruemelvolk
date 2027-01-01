@@ -69,7 +69,7 @@ const Anzeige = {
      Antworten auf eigene Befehle kommen immer. */
   log: [], arten: {}, zuletztSim: 0, hinweisT: 0,
   sieb(t, warn) {
-    if (M2.leise || (M2.nr >= 8 && /right next to it|carries on|Splat|nice again|to carry it/.test(t))) return false; const jetzt = performance.now(), art = t.replace(/\d+/g, '#').slice(0, 24), alt = this.arten[art], frei = M2.nr >= 8, wichtig = /You are now|defeated!|are attacking your nest|^Level [23]!|Here comes the|No sugar left|Winter has arrived|parasitic wasp|blue butterfly|wants to trade|starved|frost/.test(t);
+    if (M2.leise || (M2.nr >= 8 && /right next to it|carries on|Splat|nice again/.test(t))) return false; const jetzt = performance.now(), art = t.replace(/\d+/g, '#').slice(0, 24), alt = this.arten[art], frei = M2.nr >= 8, wichtig = /You are now|defeated!|are attacking your nest|^Level [23]!|Here comes the|No sugar left|Winter has arrived|parasitic wasp|blue butterfly|wants to trade|starved|frost/.test(t);
     this.log.unshift([M2.t, t]); this.log.length = Math.min(this.log.length, 25); if (alt && jetzt - alt < (wichtig ? 8000 : frei ? (warn ? 60000 : 150000) : 15000)) return false; if (frei && !wichtig) { if (/is full and moves|flies away|defeated! \d/.test(t)) return false; if (jetzt - this.zuletztSim < (warn ? 9000 : 18000)) return false; }
     this.arten[art] = this.zuletztSim = jetzt; return true;
   },
