@@ -2351,5 +2351,7 @@
 "Bei manchen Arten ziehen am Anfang einige hierhin und andere dorthin, wie beim Tauziehen. Erst wenn sich alle einig sind, geht es voran. Manche Beute zerlegen Ameisen auch und tragen sie in kleinen Stücken heim.": "In some kinds of ants, a few pull one way at first and others pull another way, like a tug of war. Only when they all agree do they get moving. Ants also cut up some prey and carry it home in small pieces.",
 "<b>{1} Ameisen</b> tragen 1 Stück und bringen {2} {3}. Hier {4}.{5}": "<b>{1} ants</b> carry 1 piece and bring {2} {3}. Here {4}.{5}",
 " Packen mehr mit an, geht es schneller.": " If more help carry, it goes faster.",
-"Viele Helferinnen! {1} würden reichen, {2} tragen mit. So geht es schneller.": "Lots of helpers! {1} would be enough, {2} are carrying. That makes it faster."
+"Viele Helferinnen! {1} würden reichen, {2} tragen mit. So geht es schneller.": "Lots of helpers! {1} would be enough, {2} are carrying. That makes it faster.",
+"als Nächstes dran": "up next",
+"wartet: Platz {1}": "waiting: number {1}"
 }

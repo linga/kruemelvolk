@@ -119,7 +119,7 @@ button:focus-visible{outline:2px solid #ffe6a6;outline-offset:2px}
 #innen .kammer .punkte i{width:10px;height:10px}
 #innen .kammer.roh .schild b{color:#d8bd90}
 #innen .kammer .lauf{left:50%;bottom:26%;width:46%;transform:translateX(-50%)}
-#innen .kammer em{right:8%;top:8%}
+#innen .kammer em{left:50%;right:auto;top:10%;width:max-content;transform:translateX(-50%) scale(var(--klein,1));transform-origin:50% 0;font-size:calc(13px*var(--gr,1));padding:0 9px}
 #innen .kopf{z-index:3;grid-row:1}#innen .detail{z-index:3}
 #innen .halt{width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--panel);color:var(--hell);box-shadow:var(--licht),0 0 0 1.5px var(--rand),var(--tief)}#innen .halt svg{width:20px;height:20px}
 #innen .not{position:absolute;z-index:4;left:50%;top:calc(66px + var(--ob));transform:translateX(-50%);display:flex;align-items:center;gap:9px;min-height:48px;width:max-content;max-width:92%;padding:8px 16px;border-radius:14px;color:#fff;font-weight:700;font-size:calc(16px*var(--gr,1));background:linear-gradient(180deg,#e8452c,#a81c0c);box-shadow:0 0 0 2px #ffcf9a,0 8px 22px rgba(80,0,0,.6);animation:notruf 1s ease-in-out infinite alternate}#innen .not[hidden]{display:none}#innen .not svg{width:22px;height:22px;flex:none}@keyframes notruf{to{box-shadow:0 0 0 3px #fff0c8,0 0 26px rgba(255,80,40,.9)}}
@@ -135,7 +135,7 @@ button:focus-visible{outline:2px solid #ffe6a6;outline-offset:2px}
 body.fliegt #aktionen,body.fliegt #info,body.fliegt #gruppen,body.fliegt #nestknopf,body.fliegt #wegknopf{visibility:hidden}
 #planleiste .haupt{color:#fff;background:linear-gradient(180deg,#5aa52f,#35751a);box-shadow:0 0 0 2px #fffbe8,0 4px 10px rgba(60,30,0,.35);opacity:.45}#planleiste .haupt.zeig{opacity:1;box-shadow:0 0 0 3px #fff,0 4px 14px rgba(60,30,0,.45)}
 .uebung #gruppen,.uebung #mini{visibility:hidden}
-#innen .umbauen{display:grid;place-items:center}#innen .umbauen svg{width:24px;height:24px}#innen.umbau .umbauen{background:linear-gradient(180deg,#ffd76c,#f9ae33);color:#33190a}
+#innen .umbauen{width:44px;min-height:44px;padding:0;border-radius:12px;background:var(--panel);color:var(--hell);box-shadow:var(--licht),0 0 0 1.5px var(--rand),var(--tief);display:grid;place-items:center}#innen.gefaltet .held{cursor:pointer}#innen .umbauen svg{width:24px;height:24px}#innen.umbau .umbauen{background:linear-gradient(180deg,#ffd76c,#f9ae33);color:#33190a}
 #innen.umbau .kammer:not(.koenigin)::after{content:'';position:absolute;inset:-4px;border:3px dashed rgba(255,214,92,.75);border-radius:44px;pointer-events:none}#innen.umbau .kammer.warm:not(.koenigin)::before{content:'☀';position:absolute;top:2px;right:16px;z-index:2;font-size:calc(26px*var(--gr,1));color:#ffd23f;text-shadow:0 1px 5px #3a1a0c;pointer-events:none}#innen.umbau .kammer.heb::after{border:4px solid #fff;animation:hebe .7s ease-in-out infinite alternate}@keyframes hebe{to{transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){#innen.umbau .kammer.heb::after{animation:none}}
 @media(max-width:560px){#innen.umbau .detail{min-height:0}}#innen.umbau .detail p{margin:0 0 4px}
 .schau #menue{visibility:hidden}#titel .bild{transition:opacity 1.4s}#titel.lebt .bild{opacity:0}#titel.lebt{background:transparent}.film #titel{visibility:hidden}
