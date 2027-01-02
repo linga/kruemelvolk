@@ -2329,5 +2329,10 @@
 "Im Freien Spiel kommt etwa alle fünf Minuten ein Winter. Sammelt vorher genug Zucker. Erst braucht jede Ameise 1, dann 2, dann 3 Zucker. Nach drei guten Wintern gewinnt ihr.": "In Free Play, winter comes about every five minutes. Collect enough sugar before it does. At first each ant needs 1 sugar, then 2, then 3. After three good winters you win.",
 "Die aufgewärmten Ameisen laufen zurück ins Nest und bringen Wärme mit, wie kleine Wärmflaschen. Echte Waldameisen sind im Winter still. Im Spiel laufen sie weiter, nur langsamer.": "The warm ants walk back into the nest and bring heat with them, like little hot-water bottles. Real wood ants keep still in winter. In the game they keep walking, only slower.",
 "Winterfest": "Winter Feast",
-"Gewinne ein Freies Spiel durch Überwintern.": "Win a Free Play game by surviving the winters."
+"Gewinne ein Freies Spiel durch Überwintern.": "Win a Free Play game by surviving the winters.",
+"Halte den Finger auf die leuchtende Erde und ziehe einen Kasten. Reihen mal Felder pro Reihe ergibt die Größe. Vorräte liegen trocken, Brut etwas feucht. Mehr Gräberinnen sind schneller, aber an jedem Feld haben nur drei Ameisen Platz.": "Keep your finger on the glowing soil and drag a box. Rows times squares per row gives the size. Food stores stay dry, brood likes it a little damp. More diggers are faster, but only three ants fit at each square.",
+"Stufe {1} ist in {2} Sekunden fertig. {3}": "Level {1} will be ready in {2} seconds. {3}",
+"Freie Ameisen, die mitgraben: {1}{2}.": "Free ants helping to dig: {1}{2}.",
+" (mehr passen nicht hinein)": " (no more will fit)",
+"Hole freie Ameisen ins Nest, dann geht es schneller.": "Bring free ants into the nest, then it goes faster."
 }

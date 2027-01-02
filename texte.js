@@ -124,7 +124,7 @@ Object.assign(KARTEN, {
   kammern: {
     t: 'Ein Haus mit vielen Zimmern',
     x: 'Ein Ameisennest besteht aus Gängen und Kammern. Jede Kammer hat ihren Zweck. In manchen liegt die Brut, in anderen Futter. Die Ameisen graben ohne Bauplan. Jede trägt Krümel für Krümel nach draußen.',
-    regel: 'Halte den Finger auf die leuchtende Erde und ziehe einen Kasten. Reihen mal Felder pro Reihe ergibt die Größe. Vorräte liegen trocken, Brut etwas feucht.',
+    regel: 'Halte den Finger auf die leuchtende Erde und ziehe einen Kasten. Reihen mal Felder pro Reihe ergibt die Größe. Vorräte liegen trocken, Brut etwas feucht. Mehr Gräberinnen sind schneller, aber an jedem Feld haben nur drei Ameisen Platz.',
     mehr: 'Forscher haben Nester mit Gips oder flüssigem Metall ausgegossen, um ihre Form zu sehen. Die größten Nester von Blattschneiderameisen reichen mehrere Meter tief.'
   },
   arbeit: {

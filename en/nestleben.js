@@ -71,7 +71,7 @@ Object.assign(Innen, {
   takt(dt) {
     if ((this.glT = (this.glT || 0) - dt) <= 0) { this.glT = .3; this.gleiche(); } const n = M2.ameisen.length + 0; this.eindringlinge(dt); const not = this.feinde.length > 0, bau = M2.forsch && this.r.find(q => q.k === M2.forsch.k);
     /* Beim Graben tragen Arbeiterinnen Erde hinaus */
-    if (bau && (this.erdT = (this.erdT || 0) - dt) <= 0 && this.leute.length < 120) { this.erdT = 1.3; const p = this.neu({ last: 'erde', ort: bau, x: bau.x, y: bau.y + bau.h * .15 }); this.schicke(p, null, () => { p.fort = true; }); }
+    if (bau && (this.erdT = (this.erdT || 0) - dt) <= 0 && this.leute.length < 120) { this.erdT = 2.2 / (1 + M2.grabHilfe() * .25); const p = this.neu({ last: 'erde', ort: bau, x: bau.x, y: bau.y + bau.h * .15 }); this.schicke(p, null, () => { p.fort = true; }); }
     for (const p of this.leute) {
       p.sicht = Math.min(1, p.sicht + dt * 2.5); if (p.jung > 0) p.jung -= dt;
       if (!p.weg.length) { if ((p.warte -= dt) > 0) { p.ph += dt * 1.2; continue; } if (p.dann) { const f = p.dann; p.dann = null; f(); continue; } if (!p.ort) { p.fort = !p.a; p.ort = this.r[0]; continue; } p.warte = .4 + Math.random() * 3.5;
@@ -128,7 +128,7 @@ Object.assign(Innen, {
     const n = this.feinde.length, f = n || Ton.gefahr ? M2.abwehrZiel && M2.abwehrZiel() : null, b = e.querySelector('.not'); b.hidden = !f; if (f) { const t = n ? `${n} ${n === 1 ? 'enemy' : 'enemies'} in the nest! Defend` : 'Enemies outside! Defend'; if (n && !this.gewarnt) { this.gewarnt = true; this.melde('Tap the intruders, then your ants bite them. The weaker the nest, the closer they get to the queen.', true); }; if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = `${ICON.schwert}<span>${t}</span>`; } }
     const r = e.querySelector('.ruf'); if (!r.hidden && performance.now() > this.toast) r.hidden = true;
     /* Tafel nur neu bauen, wenn sich etwas ändert, sonst verschluckt sie Klicks */
-    const jetzt = [Math.floor(M2.zucker), Math.floor(M2.eiweiss), M2.stufe, M2.bauT > 0 ? Math.ceil(M2.bauT) : 0, M2.forsch ? M2.forsch.k + Math.ceil(M2.forsch.t) : '', M2.schlange.length, M2.nestPlan].join(); if (jetzt === this.standAlt) return; this.standAlt = jetzt; this.zeige();
+    const jetzt = [Math.floor(M2.zucker), Math.floor(M2.eiweiss), M2.stufe, M2.bauT > 0 ? Math.ceil(M2.bauT) : 0, M2.forsch ? M2.forsch.k + M2.kammerRest() + '/' + M2.grabHilfe() : '', M2.schlange.length, M2.nestPlan].join(); if (jetzt === this.standAlt) return; this.standAlt = jetzt; this.zeige();
   },
   melde(t, warn) { const r = $('#innen .ruf'); if (!r) return; r.textContent = t; r.classList.toggle('warn', !!warn); r.hidden = false; this.toast = performance.now() + 5200; },
   lauf() { const nr = this.laufNr = (this.laufNr || 0) + 1; let alt = performance.now(); const t = jetzt => { if (!this.offen || nr !== this.laufNr) return; requestAnimationFrame(t); if (jetzt - alt < 15 || (pause && !this.ziel && !this.zieht && jetzt - alt < 120)) return; this.male(Math.min(.1, Math.max(0, jetzt - alt) / 1000)); alt = jetzt; }; this.male(0); requestAnimationFrame(t); }

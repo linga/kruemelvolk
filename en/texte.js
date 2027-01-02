@@ -125,7 +125,7 @@ Object.assign(KARTEN, {
   kammern: {
     t: 'A House with Many Rooms',
     x: 'An ant nest is made of tunnels and chambers. Every chamber has a purpose. Some hold the brood, others hold food. The ants dig without a plan. Each one carries crumb after crumb outside.',
-    regel: 'Hold your finger on the glowing soil and drag out a box. Rows times squares per row gives the size. Stores lie dry, brood a little damp.',
+    regel: 'Keep your finger on the glowing soil and drag a box. Rows times squares per row gives the size. Food stores stay dry, brood likes it a little damp. More diggers are faster, but only three ants fit at each square.',
     mehr: 'Researchers have poured plaster or liquid metal into nests to see their shape. The biggest nests of leafcutter ants go several metres deep.'
   },
   arbeit: {
