@@ -157,7 +157,7 @@ function zoomZu(f, px = vw / 2, py = vh / 2) { zoomZiel = { rest: clamp((zoomZie
 function zoomTakt(dt) { if (!zoomZiel) return; const k = zoomZiel.rest * (1 - Math.exp(-dt * 13)); zoomZiel.rest -= k; zoome(Math.exp(k), zoomZiel.px, zoomZiel.py); if (Math.abs(zoomZiel.rest) < .004) zoomZiel = null; }
 function groesse() {
   vw = innerWidth; vh = innerHeight; dpr = schaerfe; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
-  if (szene && szene.passe) szene.passe();
+  if (szene && szene.passe) szene.passe(); if (typeof Schau !== 'undefined' && Schau.an) Schau.passe();
 }
 
 /* ================= MENÜ: die Übersicht baut kampagne.js ================= */

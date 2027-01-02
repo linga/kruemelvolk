@@ -13,15 +13,20 @@ const Schau = {
     const G = M2; G.erst = new Proxy({}, { get: () => 1, set: () => true }); G.gefahrT = G.jagdT = G.sichT = 1e9; G.stufe = o.stufe; G.nestHp = 1100; while (G.ameisen.length < o.volk) G.neueAmeise(G.ameisen.length % 9 === 8 ? 'kampf' : 'arb'); G.zucker = 200; G.eiweiss = 60; G.kammer = { duft: 1 };
     if (!M2.schrift.schau) { const alt = M2.schrift; M2.schrift = function () { if (!Schau.an) return alt.call(this); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); this.texte = []; g.setTransform(dpr, 0, 0, dpr, 0, 0); if (this.f.himmel) this.f.himmel.call(this); if (Schau.an === 'film') { Szenen.male(this); this.strahlBild(); } }; M2.schrift.schau = true; }
   },
+  /* Das 3D-Bild an den Bildschirm anpassen. Sonst bleibt es vor dem ersten Spiel bei 300 × 150 Punkten und wird unscharf gestreckt. */
+  passe() { M2.passe(); M2.d3.guete(); },
+  /* Der Vorspann rechnet feiner als das Spiel. Ruckelt es, wird er stufenweise gröber; die Einstellungen des Spiels bleiben, wie sie sind. */
+  fein: 2.5, zeit: 0, bilder: 0,
+  messe(dt) { if (dt > .09) return; this.zeit += dt; if (++this.bilder < 40) return; if (this.zeit / this.bilder > .026 && this.fein > 1) { this.fein = this.fein > 2 ? 1.75 : this.fein > 1.5 ? 1.3 : 1; M2.d3.guete(); } this.zeit = this.bilder = 0; },
   blick(x, y, z, w, k) { const d3 = M2.d3; cam.x = x; cam.y = y; cam.z = z; const [d, n] = d3.blickW(); M2.drehe(w - d); M2.neige(k - n); },
   /* ein Schritt der gezeigten Welt mit den Einstellungen der Schau */
   sim(dt) { const op = stand.stadtOpt; stand.stadtOpt = this.opt; try { M2.schritt(dt); } finally { stand.stadtOpt = op; } M2.zucker = Math.max(M2.zucker, 120); M2.gefahrT = M2.jagdT = 1e9; },
   /* ---------- Titelbild ---------- */
   titel(zwang) {
-    if (this.an || !(zwang ? this.geht() : this.leicht()) || szene !== Menue || !Titel.offen()) return; try { this.welt({ land: 'wiese', karte: 5, stufe: 3, volk: 46 }); for (let i = 0; i < 60 * 14; i++) this.sim(1 / 60); this.an = 'titel'; this.t = 0; this.rest = 0; M2.d3.zeige(true); document.body.classList.add('schau'); this.bild(0); requestAnimationFrame(() => { if (this.an === 'titel') $('#titel').classList.add('lebt'); }); } catch (e) { console.warn('Titelbild: ' + (e && e.stack || e)); this.aus(); }
+    if (this.an || !(zwang ? this.geht() : this.leicht()) || szene !== Menue || !Titel.offen()) return; try { this.welt({ land: 'wiese', karte: 5, stufe: 3, volk: 46 }); for (let i = 0; i < 60 * 14; i++) this.sim(1 / 60); this.an = 'titel'; this.t = 0; this.rest = 0; M2.d3.zeige(true); this.passe(); document.body.classList.add('schau'); this.bild(0); requestAnimationFrame(() => { if (this.an === 'titel') $('#titel').classList.add('lebt'); }); } catch (e) { console.warn('Titelbild: ' + (e && e.stack || e)); this.aus(); }
   },
   bild(dt) {
-    this.t += dt; this.rest = Math.min(.1, (this.rest || 0) + dt); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; this.sim(1 / 60); if (this.an === 'film') this.dreh(1 / 60); if (!this.an) return; }
+    if (this.an === 'film') this.messe(dt); this.t += dt; this.rest = Math.min(.1, (this.rest || 0) + dt); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; this.sim(1 / 60); if (this.an === 'film') this.dreh(1 / 60); if (!this.an) return; }
     if (this.an === 'titel') { const N = M2.nest, w = Math.sin(this.t * .045) * .55 + .25, hoch = vh > vw, z = (hoch ? .95 : 1.15) * clamp(Math.min(vw, vh) / 760, .75, 1.35) * (1 + Math.sin(this.t * .06) * .07), sx = hoch ? 0 : -vw * .2 / z, sy = hoch ? vh * .2 / z : vh * .02 / z, c = Math.cos(w), s = Math.sin(w); this.blick(N.x + sx * c + sy * s, N.y - sx * s + sy * c, z, w, -14); }
     else this.kamera(); M2.male();
   },
@@ -31,7 +36,7 @@ const Schau = {
   film(danach) {
     if (!this.geht()) return danach && danach(); this.aus(); this.danach = danach; stand.film = 1; sichern(); Ton.start();
     try { this.welt({ land: 'wiese', karte: 5, stufe: 1, volk: 26 }); } catch (e) { console.warn('Vorspann: ' + (e && e.stack || e)); this.aus(); return danach && danach(); }
-    this.an = 'film'; this.rest = 0; M2.d3.zeige(true); document.body.classList.add('schau', 'film'); const e = this.kino(); e.hidden = false; this.szenen = this.plan(); this.zeige(0); e.querySelector('button').focus({ preventScroll: true });
+    this.an = 'film'; this.rest = this.zeit = this.bilder = 0; M2.d3.zeige(true); this.passe(); document.body.classList.add('schau', 'film'); const e = this.kino(); e.hidden = false; this.szenen = this.plan(); this.zeige(0); e.querySelector('button').focus({ preventScroll: true });
   },
   kino() { let e = $('#film'); if (!e) { e = document.createElement('div'); e.id = 'film'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Vorspann'); e.innerHTML = '<div class="blende"></div><p aria-live="polite"></p><h1>Krümelvolk</h1><i><b></b></i>'; knopf(e, 'Überspringen', () => this.schluss(), 'ueber'); document.body.append(e); } return e; },
   zeige(i) { this.nr = i; this.t = 0; const s = this.szenen[i], e = $('#film'); if (!s) return this.schluss(); if (s.an) s.an(); const p = e.querySelector('p'); p.textContent = s.t || ''; p.classList.remove('da'); void p.offsetWidth; p.classList.add('da'); e.classList.toggle('logo', !!s.logo); },
