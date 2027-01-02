@@ -203,3 +203,7 @@ Sterne, Schwierigkeit und gelesene Karten liegen im Browser des Geräts (`krueme
 ## Vor einer Veröffentlichung
 - Name „Krümelvolk“ im Markenregister prüfen (DPMA, EUIPO). Eine Websuche am 27.12.2026 fand kein Spiel mit diesem Namen, das ersetzt die Prüfung nicht.
 - Biologie-Texte von einer Fachperson gegenlesen lassen.
+
+## Rechte
+
+© 2026-2027 Humpert Games. Alle Rechte vorbehalten, Einzelheiten in `LICENSE`. Ausgenommen sind Three.js und die beiden Schriften, für sie gelten ihre eigenen Lizenzen.
