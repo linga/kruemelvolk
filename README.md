@@ -13,7 +13,7 @@ Zwanzig Missionen durch ein Ameisenjahr, erzählt in fünf Kapiteln. Siebzehn da
 | 7 Hochzeitsflug | Jungköniginnen starten lassen | Diagramme lesen |
 | 8 Vor dem Winter | Vorräte berechnen, Grünspecht | Malnehmen mit großen Zahlen |
 
-Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.12.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
+Echtzeit-Strategie mit einem Ameisenvolk, für Kinder ab Klasse 3 und für Erwachsene. Version 3.13.0 mit 20 Missionen, dem Freien Spiel und der Ameisenstadt.
 
 ## Starten
 `index.html` doppelt anklicken oder über den Spiel-Server öffnen. Es braucht kein Internet.
@@ -141,7 +141,7 @@ Die Gefahren richten sich nach Jahreszeit, belebten Straßen und schlecht gesch�
 | `wege.js` | Wege je Zeitalter, Eigenheiten der Völker, Siegwege Reviere und Hochzeitsflug |
 | `duefte.js` | Stoppduft, Lockduft und gemalter Alarmduft |
 | `gras.js` | Hohes Gras zum Verstecken, lebende Brücken der Weberameisen |
-| `natuerlich.js` | Straßen reifen, Gegenverkehr, Baumaterial, Wärme, Nestwälle |
+| `natuerlich.js` | Straßen reifen, Gegenverkehr, Baumaterial, Wärme, schwere Beute, Nestwälle |
 | `winter.js` | Jahreszeiten im Freien Spiel, Siegweg Überwintern |
 | `gelaende.js` | Hügel, Täler, Bach mit Regen, Zweigbrücke: einmal beim Start berechnet, danach nur Nachschlagen |
 | `kampagne.js` | Hauptmenü: fünf Kapitel, Reihenfolge der Missionen, verbundene Schalter |

@@ -43,7 +43,7 @@ const KARTEN = {
     t: 'Zusammen sind wir stark',
     x: 'Eine Ameise kann viel mehr tragen, als sie selbst wiegt. Ist die Beute zu groß, packen mehrere zusammen an. Sind es zu wenige, bewegt sich nichts.',
     regel: 'Tippe auf Futter. Dann siehst du, wie viele Trägerinnen ein Stück braucht.',
-    mehr: 'Manche Beute zerlegen Ameisen auch an Ort und Stelle und tragen sie in kleinen Stücken heim.'
+    mehr: 'Bei manchen Arten ziehen am Anfang einige hierhin und andere dorthin, wie beim Tauziehen. Erst wenn sich alle einig sind, geht es voran. Manche Beute zerlegen Ameisen auch und tragen sie in kleinen Stücken heim.'
   },
   spinne: {
     t: 'Die Springspinne',

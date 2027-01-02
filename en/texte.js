@@ -44,7 +44,7 @@ const KARTEN = {
     t: 'Together We Are Strong',
     x: 'An ant can carry much more than its own weight. If the prey is too big, several ants lift it together. If there are too few, nothing moves.',
     regel: 'Tap on food. Then you see how many carriers one piece needs.',
-    mehr: 'Some prey is cut up on the spot, and the ants carry it home in small pieces.'
+    mehr: 'In some kinds of ants, a few pull one way at first and others pull another way, like a tug of war. Only when they all agree do they get moving. Ants also cut up some prey and carry it home in small pieces.'
   },
   spinne: {
     t: 'The Jumping Spider',

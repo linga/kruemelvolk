@@ -43,6 +43,26 @@ const Baustelle = {
   geh(a, p, von, bis) { const w = Math.random() * TAU, r = von + Math.random() * (bis - von); a.zx = p.x + Math.cos(w) * r; a.zy = p.y + Math.sin(w) * r; },
   traegt: a => a.baut && a.st === 'wache' ? a.baut : null
 };
+/* Schwere Beute: Erst zerren alle in verschiedene Richtungen, dann geht es los. Mehr als nötig dürfen mit anpacken (bis zum Doppelten), dann geht es schneller.
+   Wo genau gerechnet wird (Knobelaufgaben, Lernmissionen), trägt immer genau die nötige Zahl. */
+const Last = {
+  ZERREN: 1.7, BONUS: .6,
+  platz: (G, d) => G.ohneHilfe() ? d.need : Math.min(d.need * 2, d.need + 6),
+  /* Liegen noch mehr Stücke da und reicht die Gruppe für ein zweites Team, packen nur die nötigen an */
+  team(G, tr, o) { return o.n > 1 && G.zahl(tr) >= o.d.need * 2 ? o.d.need : this.platz(G, o.d); },
+  neu(G, l) { l.zieht = G.lehre >= 0 || document.body.classList.contains('knobelt') ? 0 : this.ZERREN; l.x0 = l.x; l.y0 = l.y; l.rt = 0; l.rw = 0; l.solo = l.a.length <= l.d.need && G.zahl(l.tr) >= l.d.need * 2 && !!l.tr.ort && l.tr.ort.n > 0; },
+  zerre(G, l, da, dt) {
+    if (!(l.zieht > 0)) return false; if (!da && !l.fest && (l.wart = (l.wart || 0) + dt) < 6) return true; /* eine eingeklemmte Ameise hält nicht alle auf */ l.fest = true; l.zieht -= dt; if ((l.rt -= dt) <= 0) { l.rt = .22 + Math.random() * .25; l.rw = Math.random() * TAU; }
+    const e = l.zieht > .35, tx = l.x0 + (e ? Math.cos(l.rw) * 9 : 0), ty = l.y0 + (e ? Math.sin(l.rw) * 9 : 0), f = Math.min(1, dt * 7); l.x += (tx - l.x) * f; l.y += (ty - l.y) * f; if (!l.solo) this.dazu(G, l); return l.zieht > 0;
+  },
+  /* Wer von derselben Gruppe mit leeren Händen daneben steht oder leer heimläuft, packt mit an */
+  dazu(G, l) {
+    const max = this.platz(G, l.d); if (l.a.length >= max || l.solo || (l.pr = (l.pr || 0) + 1) % 12) return;
+    for (const a of G.ameisen) { if (l.a.length >= max) break; if (a.tr !== l.tr || a.last || a.tot || !(a.st === 'warte' || (a.st === 'zurueck' && l.tr.tot)) || a.l < 20 || Math.hypot(a.x - l.x, a.y - l.y) > l.d.r + 34) continue; a.st = 'trag'; l.a.push(a); }
+    if (l.a.length > l.d.need && !G.erst.mehr) { G.erst.mehr = 1; Anzeige.meldung(`Viele Helferinnen! ${l.d.need} würden reichen, ${l.a.length} tragen mit. So geht es schneller.`, false, 6); }
+  },
+  tempo(l) { return 1 + this.BONUS * Math.max(0, l.a.length / l.d.need - 1); }
+};
 /* Nestwall im Freien Spiel: Arbeiterinnen kommen anfangs schwer durch die dicken Wälle fremder Nester. Jedes Zeitalter macht es leichter, Kampfameisen und Säure wirken immer voll. */
 const Wall = { W: { entdecker: [.5, .7, .9, 1, 1.1], normal: [.45, .7, .9, 1, 1.1], meister: [.7, .85, 1, 1.05, 1.1] }, v(G) { return G.nr === 8 ? this.W[stand.stufe][clamp(G.stufe, 1, 5) - 1] : 1; } };
 const Waerme = {
@@ -59,7 +79,8 @@ const Waerme = {
   FELD[8].zeilen = function () { return alt.z.call(this).concat(Waerme.zeile(this)); };
 }
 /* Quellen: Dussutour u. a. 2004, Nature 428 (Straßenverkehr bei Schwarzen Wegameisen); J. Exp. Biol. 221, jeb181669 (Begegnungen, 2,6 Sekunden); Burd und Aranwela 2003, doi 10.1007/s000400300001;
-   Hurlbert u. a. 2008, „Shaking a leg and hot to trot“ (Wärme und Tempo bei 24 Arten) */
+   Hurlbert u. a. 2008, „Shaking a leg and hot to trot“ (Wärme und Tempo bei 24 Arten);
+   McCreery, in Scientific American „How Do Ants Coordinate Moving Huge Objects?“ (Tauziehen bei Hügelameisen); Gelblum u. a. 2015, ncomms8729 (Langhornameisen tragen große Beute gemeinsam) */
 KARTEN.verkehr = {
   t: 'Verkehr auf der Ameisenstraße', x: 'Auf einer Ameisenstraße laufen viele hin und viele zurück. Treffen sich zwei, betasten sie sich oft kurz mit den Fühlern. So riechen sie, ob die andere zum eigenen Volk gehört. Dann laufen sie aneinander vorbei.',
   regel: 'Eine neue Straße ist noch krumm und langsam. Je öfter Futter auf ihr heimkommt, desto gerader und schneller wird sie. Bleibt also ruhig eine Weile bei einer guten Futterstelle.',

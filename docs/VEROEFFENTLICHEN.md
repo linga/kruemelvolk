@@ -6,7 +6,7 @@ Stand: 31.12.2026 · Diese Datei im Repo ist die maßgebliche Fassung. Aufbau wi
 
 | Was | Stand |
 | --- | --- |
-| Spiel 3.12.0 mit zwanzig Missionen, Freiem Spiel und Ameisenstadt | fertig |
+| Spiel 3.13.0 mit zwanzig Missionen, Freiem Spiel und Ameisenstadt | fertig |
 | Läuft offline, installierbar als App (Manifest, Service Worker, Icons) | fertig |
 | Datenschutzseite (Deutsch, Englisch) | fertig, bitte lesen |
 | Je zehn Bilder (1920 × 1080) und Store-Texte auf Deutsch und Englisch | fertig, englische Texte bitte gegenlesen lassen |

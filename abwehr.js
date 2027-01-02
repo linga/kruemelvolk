@@ -21,7 +21,7 @@
     },
     /* Last ablegen: Das Stück bleibt liegen, die Trägerinnen holen es später */
     ablegen(a) {
-      if (a.st !== 'trag') { a.last = null; return []; } const l = this.lasten.find(q => q.a.includes(a)); if (!l) return []; this.lasten.splice(this.lasten.indexOf(l), 1); const p = this.schiebeRaus([l.x, l.y], 30), tr = l.tr; let o = this.orte.find(q => q.art === l.art && lebt(q) && Math.hypot(q.x - p[0], q.y - p[1]) < 60); if (o) o.n++; else { o = { art: l.art, x: p[0], y: p[1], n: 1, d: l.d }; this.orte.push(o); }
+      if (a.st !== 'trag') { a.last = null; return []; } const l = this.lasten.find(q => q.a.includes(a)); if (!l) return []; if (l.a.length > l.d.need) { /* Die anderen schaffen es auch ohne sie */ l.a.splice(l.a.indexOf(a), 1); a.vorher = l.tr.tot ? null : { z: l.tr.z, plan: [...l.tr.plan] }; a.st = 'wache'; a.t = 0; return [a]; } this.lasten.splice(this.lasten.indexOf(l), 1); const p = this.schiebeRaus([l.x, l.y], 30), tr = l.tr; let o = this.orte.find(q => q.art === l.art && lebt(q) && Math.hypot(q.x - p[0], q.y - p[1]) < 60); if (o) o.n++; else { o = { art: l.art, x: p[0], y: p[1], n: 1, d: l.d }; this.orte.push(o); }
       for (const b of l.a) { const plan = tr.tot ? [] : [tr.z, ...tr.plan]; b.vorher = { z: { ort: o }, plan: plan.filter(z => z.ort !== o) }; b.st = 'wache'; b.t = 0; } return l.a;
     },
     abwehr(f, leute = null) {
