@@ -26,7 +26,7 @@ const Gelaende = {
   /* Höhenschatten für den Boden: Kuppen hell, Sonnenseite (links oben) heller, Rückseite dunkel, Bachufer etwas dunkler */
   schatten(x, y) { if (!this.an) return 0; const k = this.k(x, y); if (k < 0) return 0; return clamp((this.gx[k] + this.gy[k]) * .42, -.13, .13) + Math.min(.07, this.H[k] * .0014) - (this.B && this.B[k] < 90 ? .035 : 0); },
   /* Wie schnell geht es an dieser Stelle in Richtung (dx, dy)? Bergauf langsamer, bergab etwas schneller, durch Wasser mühsam */
-  tempo(G, x, y, dx, dy, eigen = true) { if (!this.an) return 1; const k = this.k(x, y); if (k < 0) return 1; const d = Math.sqrt(dx * dx + dy * dy) || 1, s = (this.gx[k] * dx + this.gy[k] * dy) / d; let f = s > 0 ? Math.max(.62, 1 - s * 1.5) : Math.min(1.18, 1 - s * .7); if (this.B && this.pegel > .25 && this.B[k] < this.BREIT * (.35 + .75 * this.pegel) && !(eigen && G.volkArt === 'weber') && !this.bruecke(G, x, y)) f *= 1 - .62 * Math.min(1, this.pegel * 1.2); return f; },
+  tempo(G, x, y, dx, dy, eigen = true) { if (!this.an) return 1; const k = this.k(x, y); if (k < 0) return 1; const d = Math.sqrt(dx * dx + dy * dy) || 1, s = (this.gx[k] * dx + this.gy[k] * dy) / d; let f = s > 0 ? Math.max(.62, 1 - s * 1.5) : Math.min(1.18, 1 - s * .7); if (this.B && this.pegel > .25 && this.B[k] < this.BREIT * (.35 + .75 * this.pegel) && !this.bruecke(G, x, y)) f *= 1 - (eigen && G.volkArt === 'weber' ? .45 : .62) * Math.min(1, this.pegel * 1.2); return f; },
   imWasser(G, x, y) { if (!this.B || this.pegel < .25) return false; const k = this.k(x, y); return k >= 0 && this.B[k] < this.BREIT * (.35 + .75 * this.pegel) && !this.bruecke(G, x, y); },
   imBach(x, y, plus = 0) { if (!this.B) return false; const k = this.k(x, y); return k >= 0 && this.B[k] < this.BREIT + plus; },
   bruecke(G, x, y) { for (const p of G.posten) if (p.art === 'bruecke' && p.fertig && Math.abs(p.x - x) < 62 && Math.hypot(p.x - x, p.y - y) < 62) return true; return false; },
@@ -36,7 +36,7 @@ const Gelaende = {
   vorteil(G, a, f) { if (!this.an) return 1; const d = this.hoch(a.x, a.y) - this.hoch(f.x, f.y); return d > 7 ? 1.25 : d < -7 ? .88 : 1; },
   takt(G, dt) {
     if (!this.an) return; if (G.nr !== 9 && this.bach) { const W = G.wetter; if (W.t > 0) { if ((W.t -= dt) <= 0) { W.art = 'sonne'; } } else if ((G.regenT -= dt) <= 0) this.regen(G); }
-    const r = G.wetter && G.wetter.art === 'regen', alt = this.pegel; this.pegel = clamp(this.pegel + (r ? dt / 11 : -dt / 40), 0, 1); if (this.bach && alt < .3 && this.pegel >= .3 && r) { const e = G.erst.bach = (G.erst.bach || 0) + 1; if (e <= 2) Anzeige.meldung(`The stream is rising! ${G.volkArt === 'weber' ? 'Weaver ants hold on to each other and still get across.' : 'You only get through water slowly. A bridge helps.'}`, true, 7); }
+    const r = G.wetter && G.wetter.art === 'regen', alt = this.pegel; this.pegel = clamp(this.pegel + (r ? dt / 11 : -dt / 40), 0, 1); if (this.bach && alt < .3 && this.pegel >= .3 && r) { const e = G.erst.bach = (G.erst.bach || 0) + 1; if (e <= 2) Anzeige.meldung(`The stream is rising! ${G.volkArt === 'weber' ? 'Big groups will soon form a living bridge.' : 'You only get through water slowly. A bridge helps.'}`, true, 7); }
   },
   regen(G) { G.wetter = { art: 'regen', t: 34 }; G.regenT = 170 + Math.random() * 130; if (!G.erst.regen) { G.erst.regen = 1; Anzeige.meldung('It is raining! Soon water will run through the ditch.', false, 6); } },
   /* 2D: Hügel und Rinne einmal auf das Bild vom Boden malen */

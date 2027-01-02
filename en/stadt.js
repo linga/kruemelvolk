@@ -169,8 +169,10 @@ FELD[9] = {
   himmel() {
     const D = Stadt.datum(this.t), W = this.wetter, nacht = D.dunkel; if (nacht > .02) { g.fillStyle = `rgba(18,24,78,${(nacht * .4).toFixed(3)})`; g.fillRect(0, 0, vw, vh); } if (W.art === 'hitze') { g.fillStyle = `rgba(255,150,30,${.13 + Math.sin(uhr * 2) * .025})`; g.fillRect(0, 0, vw, vh); }
     if (W.art === 'regen') Stadt.regenBild();
-    if (this.winterAlt) { g.fillStyle = 'rgba(225,238,255,.22)'; g.fillRect(0, 0, vw, vh); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); const n = Math.min(80, vw * vh / 7000); for (let i = 0; i < n; i++) { const x = (i * 137.5 + Math.sin(uhr * .8 + i) * 22 + vw) % vw, y = (i * 91.7 + uhr * (42 + i % 5 * 9)) % (vh + 20) - 10, r = 1.6 + i % 3; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.fill(); }
+    if (this.winterAlt) Stadt.schneeBild();
   }
+};
+Stadt.schneeBild = () => { { g.fillStyle = 'rgba(225,238,255,.22)'; g.fillRect(0, 0, vw, vh); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); const n = Math.min(80, vw * vh / 7000); for (let i = 0; i < n; i++) { const x = (i * 137.5 + Math.sin(uhr * .8 + i) * 22 + vw) % vw, y = (i * 91.7 + uhr * (42 + i % 5 * 9)) % (vh + 20) - 10, r = 1.6 + i % 3; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.fill(); }
 };
 /* Der Ameisenbär kommt vom Rand, bleibt kurz am Nest und zieht weiter. Das machen echte auch so. */
 GEGNER.baer = function (f, dt, kampf) {

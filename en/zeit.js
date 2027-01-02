@@ -46,7 +46,8 @@ Object.assign(M2, {
     this.wegBis = 0; for (const a of l) { a.tot = true; this.texte.push({ x: a.x, y: a.y, t: 1.1, s: '✕', f: '#b3261e' }); } this.ameisen = this.ameisen.filter(a => !a.tot); this.eiweiss += l.length; Ton.spiel('biss'); this.abwaehlen(); Anzeige.meldung(`${l.length} ${l.length === 1 ? 'ant' : 'Ants'} dismissed. The colony gets ${l.length} protein back.`, false, 5);
   },
   /* Großes Banner beim Aufstieg */
-  neueZeit() { const q = ZEIT[this.stufe - 1]; let b = $('#banner'); if (!b) { b = document.createElement('div'); b.id = 'banner'; b.setAttribute('role', 'status'); $('#spiel').append(b); } b.innerHTML = `<small>New Age</small><b>${q.t}</b><span>${q.x}</span><span>The whole colony gets faster, stronger and tougher.</span>`; b.classList.remove('zeig2'); void b.offsetWidth; b.classList.add('zeig2'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => b.classList.remove('zeig2'), 6000); this.funken = 3; }
+  /* Ein neues Zeitalter: kleine goldene Karte am Rand, dazu Funken am Nest. Der ganze Text klappt beim Antippen auf und steht unter „Nachrichten“. */
+  neueZeit(mehr = '') { const q = ZEIT[this.stufe - 1], t = `New age: ${q.t}! ${q.x} The whole colony gets faster, stronger and tougher.${mehr}`; Anzeige.log.unshift([this.t, t]); Anzeige.kurz(t, 7, 'gold'); this.funken = 3; }
 });
 const WERTE = {};
 KARTEN.kasten = { t: 'Little and Big Sisters', x: 'In some ants, sisters look very different. Big-headed ants have small workers and big soldiers. A few species even have giant supersoldiers. Whether a larva stays small or gets big depends mostly on its food.', regel: 'Build a soldier chamber. Then go into your nest and improve the fighting school or the acid school. All your fighters get stronger.', mehr: 'The scientific name of big-headed ants is Pheidole. An adult ant does not grow any more and does not shed its skin. That old fighter ants get bigger here too is an idea for the game.' };

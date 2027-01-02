@@ -24,7 +24,7 @@ const Einzeln = {
     const tempo = f.ki ? Voelker.ki(f.ki).tempo || 1 : 1, W = f.ki ? Voelker.ki(f.ki).reich : 0, heim = f.st === 'zurueck'; let sx = 0, sy = 0;
     L.forEach((q, i) => {
       if (q.fest > 0) q.fest -= dt; const lahm = q.fest > 0 ? .22 : 1, R = q.k === 'saeure' && W ? W : q.reich; q.cd -= dt * (q.fest > 0 ? .4 : 1); q.n = 0;
-      if ((q.sT -= dt) <= 0 || (q.z && (q.z.tot || q.z.st === 'nest'))) { q.sT = .3; q.z = null; let bd = heim ? 46 : f.wehr ? 330 : 165; for (const a of f.nah) { if (a.tot || a.st === 'nest') continue; const d = Math.hypot(a.x - q.x, a.y - q.y) + (f.dran.get(a) || 0) * 10; if (d < bd) { bd = d; q.z = a; } } }
+      if ((q.sT -= dt) <= 0 || (q.z && (q.z.tot || q.z.st === 'nest'))) { q.sT = .3; q.z = null; let bd = heim ? 46 : f.wehr ? 330 : 165; for (const a of f.nah) { if (a.tot || a.st === 'nest' || !Gras.bemerkt(a, q.x, q.y)) continue; const d = Math.hypot(a.x - q.x, a.y - q.y) + (f.dran.get(a) || 0) * 10; if (d < bd) { bd = d; q.z = a; } } }
       const p = this.platz(f, i); let zx = p[0], zy = p[1], v = 105 * tempo; const weg = Math.hypot(q.x - f.x, q.y - f.y);
       if (q.z && weg < (f.wehr ? 420 : 250)) {
         const d = Math.hypot(q.z.x - q.x, q.z.y - q.y); zx = q.z.x; zy = q.z.y; v = d < R ? 0 : 88 * tempo;

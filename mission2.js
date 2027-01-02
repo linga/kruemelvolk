@@ -229,7 +229,7 @@ const M2 = {
       f.stark = f.n >= 8; const kampf = f.n; if (kampf) f.wut = true; const friedlich = (f.art === 'sammler' && !f.wut) || (JAGD[f.art] && !JAGD[f.art].aggr && !(JAGD[f.art].beisst && f.wut)); f.n0 = f.n; f.n = 0; f.cd -= dt; let zx = f.zx, zy = f.zy, tv = 0;
       /* Wer nah ist, greift an */
       const nestNah = Math.hypot(f.x - N.x, f.y - N.y) < 175; let ziel = null, zd = 1e9;
-      for (const a of this.ameisen) { if (a.st === 'trag') continue; const d = Math.hypot(a.x - f.x, a.y - f.y); if (d < zd) { zd = d; ziel = a; } if ((!friedlich || a.patr) && a.st !== 'kampf' && !a.last && a.st !== 'heim' && (a.st !== 'marsch' || (a.k !== 'arb' && a.tr && !a.tr.foe)) && (d < (a.k === 'arb' ? 125 : 200) || (a.st === 'nest' && (nestNah || (this.nr === 9 && d < 230)))) && !(f.h > 60) && f.st !== 'weg' && !(f.art === 'specht' && !f.finale && a.ort)) { a.st = 'kampf'; a.foe = f; a.befehl = false; } }
+      for (const a of this.ameisen) { if (a.st === 'trag') continue; const d = Math.hypot(a.x - f.x, a.y - f.y); if (d < zd && (!a.leis || d < 62)) { zd = d; ziel = a; } if ((!friedlich || a.patr) && a.st !== 'kampf' && !a.last && a.st !== 'heim' && (a.st !== 'marsch' || (a.k !== 'arb' && a.tr && !a.tr.foe)) && (d < (a.k === 'arb' ? 125 : 200) || (a.st === 'nest' && (nestNah || (this.nr === 9 && d < 230)))) && !(f.h > 60) && f.st !== 'weg' && !(f.art === 'specht' && !f.finale && a.ort)) { a.st = 'kampf'; a.foe = f; a.befehl = false; } }
       if (f.schlau) { [zx, zy, tv] = f.schlau.call(this, f, dt, kampf); }
       else if (GEGNER[f.art]) { [zx, zy, tv] = GEGNER[f.art].call(this, f, dt, kampf); }
       else if (f.art === 'spinne' && !(ziel && zd < 190) && this.spinnenJagd(f, dt)) { [zx, zy, tv] = f.jagdZiel; }

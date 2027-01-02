@@ -4,7 +4,7 @@
    Der Spielstand wird vorher gesichert und danach zurückgelegt. */
 const Selbsttest = {
   async start() {
-    const alt = JSON.stringify(stand), erg = [], fehler = [], merk = e => fehler.push(String(e.message || e.reason || e).slice(0, 160)); addEventListener('error', merk); addEventListener('unhandledrejection', merk); this.laeuft = true;
+    const alt = JSON.stringify(stand), erg = [], fehler = [], merk = e => fehler.push(String(e.message || e.reason || e).slice(0, 160)); addEventListener('error', merk); addEventListener('unhandledrejection', merk); this.laeuft = true; const rede = window.OHNE_REDE; window.OHNE_REDE = 1; /* ohne Gespräche, sonst tippt der Test ins Gespräch statt auf die Karte */
     const warte = ms => new Promise(r => setTimeout(r, ms)), pruef = async (n, fn) => { let ok = false, z = ''; try { const v = await fn(); ok = v !== false; if (typeof v === 'string') z = v; } catch (e) { z = String(e.message || e).slice(0, 120); } erg.push([n, ok, z]); meld.textContent = `Test ${erg.length}: ${n}`; }, muss = (b, t) => { if (!b) throw Error(t); };
     const zeig = (art, x, y, id = 77) => cv.dispatchEvent(new PointerEvent(art, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0, buttons: art === 'pointerup' ? 0 : 1, isPrimary: true }));
     const tipp = async (x, y) => { zeig('pointerdown', x, y); zeig('pointerup', x, y); await warte(60); }, zieh = async p => { zeig('pointerdown', ...p[0]); for (let i = 1; i < p.length; i++) for (let k = 1; k <= 4; k++) { zeig('pointermove', p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k / 4, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k / 4); } zeig('pointerup', ...p[p.length - 1]); await warte(60); };
@@ -31,7 +31,7 @@ const Selbsttest = {
     await pruef('Ant City grows', async () => { const alt = stand.stadt; delete stand.stadt; starte(9); await warte(400); vor(60); const n = M2.ameisen.length; if (alt) stand.stadt = alt; else delete stand.stadt; M2.verlauf = null; sichern(); muss(n > 12, 'only ' + n); return n + ' ants'; });
     await pruef('Buttons are inside the screen', () => { for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) { starte(i); for (const b of document.querySelectorAll('#spiel button')) { const r = b.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.top < -1)) throw Error(`Mission ${i + 1}: ${b.getAttribute('aria-label') || b.textContent}`); } } });
     await pruef('No program errors', () => muss(!fehler.length, fehler[0]));
-    stand = JSON.parse(alt); sichern(); removeEventListener('error', merk); removeEventListener('unhandledrejection', merk); menue(); meld.remove(); this.ergebnis = erg; this.laeuft = false;
+    window.OHNE_REDE = rede; stand = JSON.parse(alt); sichern(); removeEventListener('error', merk); removeEventListener('unhandledrejection', merk); menue(); meld.remove(); this.ergebnis = erg; this.laeuft = false;
     const gut = erg.filter(e => e[1]).length, bericht = `Krümelvolk self-test: ${gut} of ${erg.length} passed
 ${navigator.userAgent}
 ${innerWidth}×${innerHeight}, pixel density ${devicePixelRatio}

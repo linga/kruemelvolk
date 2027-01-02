@@ -74,7 +74,12 @@ const Anzeige = {
   },
   /* Gefahren stehen schon auf dem roten Knopf und am Bildrand. Die Erklärung kommt nur beim ersten Mal, danach steht sie nur unter „Nachrichten“. */
   leiseMeldung(k, t, warn, dauer) { if (!M2.erst['g_' + k]) { M2.erst['g_' + k] = 1; return this.meldung(t, warn, dauer); } this.log.unshift([M2.t, t]); this.log.length = Math.min(this.log.length, 25); },
-  meldung(t, warn = false, dauer = 4.5) { if (szene === M2 && M2.imSchritt && M2.lehre < 0 && !this.sieb(t, warn)) return; this.bis = performance.now() + dauer * 1000; this.zeige(t, warn); },
+  meldung(t, warn = false, dauer = 4.5) { if (szene === M2 && M2.imSchritt && M2.lehre < 0 && !this.sieb(t, warn)) return; if (!warn && szene === M2 && M2.imSchritt && M2.lehre < 0 && M2.nr >= 8 && !this.antwort) return this.kurz(t, dauer); this.bis = performance.now() + dauer * 1000; this.zeige(t, warn); },
+  /* Neuigkeiten, die nicht eilen: klein am rechten Rand, nur der erste Satz. Antippen klappt den ganzen Text auf. Nie mehr als zwei zugleich. */
+  kurz(t, dauer = 5, extra = '') {
+    const e = $('#kurz'), saetze = t.match(/[^.!?]+[.!?]+/g) || [t]; let k = saetze[0]; for (let i = 1; i < saetze.length && k.length < 14 && (k + saetze[i]).length < 44; i++) k += saetze[i]; while (e.querySelectorAll('.neuigkeit').length > 1) e.querySelector('.neuigkeit').remove();
+    const b = document.createElement('button'), zu = ms => { clearTimeout(b.uhr); b.uhr = setTimeout(() => b.remove(), ms); }; b.type = 'button'; b.className = 'neuigkeit ' + extra; b.textContent = k.trim(); b.setAttribute('aria-expanded', 'false'); b.onclick = () => { if (b.classList.contains('offen')) return b.remove(); b.classList.add('offen'); b.setAttribute('aria-expanded', 'true'); b.textContent = t; zu(12000); }; if (k.trim().length < t.length) b.classList.add('mehr'); e.append(b); zu(Math.max(4500, dauer * 1000)); return b;
+  },
   zeige(t, warn) { this.seit = performance.now(); const h = $('#hinweis'); h.textContent = t; h.hidden = !t; h.classList.toggle('warn', warn); },
   takt() { if (!this.bis && (szene === M2 || szene === M3 || szene === M5) && !pause && !this.rat() && performance.now() - this.seit > 9000) $('#hinweis').hidden = true; if (this.bis && performance.now() > this.bis) { this.bis = 0; if (szene === M2 && M2.nr >= 8 && !pause && !this.rat()) $('#hinweis').hidden = true; else this.zeige(this.grund, false); } }
 };
@@ -176,7 +181,7 @@ function einleitung(i) { const m = MISSIONEN[i]; fenster(`<div class="kopfbild" 
 function starte(i, lehre) {
   if (typeof Innen !== 'undefined' && Innen.offen) { Innen.offen = fensterOffen = false; $('#innen').hidden = true; } if (typeof Rundgang !== 'undefined') Rundgang.ende(true);
   zoomZiel = null; if (typeof Steuer !== 'undefined') { Steuer.v = [0, 0]; Steuer.rand = null; } /* kein Schwung aus dem letzten Spiel */
-  $('#menue').hidden = true; $('#spiel').hidden = false; Anzeige.zielText = ''; Anzeige.log = []; Anzeige.arten = {}; Anzeige.zuletztSim = 0; Anzeige.hinweisT = 0; Anzeige.grund = ''; Anzeige.bis = 0; $('#aktionen').innerHTML = ''; $('#aktionen').hidden = false; $('#ziele').hidden = false; $('#lehrer').hidden = true; $('#feldzeile').hidden = true; const mo = $('#modus'); if (mo) mo.hidden = true; zeigeWahl(null);
+  $('#menue').hidden = true; $('#spiel').hidden = false; Anzeige.zielText = ''; document.querySelectorAll('.neuigkeit').forEach(e => e.remove()); Anzeige.log = []; Anzeige.arten = {}; Anzeige.zuletztSim = 0; Anzeige.hinweisT = 0; Anzeige.grund = ''; Anzeige.bis = 0; $('#aktionen').innerHTML = ''; $('#aktionen').hidden = false; $('#ziele').hidden = false; $('#lehrer').hidden = true; $('#feldzeile').hidden = true; const mo = $('#modus'); if (mo) mo.hidden = true; zeigeWahl(null);
   szene = FELD[i] ? M2 : [M1, , M3, , M5][i]; document.body.classList.toggle('feld', szene === M2); if (FELD[i]) M2.nr = i; $('#wetter').hidden = true; if (M2.d3) M2.d3.zeige(szene === M2); $('#spiel').classList.toggle('schnitt', !FELD[i]); tastenleiste(); szene.beginne(lehre); setzePause(false); szene.passe(); szene.anzeige();
 }
 

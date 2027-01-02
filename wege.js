@@ -55,7 +55,7 @@ Object.assign(VOLK.weber, { plus: 'Sie nähen Nester aus Blättern: Zweignester 
     bauMax(art) { return alt.bauMax.call(this, art) + (art === 'zweig' && this.nr >= 8 && this.volkArt === 'weber' ? 2 : 0); },
     bautenTakt(dt) { alt.bautenTakt.call(this, dt); Wege.takt(this, dt); Siege.takt(this, dt); },
     beginne(...q) { this.wege = {}; this.reviere = null; this.revT = 0; this.flug = null; this.siegArt = ''; for (const k of ['kundT', 'raubT', 'raubZ', 'buschT', 'nestCd', 'fremdTot']) delete this[k]; return alt.beginne.apply(this, q); },
-    neueZeit() { alt.neueZeit.call(this); if (Wege.offen(this)) $('#banner').insertAdjacentHTML('beforeend', '<span>Tippe unten auf „Weg wählen“.</span>'); },
+    neueZeit() { alt.neueZeit.call(this, Wege.offen(this) ? ' Tippe unten auf „Weg wählen“.' : ''); },
     anzeige() { alt.anzeige.call(this); Wege.bild(this); }
   });
   const nest = Einzeln.nest; Einzeln.nest = (f, a) => nest(f, a) * (M2.nr < 8 ? 1 : (a.k === 'arb' && M2.volkArt === 'schnapp' && f.art !== 'feindnest' ? 1.4 : 1) * (!f.ki && f.art !== 'trupp' && Wege.hat(M2, 'jagd') ? 1.4 : 1));
@@ -63,7 +63,7 @@ Object.assign(VOLK.weber, { plus: 'Sie nähen Nester aus Blättern: Zweignester 
   Stadt.entpacke = function (G, s, f) { const r = ent.call(this, G, s, f); G.wege = {}; for (const k in s.wege || {}) if (WEGE[k] && WEGE[k][s.wege[k]]) G.wege[k] = s.wege[k]; Siege.lade(G, s.siege); return r; };
 }
 
-/* ================= Drei Arten zu gewinnen =================
+/* ================= Arten zu gewinnen (Überwintern steht in winter.js) =================
    nester: alle anderen Nester erobern. reviere: drei von fünf Duftplätzen vier Minuten halten. flug: den Hochzeitsflug zwei Minuten lang schützen. */
 const Siege = {
   DAUER: 240, FLUG: 120, NOETIG: 3, AB: 3, PREIS: [160, 80], FLUGAB: 4, R: 120,

@@ -209,7 +209,7 @@ const BAUBILD = (() => {
 /* Tastenkürzel, die auf den Knöpfen stehen (nur mit Maus sichtbar) */
 /* Tasten wie in Age of Empires. Feste Tasten haben immer dieselbe Bedeutung. Ist etwas ausgewählt oder ein Menü offen, bekommen die übrigen Kacheln der Reihe nach
    die Tasten aus GITTER und zeigen sie an. W, A, S und D fehlen dort, damit sich die Karte immer schieben lässt. */
-const TASTE = { bauen: 'B', nest: 'H', innen: 'K', kampfmodus: 'F', k_aus: 'F', weg: 'Del', ab: 'Esc', fertig: 'Esc', zurueck: 'Esc', freie: '.', zursoldat: 'J', duft_stopp: 'X', duft_lock: 'L' }, GITTER = 'QERTCVNMUOPZ';
+const TASTE = { bauen: 'B', nest: 'H', innen: 'K', kampfmodus: 'F', k_aus: 'F', weg: 'Del', ab: 'Esc', fertig: 'Esc', zurueck: 'Esc', freie: '.', zursoldat: 'J', duft_stopp: 'X', duft_lock: 'L', duft_alarm: 'G' }, GITTER = 'QERTCVNMUOPZ';
 const tastenZu = b => { const frei = b.some(q => q[0] === 'freie'), aus = {}; let i = 0; for (const q of b) aus[q[0]] = TASTE[q[0]] || (frei ? { ei: 'N', extra: 'U' }[q[0]] || '' : GITTER[i++] || ''); return aus; };
 const Steuer = {
   finger: new Map(), art: null, anker: null, rahmen: null, uhrLang: 0, v: [0, 0], proben: [], letzter: null, rand: null, randAb: 0, tast: [0, 0],
